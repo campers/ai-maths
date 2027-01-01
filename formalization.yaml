@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+project:
+  name: "A counterexample to Schleischitz’s sumset conjecture"
+  description: >-
+    Write W(t) for the real numbers of exact irrationality exponent t.
+    We construct one compact subset of W(7) of Hausdorff dimension 1/7
+    disjoint from W(2) + W(s) for every finite real s at least 7.
+    Thus the complement in the real line has dimension at least 1/7
+    for each such s. Either s = 7 or s = 30 contradicts the zero-dimensional
+    complement predicted by Conjecture 2 of Schleischitz (2023, p. 12).
+  authors: ["Daniel Campagnoli"]
+  responsible_maintainers: ["Daniel Campagnoli"]
+  license: MIT
+sources:
+  - title: "Sums of numbers with prescribed irrationality exponents"
+    authors: ["Daniel Campagnoli"]
+    type: paper
+    id: https://github.com/campers/ai-maths/blob/d6acfcccb2acac3a8956ce99a6ecf5708305e2f7/papers/sumset-counterexample/sumset-counterexample.pdf
+    location: "Version 3, pp. 2–3, Lemma 2, Theorem 3 and the counterexample in §3"
+    relationship: formalizes
+    note: "The statement selects one compact set from the companion preprint."
+  - title: "Metric Results on Sumsets and Cartesian Products of Classes of Diophantine Sets"
+    authors: ["Johannes Schleischitz"]
+    type: paper
+    id: https://doi.org/10.1007/s00025-023-02000-7
+    location: "Results Math. 78, 215 (2023), equation (6), p. 6, Definition 1, p. 7, Conjecture 2, p. 12"
+    relationship: background
+    note: "The source poses the conjecture. The formalization disproves it with finite exponents."
+  - title: "Mahler’s Problem on Liouville Numbers II. Rational Maps"
+    authors: ["Diego Marques"]
+    type: paper
+    id: https://arxiv.org/abs/2611.07177v1
+    location: "Proposition 10.1, pp. 29–30"
+    relationship: adapts
+    note: >-
+      The comparison of rational approximations adapts an obstruction for
+      Liouville summands. The finite exponents and positive-dimensional set
+      require a different statement and construction. No result is assumed.
+related_formalizations:
+  - id: https://github.com/campers/ai-maths/tree/d6acfcccb2acac3a8956ce99a6ecf5708305e2f7/papers/sumset-counterexample/formal
+    relationship: builds-on
+    note: >-
+      Fifteen supporting modules are reproduced unchanged. Solution.lean
+      adapts the specialization in Counterexample.lean to one set working
+      simultaneously for all finite s at least 7.
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11J83", "28A78"]
+status:
+  scope: "One finite-exponent family of counterexamples, without the full classification."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: ExactSums.common_obstruction
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "AI agents developed mathematical arguments, wrote Lean code, checked builds and comparisons, and prepared the exposition and submission files."
+    - method: agent
+      models: ["Astra 6.3", "Fable 5.2"]
+      tool_setup: "Earlier agents reviewed mathematical arguments and assumptions in drafts. This includes the finite obstruction and construction. They did not certify the final submission snapshot."
+    - method: other
+      tool_setup: "Lean, Mathlib, Lake Comparator and independent export checkers for local proof and statement checks."
+  notes: >-
+    Daniel Campagnoli directed the project and selected
+    the submission. AI agents developed the mathematical arguments and wrote
+    the proofs and manuscript.
+fidelity:
+  divergences: >-
+    The conjecture quantifies over two independent exponents including infinity.
+    The compared theorem fixes the first at 2 and treats only finite second
+    exponents at least 7. A lower bound suffices. No equality for the full
+    complement or other theorem of the paper is included in the comparison.
+review:
+  status: agent-reviewed
+  notes: >-
+    Checked the definition and quantifiers against the journal PDF and
+    compared the solution with the isolated statement locally.
