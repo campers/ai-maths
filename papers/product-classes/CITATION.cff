@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript listed in preferred-citation."
+type: software
+title: "Lean proofs for Products of numbers with prescribed irrationality exponents"
+version: "1"
+authors:
+  - family-names: Campagnoli
+    given-names: Daniel
+preferred-citation:
+  type: unpublished
+  title: "Products of numbers with prescribed irrationality exponents"
+  authors:
+    - family-names: Campagnoli
+      given-names: Daniel
+  year: 2026
+  version: "1"
+  notes: "Working manuscript dated 29 December 2026."

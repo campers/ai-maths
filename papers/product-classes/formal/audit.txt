@@ -1,0 +1,1215 @@
+def Sumsets.Orders : ℝ → Set ℝ :=
+fun x => {r | ∃ᶠ (b : ℕ) in Filter.atTop, ∃ a, x ≠ ↑a / ↑b ∧ |x - ↑a / ↑b| < 1 / ↑b ^ r}
+def Sumsets.W : ℝ → Set ℝ :=
+fun r => {x | Irrational x ∧ IsLUB (Sumsets.Orders x) r}
+def Sumsets.RationalOrders : ℝ → Set ℝ :=
+fun x => {u | {q | |x - ↑q| ≤ 1 / ↑q.den ^ u}.Infinite}
+def Sumsets.Exact : ℝ → Set ℝ :=
+fun r => {x | IsLUB (Sumsets.RationalOrders x) r}
+def Sumsets.Agreement : Prop :=
+(∀ (r : ℝ), 2 ≤ r → Sumsets.W r = Sumsets.Exact r) ∧
+  {x | Liouville x} = {x | ¬BddAbove (Sumsets.RationalOrders x)} ∧
+    {x | Liouville x} = {x | ¬BddAbove (Sumsets.Orders x)}
+def Sumsets.Low : ℝ → Set ℝ :=
+fun r => {y | ∃ t ≤ r, y ∈ Sumsets.W t}
+def Sumsets.High : ℝ → Set ℝ :=
+fun s => {x | (∃ t, s ≤ t ∧ x ∈ Sumsets.W t) ∨ Liouville x}
+def Sumsets.Blocks : ℝ → ℝ → ℝ → Prop :=
+fun z t K => ∀ᶠ (P : ℝ) in Filter.atTop, ∃ q, ↑q.den ≤ P ^ K ∧ |z - ↑q| ≤ 1 / (P * ↑q.den) ^ t
+def Sumsets.Obstruction : ℝ → ℝ → Set ℝ :=
+fun r s => {z | ∃ t K, r < t ∧ 0 < K ∧ t * (1 + K) < s ∧ Sumsets.Blocks z t K}
+def Sumsets.ObstructionInf : ℝ → Set ℝ :=
+fun r => {z | ∃ t K, r < t ∧ 0 < K ∧ Sumsets.Blocks z t K}
+def Sumsets.Lower : ℝ → ℝ → ℝ :=
+fun r s =>
+  have a := (s - r) / r ^ 2;
+  if s ≤ 2 * r ^ 2 then (s - r * (r + 1)) / (r * (s - 2 * r))
+  else ((a * √(2 * r) - √(a * (r - 2) + 1)) / (a * r + 1)) ^ 2
+def Sumsets.ExponentClass : Set ℝ → Prop :=
+fun A => (∃ r, 2 ≤ r ∧ A = Sumsets.Exact r) ∨ A = {x | Liouville x}
+def Sumsets.AtLeast : ℝ → Set ℝ → Prop :=
+fun r A => (∃ s, r ≤ s ∧ A = Sumsets.Exact s) ∨ A = {x | Liouville x}
+def Sumsets.UniversalSums : Set ℝ :=
+{z | ∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → z ∈ A + B}
+def Sumsets.ProductCriterion : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    (∀ (s : ℝ),
+        r ≤ s →
+          (Sumsets.Exact r * Sumsets.Exact s)ᶜ = {0} ∪ Sumsets.Obstruction r s ∧
+            Sumsets.Exact r * Sumsets.Exact s = Sumsets.Low r * Sumsets.High s) ∧
+      (Sumsets.Exact r * {x | Liouville x})ᶜ = {0} ∪ Sumsets.ObstructionInf r ∧
+        Sumsets.Exact r * {x | Liouville x} = Sumsets.Low r * {x | Liouville x}
+def Sumsets.ProductAgreement : Prop :=
+∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → A * B = (A + B) \ {0}
+def Sumsets.ManyFactors : ℝ → Set ℝ → Set ℝ → Prop :=
+fun z A B =>
+  ∀ (a b : ℝ), a < b → ∃ f, Function.Injective f ∧ ∀ (ω : ℕ → Bool), f ω ∈ Set.Ioo a b ∧ f ω ∈ A ∧ z / f ω ∈ B
+def Sumsets.LocalProducts : Prop :=
+∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → ∀ z ∈ A * B, Sumsets.ManyFactors z A B
+def Sumsets.ProblemFive : Prop :=
+(∀ (r : ℝ),
+    2 ≤ r →
+      ∀ (A B : Set ℝ),
+        Sumsets.AtLeast r A →
+          Sumsets.AtLeast r B →
+            (∀ (u : ℝ), 2 ≤ u → u ≤ r → Sumsets.Exact u ⊆ A * B) ∧
+              dimH (A * B)ᶜ ≤ ENNReal.ofReal (2 / r) ∧ (MeasureTheory.Measure.hausdorffMeasure (2 / r)) (A * B)ᶜ = 0) ∧
+  ∀ (ε : ℝ),
+    0 < ε → ∃ R, 2 ≤ R ∧ ∀ (A B : Set ℝ), Sumsets.AtLeast R A → Sumsets.AtLeast R B → dimH (A * B)ᶜ < ENNReal.ofReal ε
+def Sumsets.SharpFamily : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    {z | ∀ (A B : Set ℝ), Sumsets.AtLeast r A → Sumsets.AtLeast r B → z ∈ A * B} = Sumsets.Exact r * {x | Liouville x} ∧
+      {z | ∀ (a b : ℝ), r ≤ a → r ≤ b → z ∈ Sumsets.Exact a * Sumsets.Exact b} = Sumsets.Exact r * {x | Liouville x} ∧
+        (∀ (s : ℝ), r ≤ s → dimH (Sumsets.Exact r * Sumsets.Exact s)ᶜ < ENNReal.ofReal (2 / r)) ∧
+          Filter.Tendsto (fun s => dimH (Sumsets.Exact r * Sumsets.Exact s)ᶜ) Filter.atTop
+            (nhds (ENNReal.ofReal (2 / r)))
+def Sumsets.ProductClassification : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    Sumsets.Exact r * Sumsets.Exact r = {x | x ≠ 0} ∧
+      (∀ (s : ℝ), r < s → s ≤ r * (r + 1) → Sumsets.Exact r * Sumsets.Exact s = {z | Irrational z}) ∧
+        (∀ (s : ℝ),
+            r * (r + 1) < s →
+              dimH (Sumsets.Exact r * Sumsets.Exact s)ᶜ = ENNReal.ofReal (Sumsets.Lower r s) ∧
+                (MeasureTheory.Measure.hausdorffMeasure (Sumsets.Lower r s)) (Sumsets.Exact r * Sumsets.Exact s)ᶜ = 0) ∧
+          dimH (Sumsets.Exact r * {x | Liouville x})ᶜ = ENNReal.ofReal (2 / r) ∧
+            (MeasureTheory.Measure.hausdorffMeasure (2 / r)) (Sumsets.Exact r * {x | Liouville x})ᶜ = 0
+def Sumsets.UniversalProducts : Set ℝ :=
+{z | ∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → z ∈ A * B}
+def Sumsets.CommonProducts : Prop :=
+Sumsets.UniversalProducts = Sumsets.Exact 2 * {x | Liouville x} ∧
+  Sumsets.UniversalProducts = Sumsets.UniversalSums ∧
+    dimH Sumsets.UniversalProductsᶜ = 1 ∧
+      MeasureTheory.volume Sumsets.UniversalProductsᶜ = 0 ∧
+        ∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → MeasureTheory.volume (A * B)ᶜ = 0
+def Sumsets.ThreeFactors : Prop :=
+∀ (A B C : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → Sumsets.ExponentClass C → A * B * C = {z | z ≠ 0}
+def Sumsets.D : ℝ → ℝ → ℝ :=
+fun w θ => (2 * θ - w) / (θ - 1) / w
+def Sumsets.Rate : ℝ → ℝ → ℝ → ℝ :=
+fun r s w => (s - r) / r ^ 2 * (w - r)
+def Sumsets.LevelSize : Set ℝ → ℝ → ℝ → Prop :=
+fun A w d =>
+  0 < d ∧
+    dimH (Sumsets.Exact w \ A) = ENNReal.ofReal d ∧ (MeasureTheory.Measure.hausdorffMeasure d) (Sumsets.Exact w \ A) = 0
+def Sumsets.ExactWindows : Prop :=
+∀ (w θ : ℝ),
+  2 < w →
+    w - 1 ≤ θ →
+      ∃ C,
+        1 ≤ C ∧
+          (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w θ)) (Sumsets.Exact w ∩ {z | Sumsets.Scales z w θ C}) = ⊤
+def Sumsets.TargetSpectrum : Prop :=
+∀ (r w : ℝ),
+  2 ≤ r →
+    2 ≤ w →
+      (∀ (s : ℝ),
+          r ≤ s →
+            (Sumsets.Exact w ⊆ Sumsets.Exact r * Sumsets.Exact s ↔ Sumsets.Rate r s w ≤ w - 1) ∧
+              (w - 1 < Sumsets.Rate r s w →
+                Sumsets.LevelSize (Sumsets.Exact r * Sumsets.Exact s) w (Sumsets.D w (Sumsets.Rate r s w)))) ∧
+        (Sumsets.Exact w ⊆ Sumsets.Exact r * {x | Liouville x} ↔ w ≤ r) ∧
+          (r < w → Sumsets.LevelSize (Sumsets.Exact r * {x | Liouville x}) w (2 / w))
+def Sumsets.InfiniteTargets : Prop :=
+(∃ z,
+    Liouville z ∧
+      ∀ (r : ℝ),
+        2 ≤ r →
+          (∀ (s : ℝ), r ≤ s → (z ∈ Sumsets.Exact r * Sumsets.Exact s ↔ s ≤ r * (r + 1))) ∧
+            z ∉ Sumsets.Exact r * {x | Liouville x}) ∧
+  IsGδ Sumsets.UniversalProducts ∧ Dense (Sumsets.UniversalProducts ∩ {z | Liouville z})
+def Sumsets.Factors : ℝ → Set ℝ → Set ℝ → Set ℝ :=
+fun z A B => {x | x ∈ A ∧ z / x ∈ B}
+def Sumsets.LargeAt : ℝ → Set ℝ → Prop :=
+fun d F => ∀ (U : ℕ → Set ℝ), F ⊆ ⋃ n, U n → ∃ n, (MeasureTheory.Measure.hausdorffMeasure d) (U n) = ⊤
+def Sumsets.Survives : ℝ → Set ℝ → Prop :=
+fun d F =>
+  ∀ (K : ℕ → Set ℝ), (∀ (n : ℕ), IsClosed (K n) ∧ MeasureTheory.volume (K n) = 0) → Sumsets.LargeAt d (F \ ⋃ n, K n)
+def Sumsets.ThickCover : Set ℝ → Prop :=
+fun F => ∀ (U : ℕ → Set ℝ), F ⊆ ⋃ n, U n → ∃ n, 0 < MeasureTheory.volume (closure (U n))
+def Sumsets.LocalSize : ℝ → Set ℝ → Prop :=
+fun d F =>
+  ∀ (a b : ℝ),
+    a < b →
+      dimH (F ∩ Set.Ioo a b) = ENNReal.ofReal d ∧
+        Sumsets.ThickCover (F ∩ Set.Ioo a b) ∧ (d < 1 → Sumsets.Survives d (F ∩ Set.Ioo a b))
+def Sumsets.FactorSpectrum : Prop :=
+(∀ (r s : ℝ),
+    2 ≤ r →
+      r ≤ s →
+        ∀ z ∈ Sumsets.Exact r * Sumsets.Exact s,
+          Sumsets.LocalSize (2 / s) (Sumsets.Factors z (Sumsets.Exact r) (Sumsets.Exact s)) ∧
+            Sumsets.LocalSize (2 / s) (Sumsets.Factors z (Sumsets.Exact s) (Sumsets.Exact r))) ∧
+  (∀ (A : Set ℝ),
+      Sumsets.ExponentClass A →
+        ∀ z ∈ A * {x | Liouville x},
+          Sumsets.LocalSize 0 (Sumsets.Factors z A {x | Liouville x}) ∧
+            Sumsets.LocalSize 0 (Sumsets.Factors z {x | Liouville x} A)) ∧
+    ∀ (z : ℝ), z ≠ 0 → MeasureTheory.volume (Sumsets.Factors z (Sumsets.Exact 2) (Sumsets.Exact 2))ᶜ = 0
+def Sumsets.Packing.interval : ℝ → ℝ → Set ℝ :=
+fun x h => Set.Ioo (x - h / 2) (x + h / 2)
+def Sumsets.Packing.valid : Set ℝ → ℝ → Finset ℝ → (ℝ → ℝ) → Prop :=
+fun A δ F h => ↑F ⊆ A ∧ (∀ x ∈ F, 0 < h x ∧ h x ≤ δ) ∧ (↑F).PairwiseDisjoint fun x => Sumsets.Packing.interval x (h x)
+def Sumsets.Packing.content : ℝ → ℝ → Set ℝ → ENNReal :=
+fun d δ A => ⨆ F, ⨆ h, ⨆ (_ : Sumsets.Packing.valid A δ F h), ENNReal.ofReal (∑ x ∈ F, h x ^ d)
+def Sumsets.Packing.pre : ℝ → Set ℝ → ENNReal :=
+fun d A => ⨅ δ, ⨅ (_ : 0 < δ), Sumsets.Packing.content d δ A
+def Sumsets.Packing.mass : ℝ → Set ℝ → ENNReal :=
+fun d A => ⨅ U, ⨅ (_ : A ⊆ ⋃ n, U n), ∑' (n : ℕ), Sumsets.Packing.pre d (U n)
+def Sumsets.Packing.dimP : Set ℝ → ENNReal :=
+fun A => ⨅ d, ⨅ (_ : 0 ≤ d), ⨅ (_ : Sumsets.Packing.mass d A = 0), ENNReal.ofReal d
+def Sumsets.PackingSpectrum : Prop :=
+∀ (A B : Set ℝ),
+  Sumsets.ExponentClass A →
+    Sumsets.ExponentClass B →
+      ∀ z ∈ A * B, ∀ (a b : ℝ), a < b → Sumsets.Packing.dimP (Sumsets.Factors z A B ∩ Set.Ioo a b) = 1
+def Sumsets.CompactTail : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    ∀ (d : ℝ),
+      0 < d →
+        d < 2 / r →
+          ∃ S,
+            r < S ∧
+              ∃ F,
+                IsCompact F ∧
+                  (∀ z ∈ F, Irrational z) ∧
+                    ENNReal.ofReal d < dimH F ∧ ∀ (s : ℝ), S < s → F ⊆ (Sumsets.Exact r * Sumsets.Exact s)ᶜ
+def Sumsets.HasLine : ℝ → ℝ → ℝ → Prop :=
+fun z v θ => ∀ (r : ℝ), 2 ≤ r → Sumsets.uniformOrder z r = max 0 ((v - r) / θ)
+def Sumsets.RealiseLines : Prop :=
+(∀ (w v θ : ℝ), 2 < w → 2 ≤ v → v ≤ w → 1 < θ → v - 1 ≤ θ → ∃ z ∈ Sumsets.Exact w, Sumsets.HasLine z v θ) ∧
+  (∀ (v θ : ℝ), 2 ≤ v → 1 < θ → v - 1 ≤ θ → ∃ z, Liouville z ∧ Sumsets.HasLine z v θ) ∧
+    ∀ (a : ℝ), 0 ≤ a → a ≤ 1 → ∃ z, Liouville z ∧ ∀ (r : ℝ), 2 ≤ r → Sumsets.uniformOrder z r = a
+def Sumsets.TwoRows : Prop :=
+(∀ (w r t a b : ℝ),
+    2 ≤ r →
+      r < t →
+        t < w →
+          ((∃ z ∈ Sumsets.Exact w, Sumsets.uniformOrder z r = a ∧ Sumsets.uniformOrder z t = b) ↔
+            0 ≤ a ∧
+              a ≤ (w - r) / (w - 1) ∧ 0 ≤ b ∧ (1 - b) / (t - 1) ≤ (1 - a) / (r - 1) ∧ b / (w - t) ≤ a / (w - r))) ∧
+  ∀ (r t a b : ℝ),
+    2 ≤ r →
+      r < t →
+        ((∃ z, Liouville z ∧ Sumsets.uniformOrder z r = a ∧ Sumsets.uniformOrder z t = b) ↔
+          0 ≤ b ∧ b ≤ a ∧ a ≤ 1 ∧ (1 - b) / (t - 1) ≤ (1 - a) / (r - 1))
+def Sumsets.SevenCutoffs : Prop :=
+∀ (u : ℝ),
+  3 ≤ u →
+    ((∃ z ∈ Sumsets.Exact 7,
+        (∀ (s : ℝ), 2 ≤ s → (z ∈ Sumsets.Exact 2 * Sumsets.Exact s ↔ s ≤ 7)) ∧
+          ∀ (s : ℝ), 3 ≤ s → (z ∈ Sumsets.Exact 3 * Sumsets.Exact s ↔ s ≤ u)) ↔
+      273 / 16 ≤ u ∧ u ≤ 18)
+def Sumsets.ChordRestriction : Prop :=
+∀ (z r s t : ℝ),
+  Irrational z →
+    2 ≤ r →
+      r < s →
+        s < t →
+          Sumsets.uniformOrder z s * (t - r) < Sumsets.uniformOrder z r * (t - s) + Sumsets.uniformOrder z t * (s - r) →
+            Sumsets.uniformOrder z t * (r - 1) ≤ 1 - Sumsets.uniformOrder z r ∧
+              ∀ (w : ℝ),
+                t < w →
+                  z ∈ Sumsets.Exact w →
+                    Sumsets.uniformOrder z t * (w - 1) * (r - 1) ≤ (1 - Sumsets.uniformOrder z r) * (w - t)
+def Sumsets.PairOnly : Prop :=
+(∃ z ∈ Sumsets.Exact 7, Sumsets.uniformOrder z 2 = 3 / 4 ∧ Sumsets.uniformOrder z 3 = 1 / 2) ∧
+  (∃ z ∈ Sumsets.Exact 7, Sumsets.uniformOrder z 2 = 3 / 4 ∧ Sumsets.uniformOrder z 4 = 3 / 8) ∧
+    (∃ z ∈ Sumsets.Exact 7, Sumsets.uniformOrder z 3 = 1 / 2 ∧ Sumsets.uniformOrder z 4 = 3 / 8) ∧
+      ¬∃ z ∈ Sumsets.Exact 7,
+          Sumsets.uniformOrder z 2 = 3 / 4 ∧ Sumsets.uniformOrder z 3 = 1 / 2 ∧ Sumsets.uniformOrder z 4 = 3 / 8
+def Sumsets.Profile : ℝ → ℝ → Set ℝ :=
+fun w θ =>
+  {z |
+    z ∈ Sumsets.Exact w ∧
+      ∀ (r : ℝ),
+        2 ≤ r →
+          (∀ (s : ℝ), r ≤ s → (z ∈ Sumsets.Exact r * Sumsets.Exact s ↔ Sumsets.Rate r s w ≤ θ)) ∧
+            (z ∈ Sumsets.Exact r * {x | Liouville x} ↔ w ≤ r)}
+def Sumsets.LastPair : ℝ → ℝ → ℝ → Set ℝ :=
+fun r w θ =>
+  {z | z ∈ Sumsets.Exact w ∧ ∀ (s : ℝ), r ≤ s → (z ∈ Sumsets.Exact r * Sumsets.Exact s ↔ Sumsets.Rate r s w ≤ θ)}
+def Sumsets.ProfileSize : ℝ → ℝ → Set ℝ → Prop :=
+fun w θ A => dimH A = ENNReal.ofReal (Sumsets.D w θ) ∧ Sumsets.LargeAt (Sumsets.D w θ) A
+def Sumsets.CompleteProfiles : Prop :=
+∀ (w θ : ℝ),
+  2 < w →
+    w - 1 ≤ θ →
+      Sumsets.ProfileSize w θ (Sumsets.Profile w θ) ∧
+        ∀ (r : ℝ), 2 ≤ r → r < w → Sumsets.ProfileSize w θ (Sumsets.LastPair r w θ)
+def Sumsets.UniformOrders : ℝ → ℝ → Set ℝ :=
+fun z r => {d | d = 0 ∨ 0 < d ∧ ∀ᶠ (X : ℝ) in Filter.atTop, ∃ q, ↑q.den < X ∧ |z - ↑q| ≤ 1 / (X ^ d * ↑q.den ^ r)}
+def Sumsets.uniformOrder : ℝ → ℝ → ℝ :=
+fun z r => sSup (Sumsets.UniformOrders z r)
+def Sumsets.UniformCriterion : Prop :=
+∀ (z : ℝ),
+  Irrational z →
+    ∀ (r : ℝ),
+      2 ≤ r →
+        IsLUB (Sumsets.UniformOrders z r) (Sumsets.uniformOrder z r) ∧
+          0 ≤ Sumsets.uniformOrder z r ∧
+            Sumsets.uniformOrder z r ≤ 1 ∧
+              (∀ (s : ℝ),
+                  r ≤ s → (z ∈ Sumsets.Exact r * Sumsets.Exact s ↔ (s - r) * Sumsets.uniformOrder z r ≤ r ^ 2)) ∧
+                (z ∈ Sumsets.Exact r * {x | Liouville x} ↔ Sumsets.uniformOrder z r = 0)
+def Sumsets.UniformBounds : Prop :=
+(∀ (z r t : ℝ),
+    Irrational z →
+      2 ≤ r →
+        r ≤ t →
+          Sumsets.uniformOrder z t ≤ Sumsets.uniformOrder z r ∧
+            (1 - Sumsets.uniformOrder z t) / (t - 1) ≤ (1 - Sumsets.uniformOrder z r) / (r - 1)) ∧
+  ∀ (z w r : ℝ),
+    2 ≤ w →
+      z ∈ Sumsets.Exact w →
+        2 ≤ r →
+          (w ≤ r → Sumsets.uniformOrder z r = 0) ∧
+            (r < w → Sumsets.uniformOrder z r ≤ (w - r) / (w - 1)) ∧
+              ∀ (t : ℝ), r ≤ t → t < w → Sumsets.uniformOrder z t / (w - t) ≤ Sumsets.uniformOrder z r / (w - r)
+Sumsets.agreement : Sumsets.Agreement
+Sumsets.membership : Sumsets.Membership
+Sumsets.classification : Sumsets.Classification
+Sumsets.MulGrid.inv_order {x s : ℝ} (hs : 2 ≤ s) (h : x ∈ Sumsets.W s) : x⁻¹ ∈ Sumsets.W s
+Sumsets.MulGrid.inv_liouville {x : ℝ} (h : Liouville x) : Liouville x⁻¹
+Sumsets.MulGrid.blocks_transfer {x y z t K : ℝ} (hy : Irrational y) (ht : 0 < t) (hx : t * (1 + K) ∈ Sumsets.Orders x)
+  (h : Sumsets.Blocks z t K) (he : z * x = y) : LiouvilleWith t y
+Sumsets.MulGrid.blocks_exclude {x y z r t K : ℝ} (hr : 2 ≤ r) (ht : r < t) (hy : y ∈ Sumsets.Low r)
+  (hx : t * (1 + K) ∈ Sumsets.Orders x) (h : Sumsets.Blocks z t K) (he : z * x = y) : False
+Sumsets.MulGrid.blocks_mixed {r s : ℝ} (hr : 2 ≤ r) : Sumsets.Obstruction r s ⊆ (Sumsets.Low r * Sumsets.High s)ᶜ
+Sumsets.MulGrid.blocks_mixed_inf {r : ℝ} (hr : 2 ≤ r) : Sumsets.ObstructionInf r ⊆ (Sumsets.Low r * {x | Liouville x})ᶜ
+Sumsets.MulGrid.divisors_eventually {M e : ℝ} (hM : 0 < M) (he : 0 < e) :
+  ∀ᶠ (P : ℝ) in Filter.atTop, ∀ (n : ℕ), 0 < n → ↑n ≤ P ^ M → ↑n.divisors.card ≤ P ^ e
+Sumsets.MulGrid.count_image {α γ : Type} {A : Set α} {N : ℝ} (h : Sumsets.Count A N) (f : α → γ) :
+  Sumsets.Count (f '' A) N
+Sumsets.MulGrid.slice_count {X : ℝ} (hx : 0 < X) (q : ℚ) (j : ℤ) :
+  Sumsets.Count (Sumsets.MulGrid.Slice q X j) (1 + 2 * X / ↑q.den)
+Sumsets.MulGrid.det_bound {z X E : ℝ} {w : ℤ × ℤ} (hw : w ∈ Sumsets.MulGrid.Strip z X E) {q : ℚ} (hq : |z - ↑q| ≤ E) :
+  |↑(w.1 * ↑q.den - w.2 * q.num)| ≤ 2 * X * ↑q.den * E
+Sumsets.MulGrid.strip_count {z X E : ℝ} (hx : 0 < X) {q : ℚ} (hq : |z - ↑q| ≤ E) (hd : ↑q.den ≤ X) :
+  Sumsets.Count (Sumsets.MulGrid.Strip z X E) (3 * X / ↑q.den + 12 * X ^ 2 * E)
+Sumsets.MulGrid.lifts_count {z X E A : ℝ} {w : ℤ × ℤ} (hw : w ∈ Sumsets.MulGrid.Strip z X E) (hA : 0 ≤ A)
+  (ht : ∀ (n : ℕ), 0 < n → ↑n ≤ X → ↑n.divisors.card ≤ A) : Sumsets.Count (Sumsets.MulGrid.Lifts w) (A ^ 2)
+Sumsets.MulGrid.slope_count {z X E A D : ℝ} (hx : 0 < X) (hA : 0 ≤ A) (hd : 0 < D) (he : 0 ≤ E)
+  (ht : ∀ (n : ℕ), 0 < n → ↑n ≤ X → ↑n.divisors.card ≤ A) (hmin : ∀ (q : ℚ), |z - ↑q| ≤ E → D ≤ ↑q.den) :
+  Sumsets.Count (⋃ w ∈ Sumsets.MulGrid.Strip z X E, Sumsets.MulGrid.Lifts w) ((3 * X / D + 12 * X ^ 2 * E) * A ^ 2)
+Sumsets.MulGrid.min_height {P S T F t B κ κ' z : ℝ} {N : ℕ} (h : Sumsets.MulGrid.Room S T F t P κ κ' N) (hp : 1 < P)
+  (hm : Sumsets.Sieve.Miss z P κ' t) (hl : S ≤ B) (hu : B ≤ P ^ κ) (q : ℚ) (hq : |z - ↑q| ≤ T / B ^ F) :
+  B * T ^ 8 / P ≤ ↑q.den
+Sumsets.MulGrid.band_price {P S T F t B κ κ' : ℝ} {N : ℕ} (h : Sumsets.MulGrid.Room S T F t P κ κ' N) (hp : 0 < P)
+  (hl : S ≤ B) :
+  (3 * (P * B * T ^ 2) / (B * T ^ 8 / P) + 12 * (P * B * T ^ 2) ^ 2 * (T / B ^ F)) * T ^ 2 ≤ 15 * P ^ 2 / T ^ 4
+Sumsets.MulGrid.band_count {P S T F t B κ κ' z : ℝ} {N : ℕ} (h : Sumsets.MulGrid.Room S T F t P κ κ' N) (hp : 1 < P)
+  (hm : Sumsets.Sieve.Miss z P κ' t) (hl : S ≤ B) (hu : B ≤ P ^ κ) :
+  Sumsets.Count (⋃ w ∈ Sumsets.MulGrid.Strip z (P * B * T ^ 2) (T / B ^ F), Sumsets.MulGrid.Lifts w)
+    (15 * P ^ 2 / T ^ 4)
+Sumsets.MulGrid.band_room {F R t κ κ' l : ℝ} (hf : 2 < F) (hr : F < R) (ht : 0 < t) (ht' : t < F) (hk : 0 < κ)
+  (hg : κ < κ') (hl : 0 < l) (D : ℝ) :
+  ∃ N,
+    ∀ᶠ (P : ℝ) in Filter.atTop,
+      ∃ S T, S ^ R = P ∧ Sumsets.MulGrid.Room S T F t P κ κ' N ∧ D < T ∧ ↑N * (15 * P ^ 2 / T ^ 4) ≤ l * P ^ 2 / 32
+Sumsets.MulGrid.in_strip {P S T F t B κ κ' z c l : ℝ} {N p b : ℕ} {m a : ℤ} (h : Sumsets.MulGrid.Room S T F t P κ κ' N)
+  (hp : 1 < P) (hl : S ≤ B) (hc : 2 * l < |c|) (hz : z ≠ 0) (hl' : 0 < l) (ht : Sumsets.MulGrid.threshold z c l < T)
+  (hm : (p, m) ∈ Sumsets.MulGrid.Region P c l) (hb : B ≤ ↑b) (hu : ↑b ≤ T * B)
+  (he : |z * (↑m / ↑p) - ↑a / ↑b| ≤ 2 / ↑b ^ F) : (↑p * a, m * ↑b) ∈ Sumsets.MulGrid.Strip z (P * B * T ^ 2) (T / B ^ F)
+Sumsets.MulGrid.large_count {P S T F t κ κ' z c l : ℝ} {N : ℕ} (h : Sumsets.MulGrid.Room S T F t P κ κ' N) (hp : 1 < P)
+  (hm : Sumsets.Sieve.Miss z P κ' t) (hc : 2 * l < |c|) (hz : z ≠ 0) (hl : 0 < l)
+  (ht : Sumsets.MulGrid.threshold z c l < T) :
+  Sumsets.Count (Sumsets.MulGrid.Hit z P c l F S (P ^ κ)) (↑N * (15 * P ^ 2 / T ^ 4))
+Sumsets.MulGrid.large_budget {F R t κ κ' z c l : ℝ} (hf : 2 < F) (hr : F < R) (ht : 0 < t) (ht' : t < F) (hk : 0 < κ)
+  (hg : κ < κ') (hl : 0 < l) (hc : 2 * l < |c|) (hz : z ≠ 0) :
+  ∀ᶠ (P : ℝ) in Filter.atTop,
+    Sumsets.Sieve.Miss z P κ' t → Sumsets.Count (Sumsets.MulGrid.Hit z P c l F (P ^ R⁻¹) (P ^ κ)) (l * P ^ 2 / 32)
+Sumsets.MulGrid.mem_denominators {P : ℝ} {p : ℕ} (hp : 0 < P) : p ∈ Sumsets.MulGrid.denominators P ↔ P < ↑p ∧ ↑p ≤ 2 * P
+Sumsets.MulGrid.escape {P c l : ℝ} (hp : 2 ≤ P) (hl : 0 < l) (hg : 1 ≤ l * P) {A : Set Sumsets.MulGrid.Candidate}
+  (h : Sumsets.Count A (l * P ^ 2 / 8)) : ∃ i ∈ Sumsets.MulGrid.Region P c l, i ∉ A
+Sumsets.MulGrid.row_block {R c l L D z : ℝ} {p : ℕ} (hr : 2 < R) (hl : 0 < l) (hL : 1 ≤ L) (hz : z ≠ 0) (hd : 1 ≤ D)
+  (hd' : 1 ≤ D * |z|) (hp : L ^ R ≤ ↑p) :
+  Sumsets.Count (Sumsets.MulGrid.Row p z c l R L (2 * L)) (D * (128 * (1 + |z| * l * L ^ 2) / L ^ R * ↑p))
+Sumsets.MulGrid.row_count {R c l L H D z : ℝ} {p : ℕ} (hr : 2 < R) (hl : 0 < l) (hL : 1 ≤ L) (hz : z ≠ 0) (hd : 1 ≤ D)
+  (hd' : 1 ≤ D * |z|) (hp : H ^ R ≤ ↑p) :
+  Sumsets.Count (Sumsets.MulGrid.Row p z c l R L H) (D * (Sumsets.Sieve.fee R (|z| * l) L * ↑p))
+Sumsets.MulGrid.small_budget {R P l L D z : ℝ} (hr : 2 < R) (hl : 0 < l) (hz : z ≠ 0) (hd : 1 ≤ D) (hd' : 1 ≤ D * |z|)
+  (hu : |z| ≤ D) (h : Sumsets.MulGrid.Paid D (|z| * l) R L) (hp : 0 < P) (c : ℝ) :
+  Sumsets.Count (Sumsets.MulGrid.Hit z P c l R L (P ^ R⁻¹)) (l * P ^ 2 / 32)
+Sumsets.MulGrid.Control.ne {z D : ℝ} (h : Sumsets.MulGrid.Control z D) : z ≠ 0
+Sumsets.MulGrid.Control.inv {z D : ℝ} (h : Sumsets.MulGrid.Control z D) : Sumsets.MulGrid.Control z⁻¹ D
+Sumsets.MulGrid.Control.id {z D : ℝ} (h : Sumsets.MulGrid.Control z D) : Sumsets.MulGrid.Control 1 D
+Sumsets.MulGrid.risk_split {P z R ν F c l L : ℝ} (hf : 2 < F) (hr : F < R) (hL : 1 ≤ L) (hp : 1 < P) (hv : 1 ≤ ν) :
+  Sumsets.MulGrid.Risk z P c l R L ν F ⊆
+    Sumsets.MulGrid.Hit z P c l R L (P ^ R⁻¹) ∪ Sumsets.MulGrid.Hit z P c l F (P ^ R⁻¹) (P ^ (ν / F))
+Sumsets.MulGrid.risk_budget {z R ν F t t' D c l L : ℝ} (hz : Sumsets.MulGrid.Control z D) (hl : 0 < l)
+  (hc : 2 * l < |c|) (hp : Sumsets.MulGrid.Paid D (|z| * l) R L) (hv : 1 ≤ ν) (hf : 2 < F) (hr : F < R) (ht : 0 < t)
+  (ht₁ : t < t') (ht₂ : t' < F) :
+  ∀ᶠ (P : ℝ) in Filter.atTop,
+    Sumsets.Sieve.Miss z P (ν / t') t → Sumsets.Count (Sumsets.MulGrid.Risk z P c l R L ν F) (l * P ^ 2 / 16)
+Sumsets.MulGrid.select {z r R U ν F G D c l L M : ℝ} (h : z ∉ Sumsets.Obstruction r ν)
+  (hz : Sumsets.MulGrid.Control z D) (hl : 0 < l) (hc : 2 * l < |c|) (hs : Sumsets.MulGrid.Paid D l R L)
+  (ho : Sumsets.MulGrid.Paid D (|z| * l) U M) (hv : 1 ≤ ν) (hr : 0 < r) (hf : 2 < F) (hf' : ν < F) (hf₁ : F < R)
+  (hg : 2 < G) (hg' : r < G) (hg₁ : G < U) :
+  ∃ᶠ (P : ℝ) in Filter.atTop,
+    ∃ i ∈ Sumsets.MulGrid.Region P c l,
+      i ∉ Sumsets.MulGrid.Risk 1 P c l R L ν F ∧ i ∉ Sumsets.MulGrid.Risk z P c l U M ν G
+Sumsets.MulGrid.safe_center {P z R ν F c l L : ℝ} {i : Sumsets.MulGrid.Candidate} {x : ℝ}
+  (hi : i ∈ Sumsets.MulGrid.Region P c l) (hn : i ∉ Sumsets.MulGrid.Risk z P c l R L ν F)
+  (hx : |z * x - z * (↑i.2 / ↑i.1)| ≤ 1 / P ^ ν) : Sumsets.Sieve.Safe (z * x) R L (P ^ (ν / F))
+Sumsets.MulGrid.initial_cost {R D l : ℝ} (hl : 0 < l) (hr : 2 < R) (hd : 0 < D) : ∃ L, Sumsets.MulGrid.Paid D l R L
+Sumsets.MulGrid.reset_cost {R κ ν ρ D : ℝ} (hρ : 0 < ρ) (hd : 0 < D) (hr : 2 < R) (hk : 0 < κ) (hg : ν < κ * R) :
+  ∀ᶠ (P : ℝ) in Filter.atTop, Sumsets.MulGrid.Paid D (ρ * Sumsets.Sieve.half P ν) R (P ^ κ)
+Sumsets.MulGrid.flip_flip {z : ℝ} (X : Sumsets.Sieve.Box) (hz : z ≠ 0) :
+  Sumsets.MulGrid.flip (Sumsets.MulGrid.flip X z) z⁻¹ = X
+Sumsets.MulGrid.mem_flip {z : ℝ} {X : Sumsets.Sieve.Box} (hz : z ≠ 0) {x : ℝ} :
+  z * x ∈ (Sumsets.MulGrid.flip X z).body ↔ x ∈ X.body
+Sumsets.MulGrid.Good.flip {R U D z : ℝ} {X : Sumsets.Sieve.Box} (h : Sumsets.MulGrid.Good X z D R U) (hz : z ≠ 0) :
+  Sumsets.MulGrid.Good (Sumsets.MulGrid.flip X z) z⁻¹ D U R
+Sumsets.MulGrid.start {R U D z l c : ℝ} (hz : Sumsets.MulGrid.Control z D) (hl : 0 < l) (hc : 2 * l < |c|) (hr : 2 < R)
+  (hu : 2 < U) : ∃ X, Sumsets.MulGrid.Good X z D R U ∧ X.c = c ∧ X.l = l
+Sumsets.MulGrid.side_interval {X : Sumsets.Sieve.Box} (b : Bool) (hl : 0 < X.l) {x : ℝ}
+  (h : |x - Sumsets.MulGrid.Shift b X| ≤ X.l / 2) : x ∈ X.body ∧ Sumsets.MulGrid.Side b X.c x
+Sumsets.MulGrid.advance {z D r ν v R U F G R' U' : ℝ} {X : Sumsets.Sieve.Box} (h : z ∉ Sumsets.Obstruction r ν)
+  (hz : Sumsets.MulGrid.Control z D) (hX : Sumsets.MulGrid.Good X z D R U) (hr : 0 < r) (hv : 1 ≤ ν) (hg : 0 < v)
+  (hgv : v < ν) (hf : 2 < F) (hν : ν < F) (hf₁ : F < R) (hf₂ : F < R') (hu : 2 < G) (hg' : r < G) (hu₁ : G < U)
+  (hu₂ : G < U') (n : ℕ) (b : Bool) : ∃ Y, Sumsets.MulGrid.Good Y z D R' U' ∧ Sumsets.MulGrid.Step X Y z R U v n b
+Sumsets.MulGrid.paired {X : Sumsets.Sieve.Box} {z D : ℝ} {r s : ℕ → ℝ} (hz : Sumsets.MulGrid.Control z D)
+  (h : Sumsets.MulGrid.Schedule z r s) (n : ℕ) (hX : Sumsets.MulGrid.Fit z D r s n X) (b : Bool) :
+  ∃ Y, Sumsets.MulGrid.Fit z D r s (n + 1) Y ∧ Sumsets.MulGrid.Pair X Y z r s n b
+Sumsets.MulGrid.branch {X : Sumsets.Sieve.Box} {z D : ℝ} {r s : ℕ → ℝ} (hz : Sumsets.MulGrid.Control z D)
+  (h : Sumsets.MulGrid.Schedule z r s) (hX : Sumsets.MulGrid.Fit z D r s 0 X) :
+  ∃ f,
+    Function.Injective f ∧
+      ∀ (b : ℕ → Bool), f b ∈ X.body ∧ Sumsets.Sieve.Track (f b) s ∧ Sumsets.Sieve.Track (z * f b) r
+Sumsets.MulGrid.class_irrational {A : Set ℝ} (h : Sumsets.ExponentClass A) {x : ℝ} (hx : x ∈ A) : Irrational x
+Sumsets.MulGrid.class_inv {A : Set ℝ} (h : Sumsets.ExponentClass A) {x : ℝ} (hx : x ∈ A) : x⁻¹ ∈ A
+Sumsets.MulGrid.class_prod_ne {A B : Set ℝ} {z : ℝ} (ha : Sumsets.ExponentClass A) (hb : Sumsets.ExponentClass B)
+  (h : z ∈ A * B) : z ≠ 0
+Sumsets.MulGrid.Schedule.dilate {A B : Set ℝ} {z : ℝ} {u v : ℕ → ℝ} (h : Sumsets.MulGrid.Schedule z u v) (hz : z ≠ 0)
+  (h₁ : ∀ (x : ℝ), Sumsets.Sieve.Track x u → x ∈ A) (h₂ : ∀ (x : ℝ), Sumsets.Sieve.Track x v → x ∈ B) :
+  Sumsets.MulGrid.Dilation z A B
+Sumsets.MulGrid.finite_dilation {r s z : ℝ} (hr : 2 ≤ r) (hs : r ≤ s) (hz : z ≠ 0) (h : z ∉ Sumsets.Obstruction r s) :
+  Sumsets.MulGrid.Dilation z (Sumsets.Exact r) (Sumsets.Exact s)
+Sumsets.MulGrid.infinite_dilation {r z : ℝ} (hr : 2 ≤ r) (hz : z ≠ 0) (h : z ∉ Sumsets.ObstructionInf r) :
+  Sumsets.MulGrid.Dilation z (Sumsets.Exact r) {x | Liouville x}
+Sumsets.MulGrid.both_dilation {z : ℝ} (hz : z ≠ 0) : Sumsets.MulGrid.Dilation z {x | Liouville x} {x | Liouville x}
+Sumsets.MulGrid.Dilation.mem {A B : Set ℝ} {z : ℝ} (h : Sumsets.MulGrid.Dilation z A B) (hb : Sumsets.ExponentClass B) :
+  z ∈ A * B
+Sumsets.MulGrid.Dilation.swap {A B : Set ℝ} {z : ℝ} (h : Sumsets.MulGrid.Dilation z A B) (hz : z ≠ 0)
+  (ha : Sumsets.ExponentClass A) (hb : Sumsets.ExponentClass B) : Sumsets.MulGrid.Dilation z B A
+Sumsets.MulGrid.Dilation.many {A B : Set ℝ} {z : ℝ} (h : Sumsets.MulGrid.Dilation z A B) (hz : z ≠ 0)
+  (hb : Sumsets.ExponentClass B) : Sumsets.ManyFactors z A B
+Sumsets.MulGrid.finite_class {r : ℝ} (hr : 2 ≤ r) : Sumsets.ExponentClass (Sumsets.Exact r)
+Sumsets.MulGrid.liouville_class : Sumsets.ExponentClass {x | Liouville x}
+Sumsets.MulGrid.product_criterion : Sumsets.ProductCriterion
+Sumsets.MulGrid.two_liouville : {x | Liouville x} * {x | Liouville x} = {x | x ≠ 0}
+Sumsets.MulGrid.dilation_of_product {z : ℝ} {A B : Set ℝ} (ha : Sumsets.ExponentClass A) (hb : Sumsets.ExponentClass B)
+  (hp : z ∈ A * B) : Sumsets.MulGrid.Dilation z A B
+Sumsets.MulGrid.local_products : Sumsets.LocalProducts
+Sumsets.MulGrid.ordered_eq {r s : ℝ} (hr : 2 ≤ r) (hs : r ≤ s) :
+  Sumsets.Exact r * Sumsets.Exact s = (Sumsets.Exact r + Sumsets.Exact s) \ {0}
+Sumsets.MulGrid.infinite_eq {r : ℝ} (hr : 2 ≤ r) :
+  Sumsets.Exact r * {x | Liouville x} = (Sumsets.Exact r + {x | Liouville x}) \ {0}
+Sumsets.MulGrid.product_agreement : Sumsets.ProductAgreement
+Sumsets.MulGrid.zero_blocks {t K : ℝ} (hk : 0 < K) : Sumsets.Blocks 0 t K
+Sumsets.MulGrid.unequal_eq {r s : ℝ} (hr : 2 ≤ r) (hs : r < s) :
+  Sumsets.Exact r * Sumsets.Exact s = Sumsets.Exact r + Sumsets.Exact s
+Sumsets.MulGrid.finite_infinite_eq {r : ℝ} (hr : 2 ≤ r) :
+  Sumsets.Exact r * {x | Liouville x} = Sumsets.Exact r + {x | Liouville x}
+Sumsets.MulGrid.product_classification : Sumsets.ProductClassification
+Sumsets.MulGrid.seven_product : dimH (Sumsets.Exact 2 * Sumsets.Exact 7)ᶜ = 1 / 6
+Sumsets.MulGrid.thirty_product : dimH (Sumsets.Exact 2 * Sumsets.Exact 30)ᶜ = 169 / 225
+Sumsets.MulGrid.least_pair {r : ℝ} {A B : Set ℝ} (hr : 2 ≤ r) (ha : Sumsets.AtLeast r A) (hb : Sumsets.AtLeast r B) :
+  Sumsets.Exact r * {x | Liouville x} ⊆ A * B
+Sumsets.MulGrid.contains_lower {r : ℝ} {A B : Set ℝ} (hr : 2 ≤ r) (ha : Sumsets.AtLeast r A) (hb : Sumsets.AtLeast r B)
+  {u : ℝ} (hu : 2 ≤ u) (hle : u ≤ r) : Sumsets.Exact u ⊆ A * B
+Sumsets.MulGrid.bound {r : ℝ} {A B : Set ℝ} (hr : 2 ≤ r) (ha : Sumsets.AtLeast r A) (hb : Sumsets.AtLeast r B) :
+  dimH (A * B)ᶜ ≤ ENNReal.ofReal (2 / r)
+Sumsets.MulGrid.problem_five : Sumsets.ProblemFive
+Sumsets.MulGrid.worst_compl {r : ℝ} (hr : 2 ≤ r) : (Sumsets.Exact r * {x | Liouville x})ᶜ = Sumsets.ObstructionInf r
+Sumsets.MulGrid.all_from {r : ℝ} (hr : 2 ≤ r) :
+  {z | ∀ (A B : Set ℝ), Sumsets.AtLeast r A → Sumsets.AtLeast r B → z ∈ A * B} = Sumsets.Exact r * {x | Liouville x}
+Sumsets.MulGrid.sub_obstruction {r : ℝ} {A B : Set ℝ} (hr : 2 ≤ r) (ha : Sumsets.AtLeast r A)
+  (hb : Sumsets.AtLeast r B) : (A * B)ᶜ ⊆ Sumsets.ObstructionInf r
+Sumsets.MulGrid.critical_null {r : ℝ} {A B : Set ℝ} (hr : 2 ≤ r) (ha : Sumsets.AtLeast r A) (hb : Sumsets.AtLeast r B) :
+  (MeasureTheory.Measure.hausdorffMeasure (2 / r)) (A * B)ᶜ = 0
+Sumsets.MulGrid.ray_union {r : ℝ} (hr : 2 ≤ r) :
+  (Sumsets.Exact r * {x | Liouville x})ᶜ = ⋃ n, (Sumsets.Exact r * Sumsets.Exact (r + ↑n))ᶜ
+Sumsets.MulGrid.finite_from {r : ℝ} (hr : 2 ≤ r) :
+  {z | ∀ (a b : ℝ), r ≤ a → r ≤ b → z ∈ Sumsets.Exact a * Sumsets.Exact b} = Sumsets.Exact r * {x | Liouville x}
+Sumsets.MulGrid.ray_mono {r : ℝ} (hr : 2 ≤ r) {s u : ℝ} (hs : r ≤ s) (hu : s ≤ u) :
+  (Sumsets.Exact r * Sumsets.Exact s)ᶜ ⊆ (Sumsets.Exact r * Sumsets.Exact u)ᶜ
+Sumsets.MulGrid.strict_bound {r : ℝ} (hr : 2 ≤ r) {s : ℝ} (hs : r ≤ s) :
+  dimH (Sumsets.Exact r * Sumsets.Exact s)ᶜ < ENNReal.ofReal (2 / r)
+Sumsets.MulGrid.limit_finite {r : ℝ} (hr : 2 ≤ r) :
+  Filter.Tendsto (fun s => dimH (Sumsets.Exact r * Sumsets.Exact s)ᶜ) Filter.atTop (nhds (ENNReal.ofReal (2 / r)))
+Sumsets.MulGrid.sharp_family : Sumsets.SharpFamily
+Sumsets.MulGrid.common_products : Sumsets.CommonProducts
+Sumsets.MulGrid.ordered_three {B C : Set ℝ} {u : ℝ} (hu : 2 ≤ u) (hb : Sumsets.AtLeast u B) (hc : Sumsets.AtLeast u C) :
+  Sumsets.Exact u * B * C = {z | z ≠ 0}
+Sumsets.MulGrid.finite_three {r s u : ℝ} (hu : 2 ≤ u) (hr : 2 ≤ r) (hs : 2 ≤ s) :
+  Sumsets.Exact u * Sumsets.Exact r * Sumsets.Exact s = {z | z ≠ 0}
+Sumsets.MulGrid.mixed_three {r u : ℝ} (hu : 2 ≤ u) (hr : 2 ≤ r) :
+  Sumsets.Exact u * Sumsets.Exact r * {x | Liouville x} = {z | z ≠ 0}
+Sumsets.MulGrid.three_factors : Sumsets.ThreeFactors
+Sumsets.product_result :
+  Sumsets.Agreement ∧
+    Sumsets.ProductCriterion ∧
+      Sumsets.ProductAgreement ∧
+        Sumsets.ProblemFive ∧
+          Sumsets.ProductClassification ∧
+            Sumsets.SharpFamily ∧ Sumsets.LocalProducts ∧ Sumsets.CommonProducts ∧ Sumsets.ThreeFactors
+Sumsets.MulGrid.primitive_den (n : Sumsets.Node) : ∃ b, ↑b = n.x ∧ ↑b.den = n.Q
+Sumsets.MulGrid.order_in_body (t : Sumsets.Window) {z : ℝ} (hz : z ∈ t.body Sumsets.Node.root) :
+  t.w ∈ Sumsets.RationalOrders z
+Sumsets.MulGrid.window_links (t : Sumsets.Window) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ * t.θ < 1) :
+  ∀ᶠ (X : ℝ) in Filter.atTop,
+    ∀ z ∈ t.body Sumsets.Node.root, ∃ b, Sumsets.Back.Link z 2 (δ * (t.w - 2)) X b ∧ X ^ δ ≤ ↑b.den
+Sumsets.MulGrid.mass_exponent (t : Sumsets.Window) : Sumsets.D t.w t.θ = t.b / t.w
+Sumsets.MulGrid.exceptional_body {v : ℝ} (t : Sumsets.Window) (hv : t.w < v) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D t.w t.θ))
+      {z | z ∈ t.body Sumsets.Node.root ∧ v ∈ Sumsets.RationalOrders z} =
+    0
+Sumsets.MulGrid.window_excess (t : Sumsets.Window) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D t.w t.θ)) (t.body Sumsets.Node.root \ Sumsets.Exact t.w) = 0
+Sumsets.MulGrid.window_full (t : Sumsets.Window) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D t.w t.θ)) (t.body Sumsets.Node.root ∩ Sumsets.Exact t.w) = ⊤
+Sumsets.MulGrid.exact_window {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) :
+  ∃ C,
+    1 ≤ C ∧
+      (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w θ)) (Sumsets.Exact w ∩ {z | Sumsets.Scales z w θ C}) = ⊤
+Sumsets.MulGrid.missed_finite {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) :
+  Sumsets.Exact w \ (Sumsets.Exact r * Sumsets.Exact s) = Sumsets.Exact w ∩ Sumsets.Obstruction r s
+Sumsets.MulGrid.rate_mono {r s u w : ℝ} (hw : r < w) (hr : 2 ≤ r) (hu : u < s) : Sumsets.Rate r u w < Sumsets.Rate r s w
+Sumsets.MulGrid.rate_data {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) (h : w - 1 < Sumsets.Rate r s w) :
+  r < w ∧ r * (r + 1) < s ∧ Sumsets.Back.start r ((s - r) / r ^ 2) < w
+Sumsets.MulGrid.before_top {z r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hz : z ∈ Sumsets.Exact w)
+  (h : z ∈ Sumsets.Obstruction r s) : r * (r + 1) < s ∧ w - 1 ≤ Sumsets.Rate r s w
+Sumsets.MulGrid.strict_rate {z r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hz : z ∈ Sumsets.Exact w)
+  (h : z ∈ Sumsets.Obstruction r s) : w - 1 < Sumsets.Rate r s w
+Sumsets.MulGrid.low_inclusion {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) (h : Sumsets.Rate r s w ≤ w - 1) :
+  Sumsets.Exact w ⊆ Sumsets.Exact r * Sumsets.Exact s
+Sumsets.MulGrid.D_pos {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) : 0 < Sumsets.D w θ
+Sumsets.MulGrid.D_lt {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) : Sumsets.D w θ < 2 / w
+Sumsets.MulGrid.D_strict {w θ v : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) (h : θ < v) : Sumsets.D w θ < Sumsets.D w v
+Sumsets.MulGrid.target_upper {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) (h : w - 1 < Sumsets.Rate r s w) :
+  dimH (Sumsets.Exact w ∩ Sumsets.Obstruction r s) ≤ ENNReal.ofReal (Sumsets.D w (Sumsets.Rate r s w))
+Sumsets.MulGrid.target_null {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) (h : w - 1 < Sumsets.Rate r s w) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w (Sumsets.Rate r s w)))
+      (Sumsets.Exact w ∩ Sumsets.Obstruction r s) =
+    0
+Sumsets.MulGrid.window_below {w θ : ℝ} {Y : Set ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ)
+  (h : ∀ (C : ℝ), 1 ≤ C → {z | Sumsets.Scales z w θ C} ⊆ Y) :
+  ENNReal.ofReal (Sumsets.D w θ) ≤ dimH (Sumsets.Exact w ∩ Y)
+Sumsets.MulGrid.lower_on_rate {r s w : ℝ} (hr : 2 ≤ r) (hw : r < w) (hs : r ≤ s) (hθ : w - 1 < Sumsets.Rate r s w) :
+  ENNReal.ofReal (Sumsets.D w (Sumsets.Rate r s w)) ≤ dimH (Sumsets.Exact w ∩ Sumsets.Obstruction r s)
+Sumsets.MulGrid.level_finite {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) (h : w - 1 < Sumsets.Rate r s w) :
+  Sumsets.LevelSize (Sumsets.Exact r * Sumsets.Exact s) w (Sumsets.D w (Sumsets.Rate r s w))
+Sumsets.MulGrid.level_strict {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r ≤ s) :
+  dimH (Sumsets.Exact w \ (Sumsets.Exact r * Sumsets.Exact s)) < ENNReal.ofReal (2 / w)
+Sumsets.MulGrid.level_infinite {r w : ℝ} (hr : 2 ≤ r) (hw : r < w) :
+  Sumsets.LevelSize (Sumsets.Exact r * {x | Liouville x}) w (2 / w)
+Sumsets.MulGrid.level_failure {w : ℝ} {A : Set ℝ} {d : ℝ} (h : Sumsets.LevelSize A w d) : ¬Sumsets.Exact w ⊆ A
+Sumsets.MulGrid.target_spectrum : Sumsets.TargetSpectrum
+Sumsets.MulGrid.universal_level {w : ℝ} (hw : 2 ≤ w) :
+  (MeasureTheory.Measure.hausdorffMeasure (2 / w)) (Sumsets.Exact w \ Sumsets.UniversalProducts) = 0
+Sumsets.MulGrid.factorial_blocks {m : ℕ} (hm : 2 ≤ m) {t K : ℝ} (ht : 0 < t) (hk : t < K) :
+  Sumsets.Blocks (liouvilleNumber ↑m) t K
+Sumsets.MulGrid.common_fast_blocks : ∃ z, Liouville z ∧ ∀ (t K : ℝ), 0 < t → t < K → Sumsets.Blocks z t K
+Sumsets.MulGrid.fast_blocks {t K : ℝ} (ht : 2 < t) (hk : t < K) : ∃ z, Liouville z ∧ Sumsets.Blocks z t K
+Sumsets.MulGrid.free_open {t K P : ℝ} (ht : 1 ≤ t) (hp : 2 ≤ P) : IsOpen (Sumsets.MulGrid.FreeAt P t K)
+Sumsets.MulGrid.free_eq {r : ℝ} (hr : 2 ≤ r) :
+  Sumsets.Exact r * {x | Liouville x} = ⋂ t, ⋂ k, ⋂ n, ⋃ P ∈ Set.Ici (↑n + 2), Sumsets.MulGrid.FreeAt P (↑↑t) (↑k + 1)
+Sumsets.MulGrid.gdelta_worst {r : ℝ} (hr : 2 ≤ r) : IsGδ (Sumsets.Exact r * {x | Liouville x})
+Sumsets.MulGrid.universal_residual : Sumsets.UniversalProducts ∈ residual ℝ
+Sumsets.MulGrid.infinite_targets : Sumsets.InfiniteTargets
+Sumsets.MulGrid.order_cutoff {r s w : ℝ} (hr : 2 ≤ r) (hw : 2 ≤ w) (hs : r * (r + 1) < s) :
+  Sumsets.Exact w ⊆ Sumsets.Exact r * Sumsets.Exact s ↔ w ≤ r * (s - 2 * r) / (s - r * (r + 1))
+Sumsets.MulGrid.first_cutoff {w : ℝ} (hw : 2 ≤ w) : Sumsets.Exact w ⊆ Sumsets.Exact 2 * Sumsets.Exact 7 ↔ w ≤ 6
+Sumsets.MulGrid.second_cutoff {w : ℝ} (hw : 2 ≤ w) : Sumsets.Exact w ⊆ Sumsets.Exact 2 * Sumsets.Exact 30 ↔ w ≤ 13 / 6
+Sumsets.MulGrid.seven_level : Sumsets.LevelSize (Sumsets.Exact 2 * Sumsets.Exact 7) 7 (22 / 147)
+Sumsets.product_targets :
+  Sumsets.ExactWindows ∧
+    Sumsets.TargetSpectrum ∧
+      Sumsets.InfiniteTargets ∧
+        ∀ (w : ℝ),
+          2 ≤ w → (MeasureTheory.Measure.hausdorffMeasure (2 / w)) (Sumsets.Exact w \ Sumsets.UniversalProducts) = 0
+Sumsets.MulGrid.peak_level : Sumsets.LevelSize (Sumsets.Exact 2 * Sumsets.Exact 30) (30 / 13) (169 / 225)
+Sumsets.MulGrid.cannot_cover {P c l : ℝ} (hp : 2 ≤ P) (hl : 0 < l) (hg : 1 ≤ l * P) :
+  ¬Sumsets.Count (Sumsets.MulGrid.Region P c l) (l * P ^ 2 / 4)
+Sumsets.MulGrid.shift_gap {X : Sumsets.Sieve.Box} (b : Bool) (hl : 0 < X.l) (hc : 2 * X.l < |X.c|) :
+  2 * (X.l / 4) < |Sumsets.MulGrid.Shift b X|
+Sumsets.MulGrid.ready {z D ν v R U F G R' U' : ℝ} {X : Sumsets.Sieve.Box} (hz : Sumsets.MulGrid.Control z D)
+  (hX : Sumsets.MulGrid.Good X z D R U) (hv : 1 ≤ ν) (hg : 0 < v) (hgv : v < ν) (hf : 2 < F) (hf₂ : F < R') (hu : 2 < G)
+  (hu₂ : G < U') (n : ℕ) (b : Bool) :
+  ∀ᶠ (P : ℝ) in Filter.atTop,
+    ∀ i ∈ Sumsets.MulGrid.Region P (Sumsets.MulGrid.Shift b X) (X.l / 4),
+      i ∉ Sumsets.MulGrid.Risk 1 P (Sumsets.MulGrid.Shift b X) (X.l / 4) R X.A ν F →
+        i ∉ Sumsets.MulGrid.Risk z P (Sumsets.MulGrid.Shift b X) (X.l / 4) U X.B ν G →
+          have Y := Sumsets.MulGrid.child P D ν F G (↑i.2 / ↑i.1);
+          Sumsets.MulGrid.Good Y z D R' U' ∧ Sumsets.MulGrid.Step X Y z R U v n b
+Sumsets.MulGrid.copy_count {P : ℝ} (hp : 0 < P) (q : ℚ) :
+  Sumsets.Count (Sumsets.MulGrid.copies P q) (1 + 4 * P / ↑q.den)
+Sumsets.MulGrid.line_count {l c : ℝ} {d : ℕ} (hd : 0 < ↑d) (hl : 0 < l) :
+  Sumsets.Count (Sumsets.MulGrid.line c l d) (1 + 2 * l * ↑d)
+Sumsets.MulGrid.row_bound {P l c : ℝ} {d : ℕ} (hp : 0 < P) (hl : 0 < l) (hd : 1 ≤ ↑d) :
+  Sumsets.Count (Sumsets.MulGrid.row P c l d) ((1 + 2 * l * ↑d) * (1 + 4 * P / ↑d))
+Sumsets.MulGrid.short_rows {P l c : ℝ} (hl : 0 < l) (hp : 2 ≤ P) (hP : 1024 / l ^ 2 ≤ P) :
+  Sumsets.Count (⋃ d, ⋃ (_ : 1 ≤ ↑d ∧ ↑d ≤ P / 1024), Sumsets.MulGrid.row P c l d) (l * P ^ 2 / 32)
+Sumsets.MulGrid.many {P l c : ℝ} {A : Set Sumsets.MulGrid.Candidate} (hl : 0 < l) (hp : 2 ≤ P) (hg : 1 ≤ l * P)
+  (hP : 1024 / l ^ 2 ≤ P) (h : Sumsets.Count A (l * P ^ 2 / 8)) :
+  ∃ s, l * P ^ 2 / 65536 < ↑s.card ∧ ∀ q ∈ s, ∃ i ∈ Sumsets.MulGrid.Region P c l, i ∉ A ∧ ↑i.2 / ↑i.1 = ↑q
+Sumsets.MulGrid.rich {l c z D R U L M F G r ν : ℝ} (h : z ∉ Sumsets.Obstruction r ν) (hz : Sumsets.MulGrid.Control z D)
+  (hl : 0 < l) (hc : 2 * l < |c|) (hs : Sumsets.MulGrid.Paid D l R L) (ho : Sumsets.MulGrid.Paid D (|z| * l) U M)
+  (hv : 1 ≤ ν) (hr : 0 < r) (hf : 2 < F) (hf' : ν < F) (hf₁ : F < R) (hg : 2 < G) (hg' : r < G) (hg₁ : G < U) :
+  ∃ᶠ (P : ℝ) in Filter.atTop,
+    ∃ s,
+      l * P ^ 2 / 65536 < ↑s.card ∧
+        ∀ q ∈ s,
+          ∃ i ∈ Sumsets.MulGrid.Region P c l,
+            i ∉ Sumsets.MulGrid.Risk 1 P c l R L ν F ∧ i ∉ Sumsets.MulGrid.Risk z P c l U M ν G ∧ ↑i.2 / ↑i.1 = ↑q
+Sumsets.MulGrid.apart {N : ℕ} {i j : Fin N} (h : i ≠ j) : 1 ≤ |↑↑j - ↑↑i|
+Sumsets.MulGrid.ordered_steps {N : ℕ} {C : ℝ} {a : Fin N → ℝ} (ha : ∀ (i j : Fin N), i < j → 1 ≤ C * (a j - a i))
+  (i j : Fin N) (h : ↑i ≤ ↑j) : ↑↑j - ↑↑i ≤ C * (a j - a i)
+Sumsets.MulGrid.separated {P l C : ℝ} {s : Finset ℚ} (hp : 1 ≤ P)
+  (hs : ∀ q ∈ s, ∃ i ∈ Sumsets.MulGrid.Region P C l, ↑i.2 / ↑i.1 = ↑q) {i j : Fin s.card} (hne : i ≠ j) {x y : ℝ}
+  (hx : |x - Sumsets.MulGrid.loc s i| ≤ 1 / (16 * P ^ 2)) (hy : |y - Sumsets.MulGrid.loc s j| ≤ 1 / (16 * P ^ 2)) :
+  |↑↑j - ↑↑i| ≤ 8 * P ^ 2 * |x - y|
+Sumsets.MulGrid.decompose {N : ℕ} (h : 0 < N) (u : Sumsets.Node.Param) :
+  ↑↑(Sumsets.MulGrid.chooseDigit h u) + ↑(Sumsets.MulGrid.rest h u) = ↑N * ↑u
+Sumsets.MulGrid.split {N : ℕ} (h : 0 < N) (u v : Sumsets.Node.Param)
+  (he : Sumsets.MulGrid.chooseDigit h u ≠ Sumsets.MulGrid.chooseDigit h v) :
+  ↑N * |↑u - ↑v| ≤ 2 * |↑↑(Sumsets.MulGrid.chooseDigit h v) - ↑↑(Sumsets.MulGrid.chooseDigit h u)|
+Sumsets.MulGrid.unsplit {N : ℕ} (h : 0 < N) (u v : Sumsets.Node.Param)
+  (he : Sumsets.MulGrid.chooseDigit h u = Sumsets.MulGrid.chooseDigit h v) :
+  ↑N * |↑u - ↑v| = |↑(Sumsets.MulGrid.rest h u) - ↑(Sumsets.MulGrid.rest h v)|
+Sumsets.MulGrid.few_hits {c l : ℝ} {X : Sumsets.Sieve.Box} {H : Set ℝ} (hl : 0 < X.l) (hc : IsClosed H)
+  (hnull : MeasureTheory.volume H = 0) :
+  ∀ᶠ (P : ℝ) in Filter.atTop,
+    ∀ (s : Finset ℚ),
+      (∀ q ∈ s, ∃ i ∈ Sumsets.MulGrid.Region P c l, ↑i.2 / ↑i.1 = ↑q) →
+        (∀ q ∈ s, ∃ x ∈ X.body ∩ H, |x - ↑q| ≤ 1 / (16 * P ^ 2)) → ↑s.card < X.l * P ^ 2 / 524288
+Sumsets.MulGrid.keep {c l : ℝ} {X : Sumsets.Sieve.Box} {H : Set ℝ} (hl : 0 < X.l) (hc : IsClosed H)
+  (hnull : MeasureTheory.volume H = 0) :
+  ∀ᶠ (P : ℝ) in Filter.atTop,
+    ∀ (s : Finset ℚ),
+      X.l * P ^ 2 / 262144 < ↑s.card →
+        (∀ q ∈ s, ∃ i ∈ Sumsets.MulGrid.Region P c l, ↑i.2 / ↑i.1 = ↑q) →
+          ∃ t ⊆ s, X.l * P ^ 2 / 524288 ≤ ↑t.card ∧ ∀ q ∈ t, ∀ x ∈ X.body, |x - ↑q| ≤ 1 / (16 * P ^ 2) → x ∉ H
+Sumsets.MulGrid.gain {d ν D l : ℝ} (hl : 0 < l) (hD : 0 < D) (h : ν * d < 2) :
+  ∀ᶠ (P : ℝ) in Filter.atTop, 2 * l ^ d ≤ l * P ^ 2 / 524288 * (Sumsets.Sieve.half P ν / D) ^ d
+Sumsets.MulGrid.radix {d P : ℝ} {X : Sumsets.Sieve.Box} (hl : 0 < X.l) (hp : 1 ≤ P) (hd : 0 ≤ d) (hd' : d ≤ 1)
+  (s : Finset ℚ) (a : ℝ) (hs : ∀ q ∈ s, ∃ i ∈ Sumsets.MulGrid.Region P a (X.l / 4), ↑i.2 / ↑i.1 = ↑q)
+  (hh : X.l * P ^ 2 / 524288 ≤ ↑s.card) (hN : 0 < s.card) (Y : Fin s.card → Sumsets.Sieve.Box)
+  (hr : ∀ (i : Fin s.card), ∀ x ∈ (Y i).body, |x - Sumsets.MulGrid.loc s i| ≤ 1 / (16 * P ^ 2))
+  (hg : ∀ (i : Fin s.card), 2 * X.l ^ d ≤ ↑s.card * (Y i).l ^ d) :
+  Sumsets.MulGrid.Flow d X fun u => (Y (Sumsets.MulGrid.chooseDigit hN u), Sumsets.MulGrid.rest hN u)
+Sumsets.MulGrid.cost_flip {d : ℝ} {X : Sumsets.Sieve.Box} {z : ℝ} (hl : 0 < X.l) (u v : Sumsets.Node.Param) :
+  Sumsets.MulGrid.cost d (Sumsets.MulGrid.flip X z) u v = |z| ^ d * Sumsets.MulGrid.cost d X u v
+Sumsets.MulGrid.Flow.revert {d : ℝ} {X : Sumsets.Sieve.Box} {z : ℝ} {f : Sumsets.MulGrid.Route} (hz : z ≠ 0)
+  (hl : 0 < X.l) (hy : ∀ (u : Sumsets.Node.Param), 0 < (f u).1.l)
+  (h : Sumsets.MulGrid.Flow d (Sumsets.MulGrid.flip X z) f) : Sumsets.MulGrid.Flow d X (Sumsets.MulGrid.revertRoute z f)
+Sumsets.MulGrid.Flow.join {d : ℝ} {X : Sumsets.Sieve.Box} {f : Sumsets.MulGrid.Route}
+  {g : Sumsets.Sieve.Box → Sumsets.MulGrid.Route} (hf : Sumsets.MulGrid.Flow d X f)
+  (hg : ∀ (u : Sumsets.Node.Param), Sumsets.MulGrid.Flow d (f u).1 (g (f u).1))
+  (hl : ∀ (u : Sumsets.Node.Param), 0 < (f u).1.l)
+  (hn : ∀ (u v : Sumsets.Node.Param), (g (f u).1 v).1.body ⊆ (f u).1.body) :
+  Sumsets.MulGrid.Flow d X (Sumsets.MulGrid.join f g)
+Sumsets.MulGrid.broaden {z D r ν v R U F G R' U' d : ℝ} {X : Sumsets.Sieve.Box} {H : Set ℝ}
+  (h : z ∉ Sumsets.Obstruction r ν) (hz : Sumsets.MulGrid.Control z D) (hX : Sumsets.MulGrid.Good X z D R U)
+  (hr : 0 < r) (hv : 1 ≤ ν) (hg : 0 < v) (hgv : v < ν) (hf : 2 < F) (hν : ν < F) (hf₁ : F < R) (hf₂ : F < R')
+  (hu : 2 < G) (hg' : r < G) (hu₁ : G < U) (hu₂ : G < U') (n : ℕ) (hc : IsClosed H) (hnull : MeasureTheory.volume H = 0)
+  (hD : 16 ≤ D) (hν' : 2 ≤ ν) (hd : 0 ≤ d) (hd' : d ≤ 1) (hνd : ν * d < 2) :
+  ∃ f,
+    Sumsets.MulGrid.Flow d X f ∧
+      ∀ (u : Sumsets.Node.Param),
+        Sumsets.MulGrid.Good (f u).1 z D R' U' ∧
+          Sumsets.MulGrid.Step X (f u).1 z R U v n false ∧ Disjoint (f u).1.body H
+Sumsets.MulGrid.lower_order {ν d : ℝ} (hv : 2 ≤ ν) (hd : 0 ≤ d) (h₁ : d < 1) (he : ν * d ≤ 2) (n : ℕ) :
+  ∃ w, 2 ≤ w ∧ ν - Sumsets.Sieve.eps n < w ∧ w ≤ ν ∧ w * d < 2
+Sumsets.MulGrid.in_other {z : ℝ} {V : Sumsets.Sieve.Box} (hz : z ≠ 0) {x : ℝ}
+  (h : x ∈ (Sumsets.MulGrid.flip V z⁻¹).body) : z * x ∈ V.body
+Sumsets.MulGrid.cascade {z D d : ℝ} {X : Sumsets.Sieve.Box} {r s : ℕ → ℝ} {H : Set ℝ} (hc : IsClosed H)
+  (hnull : MeasureTheory.volume H = 0) (hz : Sumsets.MulGrid.Control z D) (h : Sumsets.MulGrid.Schedule z r s) (n : ℕ)
+  (hX : Sumsets.MulGrid.Fit z D r s n X) (hD : 16 ≤ D) (hd : 0 ≤ d) (h₁ : d < 1) (he : s n * d ≤ 2) :
+  ∃ f,
+    Sumsets.MulGrid.Flow d X f ∧
+      ∀ (u : Sumsets.Node.Param),
+        Sumsets.MulGrid.Fit z D r s (n + 1) (f u).1 ∧
+          Sumsets.MulGrid.Pair X (f u).1 z r s n false ∧ Disjoint (f u).1.body H
+Sumsets.MulGrid.inverse_estimate {d C : ℝ} {f : Sumsets.Node.Param → ℝ} (hC : 0 < C)
+  (E : ℕ → Sumsets.Node.Param → Sumsets.Node.Param → Prop) (A : ℕ → Sumsets.Node.Param → Sumsets.Node.Param → ℝ)
+  (h₀ : ∀ (u v : Sumsets.Node.Param), E 0 u v ∧ A 0 u v = C * |↑u - ↑v|)
+  (hb : ∀ (n : ℕ) (u v : Sumsets.Node.Param), A n u v ≤ C)
+  (hs :
+    ∀ (n : ℕ) (u : Sumsets.Node.Param),
+      ∃ δ,
+        0 < δ ∧
+          ∀ (v : Sumsets.Node.Param),
+            E n u v →
+              δ ≤ |f u - f v| ∧ A n u v ≤ 8388608 * |f u - f v| ^ d ∨ E (n + 1) u v ∧ 2 * A n u v ≤ A (n + 1) u v) :
+  Sumsets.MulGrid.SmallInverse d f
+Sumsets.MulGrid.length_le {X Y : Sumsets.Sieve.Box} (hl : 0 < Y.l) (h : Y.body ⊆ X.body) : Y.l ≤ X.l
+Sumsets.MulGrid.encode {X : Sumsets.Sieve.Box} {z D d : ℝ} {r s : ℕ → ℝ} {K : ℕ → Set ℝ}
+  (hK : ∀ (n : ℕ), IsClosed (K n) ∧ MeasureTheory.volume (K n) = 0) (hz : Sumsets.MulGrid.Control z D)
+  (h : Sumsets.MulGrid.Schedule z r s) (hX : Sumsets.MulGrid.Fit z D r s 0 X) (hD : 16 ≤ D) (hd : 0 ≤ d) (h₁ : d < 1)
+  (he : ∀ (n : ℕ), s n * d ≤ 2) :
+  ∃ f,
+    Sumsets.MulGrid.SmallInverse d f ∧
+      ∀ (u : Sumsets.Node.Param),
+        f u ∈ X.body ∧ Sumsets.Sieve.Track (f u) s ∧ Sumsets.Sieve.Track (z * f u) r ∧ f u ∉ ⋃ n, K n
+Sumsets.MulGrid.code_large {d : ℝ} {S : Set ℝ} (hd : 0 ≤ d) (f : Sumsets.Node.Param → ℝ)
+  (hf : ∀ (u : Sumsets.Node.Param), f u ∈ S)
+  (h :
+    ∀ (u : Sumsets.Node.Param) (ε : ℝ),
+      0 < ε → ∃ δ, 0 < δ ∧ ∀ (v : Sumsets.Node.Param), |f u - f v| < δ → |↑u - ↑v| ≤ ε * |f u - f v| ^ d)
+  (A : ℕ → Set ℝ) : S ⊆ ⋃ n, A n → ∃ n, (MeasureTheory.Measure.hausdorffMeasure d) (A n) = ⊤
+Sumsets.MulGrid.local_code {d z : ℝ} {A B : Set ℝ} {K : ℕ → Set ℝ} (ha : Sumsets.ExponentClass A)
+  (hb : Sumsets.ExponentClass B) (hs : Sumsets.MulGrid.Suitable d A B) (hp : z ∈ A * B) (hd : 0 ≤ d) (h₁ : d < 1)
+  (hK : ∀ (n : ℕ), IsClosed (K n) ∧ MeasureTheory.volume (K n) = 0) (c : ℝ) (hc : c ≠ 0) (U : Set ℝ) (hu : U ∈ nhds c) :
+  ∃ f, Sumsets.MulGrid.SmallInverse d f ∧ ∀ (ω : Sumsets.Node.Param), f ω ∈ U ∧ f ω ∈ B ∧ z * f ω ∈ A ∧ f ω ∉ ⋃ n, K n
+Sumsets.MulGrid.SmallInverse.mul {d z : ℝ} {f : Sumsets.Node.Param → ℝ} (h : Sumsets.MulGrid.SmallInverse d f)
+  (hz : z ≠ 0) : Sumsets.MulGrid.SmallInverse d fun u => z * f u
+Sumsets.MulGrid.factor_mass {d z a b : ℝ} {A B : Set ℝ} (ha : Sumsets.ExponentClass A) (hb : Sumsets.ExponentClass B)
+  (hs : Sumsets.MulGrid.Suitable d A B) (hp : z ∈ A * B) (hd : 0 ≤ d) (h₁ : d < 1) (hab : a < b) :
+  Sumsets.Survives d (Sumsets.Factors z A B ∩ Set.Ioo a b) ∧ Sumsets.Survives d (Sumsets.Factors z B A ∩ Set.Ioo a b)
+Sumsets.MulGrid.ordinary_schedule {r s d : ℝ} (hr : 2 ≤ r) (hs : r ≤ s) (he : s * d ≤ 2) :
+  Sumsets.MulGrid.Suitable d (Sumsets.Exact r) (Sumsets.Exact s)
+Sumsets.MulGrid.unbounded_schedule {A : Set ℝ} (ha : Sumsets.ExponentClass A) :
+  Sumsets.MulGrid.Suitable 0 A {x | Liouville x}
+Sumsets.MulGrid.thick {d : ℝ} {A : Set ℝ} (h : Sumsets.Survives d A) : Sumsets.ThickCover A
+Sumsets.MulGrid.scale_lipschitz (z : ℝ) : LipschitzWith (Nonneg.mk |z| ⋯) fun x => z * x
+Sumsets.MulGrid.dim_factors {z : ℝ} {A B : Set ℝ} (hb : Sumsets.ExponentClass B) (hz : z ≠ 0) :
+  dimH (Sumsets.Factors z A B) ≤ dimH B
+Sumsets.MulGrid.exact_upper {s : ℝ} (hs : 2 < s) : dimH (Sumsets.Exact s) ≤ ENNReal.ofReal (2 / s)
+Sumsets.MulGrid.infinite_upper : dimH {x | Liouville x} = 0
+Sumsets.MulGrid.zero_dims {z : ℝ} {A : Set ℝ} (hz : z ≠ 0) :
+  dimH (Sumsets.Factors z A {x | Liouville x}) = 0 ∧ dimH (Sumsets.Factors z {x | Liouville x} A) = 0
+Sumsets.MulGrid.two_full : MeasureTheory.volume (Sumsets.Exact 2)ᶜ = 0
+Sumsets.MulGrid.two_factors_full {z : ℝ} (hz : z ≠ 0) :
+  MeasureTheory.volume (Sumsets.Factors z (Sumsets.Exact 2) (Sumsets.Exact 2))ᶜ = 0
+Sumsets.MulGrid.size_by_mass {d : ℝ} {A : Set ℝ} (hd : 0 ≤ d) (hu : dimH A ≤ ENNReal.ofReal d)
+  (hl : ∀ (a b : ℝ), a < b → Sumsets.Survives d (A ∩ Set.Ioo a b)) : Sumsets.LocalSize d A
+Sumsets.MulGrid.size_by_volume {A : Set ℝ} (h : MeasureTheory.volume Aᶜ = 0) : Sumsets.LocalSize 1 A
+Sumsets.MulGrid.factor_spectrum : Sumsets.FactorSpectrum
+Sumsets.Packing.many_intervals {A : Set ℝ} {c h : ℝ} (hc : ENNReal.ofReal c < MeasureTheory.volume (closure A))
+  (hh : 0 < h) : ∃ F, (Sumsets.Packing.valid A h F fun x => h) ∧ c ≤ ↑F.card * (2 * h)
+Sumsets.Packing.power_zero {d : ℝ} (hd : 0 < d) : Filter.Tendsto (fun h => h ^ d) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+Sumsets.Packing.content_top {A : Set ℝ} {δ d : ℝ} (ha : 0 < MeasureTheory.volume (closure A)) (hd : d < 1)
+  (hδ : 0 < δ) : Sumsets.Packing.content d δ A = ⊤
+Sumsets.Packing.mass_top {A : Set ℝ} {d : ℝ} (ha : Sumsets.ThickCover A) (hd : d < 1) : Sumsets.Packing.mass d A = ⊤
+Sumsets.Packing.length_bound {A : Set ℝ} {a b δ : ℝ} {F : Finset ℝ} {h : ℝ → ℝ} (hA : A ⊆ Set.Ioo a b) (hab : a < b)
+  (hδ : δ ≤ 1) (hv : Sumsets.Packing.valid A δ F h) : ∑ x ∈ F, h x ≤ b - a + 2
+Sumsets.Packing.content_bound {A : Set ℝ} {a b d δ : ℝ} (hA : A ⊆ Set.Ioo a b) (hab : a < b) (hd : 1 < d) (hn : 0 < δ)
+  (hδ : δ ≤ 1) : Sumsets.Packing.content d δ A ≤ ENNReal.ofReal ((b - a + 2) * δ ^ (d - 1))
+Sumsets.Packing.pre_zero {A : Set ℝ} {a b d : ℝ} (hA : A ⊆ Set.Ioo a b) (hab : a < b) (hd : 1 < d) :
+  Sumsets.Packing.pre d A = 0
+Sumsets.Packing.mass_zero {A : Set ℝ} {a b d : ℝ} (hA : A ⊆ Set.Ioo a b) (hab : a < b) (hd : 1 < d) :
+  Sumsets.Packing.mass d A = 0
+Sumsets.Packing.dimP_eq_one {A : Set ℝ} {a b : ℝ} (hA : A ⊆ Set.Ioo a b) (hab : a < b) (ha : Sumsets.ThickCover A) :
+  Sumsets.Packing.dimP A = 1
+Sumsets.MulGrid.packing_spectrum : Sumsets.PackingSpectrum
+Sumsets.MulGrid.scales_blocks {w θ t z C : ℝ} (ht : 0 < t) (hw : t < w) (h : Sumsets.Scales z w θ C) :
+  Sumsets.Blocks z t (1 + t / (w - t) * θ)
+Sumsets.MulGrid.compact_tail : Sumsets.CompactTail
+Sumsets.MulGrid.direct_limit_finite {r : ℝ} (hr : 2 ≤ r) :
+  Filter.Tendsto (fun s => dimH (Sumsets.Exact r * Sumsets.Exact s)ᶜ) Filter.atTop (nhds (ENNReal.ofReal (2 / r)))
+Sumsets.MulGrid.direct_sharp_family : Sumsets.SharpFamily
+Sumsets.MulGrid.large_mono {d : ℝ} {A B : Set ℝ} (h : Sumsets.LargeAt d A) (h' : A ⊆ B) : Sumsets.LargeAt d B
+Sumsets.MulGrid.large_drop {d : ℝ} {A B : Set ℝ} (h : Sumsets.LargeAt d A)
+  (h' : (MeasureTheory.Measure.hausdorffMeasure d) (A \ B) = 0) : Sumsets.LargeAt d B
+Sumsets.MulGrid.large_dim {d : ℝ} {A : Set ℝ} (hd : 0 ≤ d) (h : Sumsets.LargeAt d A) : ENNReal.ofReal d ≤ dimH A
+Sumsets.MulGrid.window_gain (t : Sumsets.Window) (c : Sumsets.Node) {u v : Sumsets.Node.Param}
+  (h : t.digit c u = t.digit c v) :
+  2 * (|↑u - ↑v| / c.Q ^ t.b) ≤ |↑(t.residual c u) - ↑(t.residual c v)| / (t.child c (t.digit c u)).Q ^ t.b
+Sumsets.MulGrid.window_local (t : Sumsets.Window) (c : Sumsets.Node) (n : ℕ) (u : Sumsets.Node.Param) :
+  ∃ δ,
+    0 < δ ∧
+      ∀ (v : Sumsets.Node.Param) (x y : ℝ),
+        t.follows c u x →
+          t.follows c v y → |x - y| < δ → 2 ^ n * (|↑u - ↑v| / c.Q ^ t.b) ≤ 67108864 * |x - y| ^ (t.w / t.b)⁻¹
+Sumsets.MulGrid.window_large (t : Sumsets.Window) :
+  Sumsets.LargeAt (Sumsets.D t.w t.θ) (t.body Sumsets.Node.root ∩ Sumsets.Exact t.w)
+Sumsets.MulGrid.last_gt {r w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) (hθ : w - 1 ≤ θ) : r < Sumsets.MulGrid.lastOrder r w θ
+Sumsets.MulGrid.last_rate {r w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) : Sumsets.Rate r (Sumsets.MulGrid.lastOrder r w θ) w = θ
+Sumsets.MulGrid.rate_iff {r s w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) :
+  Sumsets.Rate r s w ≤ θ ↔ s ≤ Sumsets.MulGrid.lastOrder r w θ
+Sumsets.MulGrid.last_mono {r w θ u : ℝ} (hr : 2 ≤ r) (hu : r ≤ u) (hw : u < w) (hθ : w - 1 ≤ θ) :
+  Sumsets.MulGrid.lastOrder r w θ ≤ Sumsets.MulGrid.lastOrder u w θ
+Sumsets.MulGrid.last_null {r w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) (hθ : w - 1 ≤ θ) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w θ))
+      (Sumsets.Exact w \ (Sumsets.Exact r * Sumsets.Exact (Sumsets.MulGrid.lastOrder r w θ))) =
+    0
+Sumsets.MulGrid.simultaneous_null {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w θ)) (Sumsets.Exact w \ Sumsets.MulGrid.passAll w θ) = 0
+Sumsets.MulGrid.law_from_windows {z w θ C : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) (hc : 1 ≤ C) (hx : z ∈ Sumsets.Exact w)
+  (hs : Sumsets.Scales z w θ C) (hp : z ∈ Sumsets.MulGrid.passAll w θ) : z ∈ Sumsets.Profile w θ
+Sumsets.MulGrid.law_large {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) :
+  Sumsets.LargeAt (Sumsets.D w θ) (Sumsets.Profile w θ)
+Sumsets.MulGrid.law_last {r w θ : ℝ} (hr : 2 ≤ r) : Sumsets.Profile w θ ⊆ Sumsets.LastPair r w θ
+Sumsets.MulGrid.last_upper {r w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) (hθ : w - 1 ≤ θ) :
+  dimH (Sumsets.LastPair r w θ) ≤ ENNReal.ofReal (Sumsets.D w θ)
+Sumsets.MulGrid.complete_profiles : Sumsets.CompleteProfiles
+Sumsets.MulGrid.uniform_lub {r z : ℝ} (hz : Irrational z) (hr : 2 ≤ r) :
+  IsLUB (Sumsets.UniformOrders z r) (Sumsets.uniformOrder z r) ∧
+    0 ≤ Sumsets.uniformOrder z r ∧ Sumsets.uniformOrder z r ≤ 1
+Sumsets.MulGrid.link_blocks {r d z t K : ℝ} (h : Sumsets.Back.Linked z r d) (hk : 0 < K) (ht : r < t)
+  (hm : t * (1 + K) ≤ K * (d + r)) : Sumsets.Blocks z t K
+Sumsets.MulGrid.link_excludes {r s d z : ℝ} (hr : 2 ≤ r) (hd : 0 < d) (he : r ^ 2 < (s - r) * d)
+  (h : Sumsets.Back.Linked z r d) : z ∈ Sumsets.Obstruction r s
+Sumsets.MulGrid.obstruction_rate {r s z : ℝ} (hz : Irrational z) (hr : 2 ≤ r) (hs : r ≤ s) :
+  z ∈ Sumsets.Obstruction r s ↔ r ^ 2 < (s - r) * Sumsets.uniformOrder z r
+Sumsets.MulGrid.uniform_criterion : Sumsets.UniformCriterion
+Sumsets.MulGrid.first_close {r d z : ℝ} (hr : 2 ≤ r) (hd : 0 < d) (hz : Irrational z) (h : Sumsets.Back.Linked z r d)
+  (X : ℝ) :
+  ∃ q,
+    X ≤ ↑q.den ∧
+      |z - ↑q| ≤ 1 / (4 * ↑q.den ^ 2) ∧ ∀ (b : ℚ), ↑b.den < ↑q.den → |z - ↑b| ≤ 1 / (4 * ↑b.den ^ 2) → ↑b.den < X
+Sumsets.MulGrid.low_denominator {r d z : ℝ} {b q : ℚ} (hb : Sumsets.Back.Link z r d (↑q.den) b)
+  (hclose : |z - ↑q| ≤ 1 / (4 * ↑q.den ^ 2)) : ↑b.den ^ (r - 1) ≤ 2 * ↑q.den ^ (1 - d)
+Sumsets.MulGrid.next_close {r d z : ℝ} (hr : 2 ≤ r) (hd : 0 < d) (hz : Irrational z) (h : Sumsets.Back.Linked z r d) :
+  ∀ᶠ (X : ℝ) in Filter.atTop,
+    ∃ Q, X ≤ Q ∧ ∃ b, ↑b.den < X ∧ Sumsets.Back.Link z r d Q b ∧ ↑b.den ^ (r - 1) ≤ 2 * Q ^ (1 - d)
+Sumsets.MulGrid.move_right {r d z t e : ℝ} (hr : 2 ≤ r) (ht : r ≤ t) (hd : 0 < d) (hz : Irrational z)
+  (h : Sumsets.Back.Linked z r d) (he : 0 < e) (hu : e < 1 - (t - 1) * (1 - d) / (r - 1)) : Sumsets.Back.Linked z t e
+Sumsets.MulGrid.move_left {r d z t V : ℝ} (hr : 2 ≤ r) (ht : r ≤ t) (hd : 0 < d) (hz : Irrational z)
+  (h : Sumsets.Back.Linked z t d) (hv : t < V) (ho : V ∉ Sumsets.RationalOrders z) :
+  Sumsets.Back.Linked z r (d + d / (V - t) * (t - r))
+Sumsets.MulGrid.uniform_fall {r z t : ℝ} (hr : 2 ≤ r) (ht : r ≤ t) (hz : Irrational z) :
+  Sumsets.uniformOrder z t ≤ Sumsets.uniformOrder z r
+Sumsets.MulGrid.uniform_slope {r z t : ℝ} (hr : 2 ≤ r) (ht : r ≤ t) (hz : Irrational z) :
+  (1 - Sumsets.uniformOrder z t) / (t - 1) ≤ (1 - Sumsets.uniformOrder z r) / (r - 1)
+Sumsets.MulGrid.uniform_cap {r z w : ℝ} (hr : 2 ≤ r) (hw : r < w) (hz : z ∈ Sumsets.Exact w) :
+  Sumsets.uniformOrder z r ≤ (w - r) / (w - 1)
+Sumsets.MulGrid.uniform_ratio {r z t w : ℝ} (hr : 2 ≤ r) (ht : r ≤ t) (hw : t < w) (hz : z ∈ Sumsets.Exact w) :
+  Sumsets.uniformOrder z t / (w - t) ≤ Sumsets.uniformOrder z r / (w - r)
+Sumsets.MulGrid.uniform_bounds : Sumsets.UniformBounds
+Sumsets.MulGrid.in_zone {c : Sumsets.Node} {z : ℝ} : z ∈ Sumsets.MulGrid.zone c ↔ |z - c.x| ≤ 1 / c.Q ^ 2
+Sumsets.MulGrid.digit_exists {g : ℝ} (c : Sumsets.Node) (hg : 1 ≤ g) : ∃ e, Sumsets.MulGrid.Digit c e g
+Sumsets.MulGrid.Digit.eight {c e : Sumsets.Node} {g : ℝ} (h : Sumsets.MulGrid.Digit c e g) (hg : 1 ≤ g) : 8 * c.Q ≤ e.Q
+Sumsets.MulGrid.Digit.bounds {c e : Sumsets.Node} {g z : ℝ} (h : Sumsets.MulGrid.Digit c e g) (hg : 1 ≤ g)
+  (he : z ∈ Sumsets.MulGrid.zone e) : 1 / (2 * c.Q * e.Q) ≤ |z - c.x| ∧ |z - c.x| ≤ 2 / (c.Q * e.Q)
+Sumsets.MulGrid.Digit.nest {c e : Sumsets.Node} {g : ℝ} (h : Sumsets.MulGrid.Digit c e g) (hg : 1 ≤ g) :
+  Sumsets.MulGrid.zone e ⊆ Sumsets.MulGrid.zone c
+Sumsets.MulGrid.Digit.identify {c e : Sumsets.Node} {g z : ℝ} {q : ℚ} (h : Sumsets.MulGrid.Digit c e g) (hg : 1 ≤ g)
+  (he : z ∈ Sumsets.MulGrid.zone e) (hl : c.Q ≤ 4 * ↑q.den) (hu : 4 * ↑q.den < e.Q)
+  (ha : |z - ↑q| ≤ 1 / (25 * ↑q.den ^ 2)) : ↑q = c.x ∧ ↑q.den = c.Q
+Sumsets.MulGrid.Digit.precise {c e : Sumsets.Node} {g z : ℝ} (h : Sumsets.MulGrid.Digit c e g) (hg : 1 ≤ g)
+  (he : z ∈ Sumsets.MulGrid.zone e) : 1 / (20 * c.Q ^ (g + 1)) ≤ |z - c.x| ∧ |z - c.x| ≤ 1 / c.Q ^ (g + 1)
+Sumsets.MulGrid.Digit.filler {c e : Sumsets.Node} {z : ℝ} {q : ℚ} (h : Sumsets.MulGrid.Digit c e 1)
+  (he : z ∈ Sumsets.MulGrid.zone e) (hl : c.Q ≤ 4 * ↑q.den) (hu : 4 * ↑q.den < e.Q)
+  (ha : |z - ↑q| ≤ 1 / (25 * ↑q.den ^ 2)) : False
+Sumsets.MulGrid.extend_run {c : Sumsets.Node} {T : ℝ} (n : ℕ) (hc : c.Q ≤ 10 * T) (ht : T ≤ c.Q + ↑n) :
+  ∃ e, T ≤ e.Q ∧ e.Q ≤ 10 * T ∧ c.Q ≤ e.Q ∧ Sumsets.MulGrid.Quiet c e
+Sumsets.MulGrid.run_exists {g l : ℝ} (c : Sumsets.Node) (hg : 1 ≤ g) (hl : g ≤ l) : ∃ e, Sumsets.MulGrid.Run c e g l
+Sumsets.MulGrid.chain_exists {G L : ℕ → ℝ} (hg : ∀ (i : ℕ), 1 ≤ G i) (hl : ∀ (i : ℕ), G i ≤ L i) :
+  ∃ C z, Sumsets.MulGrid.Chain G L C z
+Sumsets.MulGrid.Chain.mono {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z) :
+  StrictMono fun i => (C i).Q
+Sumsets.MulGrid.Chain.diverges {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z) :
+  Filter.Tendsto (fun i => (C i).Q) Filter.atTop Filter.atTop
+Sumsets.MulGrid.Chain.first {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z) :
+  (C 0).Q = 1
+Sumsets.MulGrid.Chain.cross {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} {X : ℝ} (h : Sumsets.MulGrid.Chain G L C z)
+  (hx : 1 ≤ X) : ∃ n, (C n).Q ≤ X ∧ X < (C (n + 1)).Q
+Sumsets.MulGrid.Chain.before {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} {X : ℝ} (h : Sumsets.MulGrid.Chain G L C z)
+  (hx : 1 < X) : ∃ n, (C n).Q < X ∧ X ≤ (C (n + 1)).Q
+Sumsets.MulGrid.Chain.identify {z : ℝ} {q : ℚ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hq : |z - ↑q| ≤ 1 / (25 * ↑q.den ^ 2)) : ∃ n, ↑q = (C n).x ∧ ↑q.den = (C n).Q
+Sumsets.MulGrid.Chain.exact_error {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (i : ℕ) : 1 / (20 * (C i).Q ^ (G i + 1)) ≤ |z - (C i).x| ∧ |z - (C i).x| ≤ 1 / (C i).Q ^ (G i + 1)
+Sumsets.MulGrid.Chain.frequent {z w : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hw : ∃ᶠ (i : ℕ) in Filter.atTop, w ≤ G i + 1) : w ∈ Sumsets.RationalOrders z
+Sumsets.MulGrid.Chain.upper {z w : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hw : 2 ≤ w) (hm : ∀ (i : ℕ), G i + 1 ≤ w) : w ∈ upperBounds (Sumsets.RationalOrders z)
+Sumsets.MulGrid.Chain.realises {z w : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hw : 2 ≤ w) (hm : ∀ (i : ℕ), G i + 1 ≤ w) (hf : ∃ᶠ (i : ℕ) in Filter.atTop, w ≤ G i + 1) : z ∈ Sumsets.Exact w
+Sumsets.MulGrid.Chain.liouville {z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hw : ∀ (w : ℝ), ∃ᶠ (i : ℕ) in Filter.atTop, w ≤ G i + 1) : Liouville z
+Sumsets.MulGrid.Chain.links {a z r d : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hd : 0 < d) (ha : d < a) (hl : ∀ (i : ℕ), 1 ≤ L i) (hm : ∀ᶠ (i : ℕ) in Filter.atTop, a * L i + r ≤ G i + 1) :
+  Sumsets.Back.Linked z r d
+Sumsets.MulGrid.Chain.obstructs {a z r d : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hr : 2 ≤ r) (ha : 0 ≤ a) (hd : a < d)
+  (hm : ∀ (e : ℝ), a < e → ∃ᶠ (n : ℕ) in Filter.atTop, ∀ i < n, (C i).Q ^ (G i + 1) ≤ (C n).Q ^ e * (C i).Q ^ r) :
+  ¬Sumsets.Back.Linked z r d
+Sumsets.MulGrid.Chain.rate {a z r : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hz : Irrational z) (hr : 2 ≤ r) (ha : 0 ≤ a) (hl : ∀ (i : ℕ), 1 ≤ L i)
+  (hm : ∀ (b : ℝ), 0 < b → b < a → ∀ᶠ (i : ℕ) in Filter.atTop, b * L i + r ≤ G i + 1)
+  (hc : ∀ (e : ℝ), a < e → ∃ᶠ (n : ℕ) in Filter.atTop, ∀ i < n, (C i).Q ^ (G i + 1) ≤ (C n).Q ^ e * (C i).Q ^ r) :
+  Sumsets.uniformOrder z r = a
+Sumsets.MulGrid.Chain.powers {l z : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hl : 1 < l) (hL : ∀ (i : ℕ), l ≤ L i) (m k : ℕ) : (C m).Q ^ l ^ k ≤ (C (m + k)).Q
+Sumsets.MulGrid.Chain.cuts {l a z r : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hr : 2 ≤ r) (hl : 1 < l) (hL : ∀ (i : ℕ), l ≤ L i) (hg : ∀ (i : ℕ), G i ≤ L i) (ha : 0 ≤ a)
+  (hm : ∀ (k m : ℕ), ∃ n ≥ m, ∀ (i : ℕ), n ≤ i → i < n + k → G i + 1 ≤ a * L i + r) (v : ℝ) (hv : a < v) :
+  ∃ᶠ (n : ℕ) in Filter.atTop, ∀ i < n, (C i).Q ^ (G i + 1) ≤ (C n).Q ^ v * (C i).Q ^ r
+Sumsets.MulGrid.Chain.profile {l a z r : ℝ} {G L : ℕ → ℝ} {C : ℕ → Sumsets.Node} (h : Sumsets.MulGrid.Chain G L C z)
+  (hz : Irrational z) (hr : 2 ≤ r) (hl : 1 < l) (hL : ∀ (i : ℕ), l ≤ L i) (hg : ∀ (i : ℕ), G i ≤ L i) (ha : 0 ≤ a)
+  (hm : ∀ (b : ℝ), 0 < b → b < a → ∀ᶠ (i : ℕ) in Filter.atTop, b * L i + r ≤ G i + 1)
+  (hc : ∀ (k m : ℕ), ∃ n ≥ m, ∀ (i : ℕ), n ≤ i → i < n + k → G i + 1 ≤ a * L i + r) : Sumsets.uniformOrder z r = a
+Sumsets.MulGrid.peaks_above {v : ℝ} {f : ℕ → ℝ} (hf : ∀ (i : ℕ), v ≤ f i) (i : ℕ) : v ≤ Sumsets.MulGrid.peaks v f i
+Sumsets.MulGrid.peaks_equal (v : ℝ) (f : ℕ → ℝ) : ∃ᶠ (i : ℕ) in Filter.atTop, Sumsets.MulGrid.peaks v f i = f i
+Sumsets.MulGrid.peaks_between (v : ℝ) (f : ℕ → ℝ) (k m : ℕ) :
+  ∃ n ≥ m, ∀ (i : ℕ), n ≤ i → i < n + k → Sumsets.MulGrid.peaks v f i = v
+Sumsets.MulGrid.chain_line {l z : ℝ} {G : ℕ → ℝ} {C : ℕ → Sumsets.Node} {v : ℝ} (hl : 1 < l) (hl' : v - 1 ≤ l)
+  (hmin : ∀ (i : ℕ), v - 1 ≤ G i) (hseq : ∀ (k m : ℕ), ∃ n ≥ m, ∀ (i : ℕ), n ≤ i → i < n + k → G i = v - 1)
+  (h : Sumsets.MulGrid.Chain G (fun i => max (G i) l) C z) (hz : Irrational z) : Sumsets.HasLine z v l
+Sumsets.MulGrid.finite_line {l w v : ℝ} (hw : 2 < w) (hv : 2 ≤ v) (hu : v ≤ w) (hl : 1 < l) (hl' : v - 1 ≤ l) :
+  ∃ z ∈ Sumsets.Exact w, Sumsets.HasLine z v l
+Sumsets.MulGrid.infinite_line {l v : ℝ} (hv : 2 ≤ v) (hl : 1 < l) (hl' : v - 1 ≤ l) :
+  ∃ z, Liouville z ∧ Sumsets.HasLine z v l
+Sumsets.MulGrid.constant_line {a : ℝ} (ha : 0 ≤ a) (hu : a ≤ 1) :
+  ∃ z, Liouville z ∧ ∀ (r : ℝ), 2 ≤ r → Sumsets.uniformOrder z r = a
+Sumsets.MulGrid.realise_lines : Sumsets.RealiseLines
+Sumsets.MulGrid.join_rows {a r t b : ℝ} (hr : 2 ≤ r) (ht : r < t) (hb : 0 ≤ b) (ha : b < a)
+  (hs : (1 - b) / (t - 1) ≤ (1 - a) / (r - 1)) :
+  ∃ v l,
+    2 ≤ v ∧
+      1 < l ∧
+        v - 1 ≤ l ∧
+          (∀ (w : ℝ), t < w → b / (w - t) ≤ a / (w - r) → v ≤ w) ∧
+            ∀ (z : ℝ), Sumsets.HasLine z v l → Sumsets.uniformOrder z r = a ∧ Sumsets.uniformOrder z t = b
+Sumsets.MulGrid.finite_rows {a r w t b : ℝ} (hr : 2 ≤ r) (ht : r < t) (hw : t < w) :
+  (∃ z ∈ Sumsets.Exact w, Sumsets.uniformOrder z r = a ∧ Sumsets.uniformOrder z t = b) ↔
+    0 ≤ a ∧ a ≤ (w - r) / (w - 1) ∧ 0 ≤ b ∧ (1 - b) / (t - 1) ≤ (1 - a) / (r - 1) ∧ b / (w - t) ≤ a / (w - r)
+Sumsets.MulGrid.infinite_rows {a r t b : ℝ} (hr : 2 ≤ r) (ht : r < t) :
+  (∃ z, Liouville z ∧ Sumsets.uniformOrder z r = a ∧ Sumsets.uniformOrder z t = b) ↔
+    0 ≤ b ∧ b ≤ a ∧ a ≤ 1 ∧ (1 - b) / (t - 1) ≤ (1 - a) / (r - 1)
+Sumsets.MulGrid.two_rows : Sumsets.TwoRows
+Sumsets.MulGrid.last_value {z r s : ℝ} (hz : Irrational z) (hr : 2 ≤ r) (hs : r ≤ s) :
+  (∀ (u : ℝ), r ≤ u → (z ∈ Sumsets.Exact r * Sumsets.Exact u ↔ u ≤ s)) ↔
+    r < s ∧ Sumsets.uniformOrder z r = r ^ 2 / (s - r)
+Sumsets.MulGrid.seven_cutoffs : Sumsets.SevenCutoffs
+Sumsets.MulGrid.join_ordered {a z r s d : ℝ} {q p : ℚ} {b t T X : ℝ} (hs : r < s) (ht : s < t) (hx : 1 ≤ X) (hu : X ≤ T)
+  (hd : 0 < d) (he : d * (t - r) = a * (t - s) + b * (s - r)) (h₁ : Sumsets.Back.Link z r a T p)
+  (h₂ : Sumsets.Back.Link z t b T q) (hpq : ↑p.den ≤ ↑q.den) (hq : ↑q.den < X) : ∃ m, Sumsets.Back.Link z s d X m
+Sumsets.MulGrid.reverse_cost {z : ℝ} {q p : ℚ} {b t X : ℝ} (hpq : ↑q.den < ↑p.den) (h : |z - ↑p| ≤ 1 / (4 * ↑p.den ^ 2))
+  (h₂ : Sumsets.Back.Link z t b X q) (hx : 1 ≤ X) (hb : 0 < b) : X ^ b * ↑q.den ^ (t - 1) ≤ 2 * ↑p.den
+Sumsets.MulGrid.reverse_bound {a z r : ℝ} {q p : ℚ} {b t v X : ℝ} (hr : 2 ≤ r) (ht : 2 ≤ t) (hx : 1 ≤ X)
+  (hpq : ↑q.den < ↑p.den) (hp : |z - ↑p| ≤ 1 / (4 * ↑p.den ^ 2)) (h₂ : Sumsets.Back.Link z t b X q) (hb : 0 < b)
+  (hq : X ^ v ≤ ↑q.den) (hm : ↑p.den ^ (r - 1) ≤ 2 * X ^ (1 - a)) :
+  X ^ ((b + v * (t - 1)) * (r - 1) - (1 - a)) ≤ 2 ^ (r - 1) * 2
+Sumsets.MulGrid.ordered_links {a z r s d b t v : ℝ} (hz : Irrational z) (hr : 2 ≤ r) (hs : r < s) (ht : s < t)
+  (ha : 0 < a) (hb : 0 < b) (h₁ : Sumsets.Back.Linked z r a) (h₂ : Sumsets.Back.Linked z t b)
+  (hf : ∀ᶠ (X : ℝ) in Filter.atTop, ∀ (q : ℚ), Sumsets.Back.Link z t b X q → X ^ v ≤ ↑q.den)
+  (hu : 1 - a < (b + v * (t - 1)) * (r - 1)) (hd : 0 < d) (he : d * (t - r) = a * (t - s) + b * (s - r)) :
+  Sumsets.Back.Linked z s d
+Sumsets.MulGrid.usable {z r d : ℝ} (hz : Irrational z) (hr : 2 ≤ r) (hd : 0 ≤ d) (hu : d < Sumsets.uniformOrder z r) :
+  ∃ a, d < a ∧ Sumsets.Back.Linked z r a
+Sumsets.MulGrid.chord_lift {z r s t u v : ℝ} (hz : Irrational z) (hr : 2 ≤ r) (hs : r < s) (ht : s < t)
+  (hc : Sumsets.uniformOrder z s * (t - r) < Sumsets.uniformOrder z r * (t - s) + Sumsets.uniformOrder z t * (s - r))
+  (hu : 0 < u) (hv : 0 < v)
+  (h :
+    ∀ (a b : ℝ),
+      0 < a →
+        0 < b →
+          Sumsets.Back.Linked z r a →
+            Sumsets.Back.Linked z t b →
+              Sumsets.uniformOrder z s * (t - r) < a * (t - s) + b * (s - r) → b * u ≤ (1 - a) * v) :
+  Sumsets.uniformOrder z t * u ≤ (1 - Sumsets.uniformOrder z r) * v
+Sumsets.MulGrid.chord_link {a z r s b t v : ℝ} (hz : Irrational z) (hr : 2 ≤ r) (hs : r < s) (ht : s < t) (ha : 0 < a)
+  (hb : 0 < b) (h₁ : Sumsets.Back.Linked z r a) (h₂ : Sumsets.Back.Linked z t b)
+  (hc : Sumsets.uniformOrder z s * (t - r) < a * (t - s) + b * (s - r))
+  (hf : ∀ᶠ (X : ℝ) in Filter.atTop, ∀ (q : ℚ), Sumsets.Back.Link z t b X q → X ^ v ≤ ↑q.den) :
+  (b + v * (t - 1)) * (r - 1) ≤ 1 - a
+Sumsets.MulGrid.chord_restriction : Sumsets.ChordRestriction
+Sumsets.MulGrid.pair_only : Sumsets.PairOnly
+Sumsets.product_theorems :
+  (Sumsets.Agreement ∧
+      Sumsets.ProductCriterion ∧
+        Sumsets.ProductAgreement ∧
+          Sumsets.ProblemFive ∧
+            Sumsets.ProductClassification ∧
+              Sumsets.SharpFamily ∧ Sumsets.LocalProducts ∧ Sumsets.CommonProducts ∧ Sumsets.ThreeFactors) ∧
+    (Sumsets.ExactWindows ∧
+        Sumsets.TargetSpectrum ∧
+          Sumsets.InfiniteTargets ∧
+            ∀ (w : ℝ),
+              2 ≤ w →
+                (MeasureTheory.Measure.hausdorffMeasure (2 / w)) (Sumsets.Exact w \ Sumsets.UniversalProducts) = 0) ∧
+      Sumsets.FactorSpectrum ∧
+        Sumsets.PackingSpectrum ∧
+          Sumsets.CompactTail ∧
+            Sumsets.CompleteProfiles ∧
+              Sumsets.UniformCriterion ∧
+                Sumsets.UniformBounds ∧
+                  Sumsets.RealiseLines ∧
+                    Sumsets.TwoRows ∧
+                      Sumsets.SevenCutoffs ∧
+                        Sumsets.ChordRestriction ∧
+                          Sumsets.PairOnly ∧ {x | Liouville x} * {x | Liouville x} = {z | z ≠ 0}
+'Sumsets.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.inv_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.inv_liouville' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.blocks_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.blocks_exclude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.blocks_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.blocks_mixed_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.divisors_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.count_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.slice_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.det_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.strip_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.lifts_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.slope_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.min_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.band_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.band_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.band_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.in_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.large_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.large_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.mem_denominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.row_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.row_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.small_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Control.ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Control.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Control.id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.risk_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.risk_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.safe_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.initial_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.reset_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.flip_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.mem_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Good.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.side_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.class_irrational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.class_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.class_prod_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Schedule.dilate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_dilation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.infinite_dilation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.both_dilation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Dilation.mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Dilation.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Dilation.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.liouville_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.product_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.two_liouville' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.dilation_of_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.local_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ordered_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.infinite_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.product_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.zero_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.unequal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_infinite_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.product_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.seven_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.thirty_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.least_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.contains_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.problem_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.worst_compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.all_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.sub_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.critical_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ray_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ray_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.strict_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.limit_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.sharp_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.common_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ordered_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.mixed_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.three_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.product_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.primitive_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.order_in_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.mass_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.exceptional_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.exact_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.missed_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.rate_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.rate_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.before_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.strict_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.low_inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.D_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.D_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.D_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.target_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.target_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.lower_on_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.level_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.level_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.level_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.level_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.target_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.universal_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.factorial_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.common_fast_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.fast_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.free_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.free_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.gdelta_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.universal_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.infinite_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.order_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.first_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.second_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.seven_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.peak_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.product_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.cannot_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.shift_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.copy_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.line_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.row_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.short_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ordered_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.unsplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.few_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.radix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.cost_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Flow.revert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Flow.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.broaden' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.lower_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.in_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.cascade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.inverse_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.code_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.local_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.SmallInverse.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.factor_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ordinary_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.unbounded_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.thick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.scale_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.dim_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.exact_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.infinite_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.zero_dims' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.two_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.two_factors_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.size_by_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.size_by_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.factor_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.many_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.power_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.content_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.mass_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.length_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.content_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.pre_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.mass_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Packing.dimP_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.packing_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.scales_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.compact_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.direct_limit_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.direct_sharp_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.large_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.large_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.large_dim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.window_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.last_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.last_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.rate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.last_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.last_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.simultaneous_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.law_from_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.law_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.law_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.last_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.complete_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_lub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.link_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.link_excludes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.obstruction_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.first_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.low_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.next_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.move_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.move_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_fall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.uniform_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.in_zone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.digit_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Digit.eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Digit.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Digit.nest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Digit.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Digit.precise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Digit.filler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.extend_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.run_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.chain_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.exact_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.frequent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.realises' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.liouville' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.obstructs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.Chain.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.peaks_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.peaks_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.peaks_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.chain_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.infinite_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.constant_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.realise_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.join_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.finite_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.infinite_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.two_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.last_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.seven_cutoffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.join_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.reverse_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.reverse_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.ordered_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.usable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.chord_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.chord_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.chord_restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.MulGrid.pair_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.product_theorems' depends on axioms: [propext, Classical.choice, Quot.sound]

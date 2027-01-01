@@ -1,0 +1,6 @@
+con-leche: stats: phases: parse 0.5s (index 0.0s), check 3.3s
+con-leche: stats: check pool: 3.304s wall, 4 workers, 34657 records, busy 13.186s (99.7%); tail 0.007s after the last start, 4 busy then, 0.013s worker-time in it (45.2%)
+con-leche: stats: phases: parse 4.1s (index 0.0s), check 1.5s
+con-leche: stats: check pool: 1.589s wall, 4 workers, 19357 records, busy 6.263s (98.4%); tail 0.028s after the last start, 4 busy then, 0.028s worker-time in it (24.5%)
+con-leche: accepted 19357 declarations, 1 axioms justified by the solution solution.ndjson (34657 declarations accepted) (--verified)
+con-leche: axiom ExactSums.common_obstruction justified by the solution

@@ -1,0 +1,290 @@
+def Sumsets.Spectra.IntegerFamily.Intervals.traceAt : ℚ → ℚ → ℕ → ℚ × ℚ :=
+fun d θ x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.Intervals.traceAt._f d θ)
+def Sumsets.Spectra.IntegerFamily.Intervals.testSign : ℚ → ℚ → ℚ → ℕ → ℚ :=
+fun N d θ n =>
+  have s := (Sumsets.Spectra.IntegerFamily.Intervals.traceAt d θ n).1;
+  have t := (2 - s) / d - 1;
+  t - 5 - 36 / (N - 6) * (1 + (t - 1) / s)
+def Sumsets.Spectra.IntegerFamily.Intervals.checkRate : ℕ → ℚ → ℚ → ℚ → ℚ → ℚ → Bool :=
+fun n N l u θ φ =>
+  decide
+    (66822 ≤ N ∧
+      1 ≤ n ∧
+        (2 ≤ n ∨ θ = 1) ∧
+          0 < θ ∧
+            θ ≤ φ ∧
+              φ ≤ 1 ∧
+                (689 / 3828 ≤ l ∧ l ≤ 65455 / 308473) ∧
+                  (689 / 3828 ≤ u ∧ u ≤ 65455 / 308473) ∧
+                    0 < Sumsets.Spectra.IntegerFamily.Intervals.testSign N l θ n ∧
+                      Sumsets.Spectra.IntegerFamily.Intervals.testSign N u φ n < 0 ∧
+                        (Sumsets.Spectra.IntegerFamily.Intervals.traceAt l θ n).2 ≤ (N - 6) / 8352 ∧
+                          (N - 6) / 8352 ≤
+                            (if φ = 1 then 414 / 95 else 1) * (Sumsets.Spectra.IntegerFamily.Intervals.traceAt u φ n).2)
+def Sumsets.Spectra.IntegerFamily.Intervals.fractionAt : ℕ → ℚ → ℚ → ℚ :=
+fun n N d =>
+  have a := (Sumsets.Spectra.IntegerFamily.Intervals.traceAt d 0 n).2;
+  have b := (Sumsets.Spectra.IntegerFamily.Intervals.traceAt d 1 n).2;
+  min 1 (((N - 6) / 8352 - a) / (b - a))
+def Sumsets.Spectra.IntegerFamily.Intervals.enclose : ℕ → ℚ → ℚ → ℚ → Bool :=
+fun n N l u =>
+  Sumsets.Spectra.IntegerFamily.Intervals.checkRate n N l u (Sumsets.Spectra.IntegerFamily.Intervals.fractionAt n N l)
+    (Sumsets.Spectra.IntegerFamily.Intervals.fractionAt n N u)
+def Sumsets.Spectra.IntegerFamily.Intervals.Sound : Prop :=
+∀ (n : ℕ) (N l u : ℚ),
+  Sumsets.Spectra.IntegerFamily.Intervals.enclose n N l u = true →
+    ↑l < Sumsets.Spectra.IntegerFamily.dim ↑N ∧ Sumsets.Spectra.IntegerFamily.dim ↑N < ↑u
+def Sumsets.Spectra.IntegerFamily.Intervals.switchTest : ℕ → ℚ → ℚ → ℚ → Bool :=
+fun n a k d =>
+  decide
+    (66822 ≤ k ∧
+      0 ≤ a ∧
+        (689 / 3828 ≤ d ∧ d ≤ 65455 / 308473) ∧
+          Sumsets.Spectra.IntegerFamily.Intervals.testSign k d 1 n < 0 ∧
+            0 < Sumsets.Spectra.IntegerFamily.Intervals.testSign (k + 1) d 1 n ∧
+              (k - 6) / 8352 < a * (Sumsets.Spectra.IntegerFamily.Intervals.traceAt d 1 n).2 ∧
+                a * (Sumsets.Spectra.IntegerFamily.Intervals.traceAt d 1 n).2 < (k + 1 - 6) / 8352)
+def Sumsets.Spectra.IntegerFamily.Intervals.switchBetween : ℕ → ℝ → ℝ → Prop :=
+fun n a k =>
+  Sumsets.Spectra.IntegerFamily.Intervals.errorAt n a k < 0 ∧
+    0 < Sumsets.Spectra.IntegerFamily.Intervals.errorAt n a (k + 1)
+def Sumsets.Spectra.IntegerFamily.Intervals.equationAt : ℕ → ℕ → ℚ → ℚ → ℚ → Prop :=
+fun N n a b r =>
+  have c := 36 / (↑N - 6);
+  have P := Sumsets.Spectra.IntegerFamily.equation a b r c n;
+  P.natDegree = 2 * n ∧
+    (Polynomial.aeval (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N))) P = 0 ∧
+      0 < Sumsets.Spectra.IntegerFamily.exponent N ∧ Sumsets.Spectra.IntegerFamily.exponent N ≤ 2 * n
+def Sumsets.Spectra.IntegerFamily.Intervals.row : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n L M R =>
+  (∀ (N : ℕ),
+      L ≤ N →
+        N < M →
+          Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim ↑N)
+              (Sumsets.Spectra.IntegerFamily.cOf ↑N) 1 n ∧
+            Sumsets.Spectra.IntegerFamily.Intervals.equationAt N n 587 1276 0) ∧
+    ∀ (N : ℕ),
+      M ≤ N →
+        N ≤ R →
+          (∃ θ ∈ Set.Ioo 0 1,
+              Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim ↑N)
+                (Sumsets.Spectra.IntegerFamily.cOf ↑N) θ (n + 1)) ∧
+            Sumsets.Spectra.IntegerFamily.Intervals.equationAt N n 1 8
+              (Sumsets.Spectra.IntegerFamily.shift (36 / (↑N - 6)) n)
+def Sumsets.Spectra.IntegerFamily.Intervals.FirstFive : Prop :=
+Sumsets.Spectra.IntegerFamily.Intervals.row 1 66822 197044 226778 ∧
+  Sumsets.Spectra.IntegerFamily.Intervals.row 2 226779 987917 1069105 ∧
+    Sumsets.Spectra.IntegerFamily.Intervals.row 3 1069106 4658579 4837053 ∧
+      Sumsets.Spectra.IntegerFamily.Intervals.row 4 4837054 21078834 21412541 ∧
+        Sumsets.Spectra.IntegerFamily.Intervals.row 5 21412542 93313039 93879802
+def Sumsets.Spectra.IntegerFamily.Intervals.samples : List (ℕ × ℕ) :=
+have x :=
+  have x :=
+    have x :=
+      have x := [(1242276, 2108405441), (1261517, 2108405503), (1280758, 2108405562), (1300000, 2108405620)];
+      (1165311, 2108405175) :: (1184553, 2108405245) :: (1203794, 2108405313) :: (1223035, 2108405378) :: x;
+    have x := (1088347, 2108404872) :: (1107588, 2108404952) :: (1126829, 2108405029) :: (1146070, 2108405103) :: x;
+    (1048808, 2102578159) :: (1055574, 2104541534) :: (1062340, 2106483639) :: (1069106, 2108404789) :: x;
+  have x :=
+    have x := (1021745, 2094504879) :: (1028511, 2096557046) :: (1035277, 2098586439) :: (1042043, 2100593447) :: x;
+    (994682, 2086060664) :: (1001448, 2088208011) :: (1008214, 2090330929) :: (1014980, 2092429847) :: x;
+  (607348, 2083880995) ::
+    (670776, 2083882891) ::
+      (734204, 2083884460) ::
+        (797632, 2083885779) :: (861060, 2083886903) :: (924488, 2083887873) :: (987917, 2083888773) :: x;
+have x :=
+  have x :=
+    have x := (353635, 2083866607) :: (417063, 2083871846) :: (480491, 2083875701) :: (543919, 2083878657) :: x;
+    (221823, 2073891935) :: (224301, 2078920906) :: (226779, 2083847331) :: (290207, 2083859077) :: x;
+  (204477, 2035585795) ::
+    (206955, 2041416378) ::
+      (209433, 2047120991) ::
+        (211911, 2052703731) :: (214389, 2058168521) :: (216867, 2063519114) :: (219345, 2068759105) :: x;
+have x :=
+  have x := (186192, 2017288751) :: (197044, 2017296865) :: (199521, 2023529359) :: (201999, 2029624951) :: x;
+  (142784, 2017245316) :: (153636, 2017258477) :: (164488, 2017269901) :: (175340, 2017279910) :: x;
+(66822, 2017033333) ::
+  (77673, 2017089029) ::
+    (88525, 2017131059) ::
+      (99377, 2017163902) :: (110229, 2017190272) :: (121081, 2017211912) :: (131933, 2017229990) :: x
+def Sumsets.Spectra.IntegerFamily.Intervals.reading : ℕ → ℕ → Prop :=
+fun N m =>
+  ↑m / 10 ^ 10 < Sumsets.Spectra.IntegerFamily.dim ↑N ∧ Sumsets.Spectra.IntegerFamily.dim ↑N < (↑m + 1) / 10 ^ 10
+def Sumsets.Spectra.IntegerFamily.Intervals.FigureOne : Prop :=
+Sumsets.Spectra.IntegerFamily.Intervals.samples.length = 61 ∧
+  ∀ p ∈ Sumsets.Spectra.IntegerFamily.Intervals.samples, Sumsets.Spectra.IntegerFamily.Intervals.reading p.1 p.2
+def Sumsets.Spectra.IntegerFamily.Intervals.checkSample : ℕ × ℕ → Bool :=
+fun p =>
+  match p with
+  | (N, m) =>
+    have n := if N < 197044 then 1 else if N < 987917 then 2 else 3;
+    Sumsets.Spectra.IntegerFamily.Intervals.enclose n (↑N) (↑m / 10 ^ 10) ((↑m + 1) / 10 ^ 10)
+def Sumsets.Spectra.IntegerFamily.Intervals.collectBits : (ℕ → ℕ) → ℕ → ℕ :=
+fun f x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.Intervals.collectBits._f f)
+def Sumsets.Spectra.IntegerFamily.Intervals.squares : ℕ → ℕ :=
+fun p => Sumsets.Spectra.IntegerFamily.Intervals.collectBits (fun j => 1 <<< (j * j % p)) p
+def Sumsets.Spectra.IntegerFamily.Intervals.block : (ℕ → ℕ) → ℕ → ℕ :=
+fun f p =>
+  have b := Sumsets.Spectra.IntegerFamily.Intervals.squares p;
+  Sumsets.Spectra.IntegerFamily.Intervals.collectBits (fun j => if b.testBit (f j % p) = true then 1 <<< j else 0) p
+def Sumsets.Spectra.IntegerFamily.Intervals.repeatBits : ℕ → ℕ → ℕ → ℕ :=
+fun m p x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.Intervals.repeatBits._f m p)
+def Sumsets.Spectra.IntegerFamily.Intervals.survivors : (ℕ → ℕ) → ℕ → List (ℕ × ℕ) → ℕ :=
+fun f width x => List.brecOn x (Sumsets.Spectra.IntegerFamily.Intervals.survivors._f f width)
+def Sumsets.Spectra.IntegerFamily.Intervals.leftDisc : ℕ → ℕ :=
+fun i => 133408753 * i * i + 17808221785824 * i + 594287136121708800
+def Sumsets.Spectra.IntegerFamily.Intervals.rightDisc : ℕ → ℕ :=
+fun i => 999097 * i * i + 574560731228 * i + 74716660272187492
+def Sumsets.Spectra.IntegerFamily.Intervals.leftTests : List (ℕ × ℕ) :=
+[(5, 15), (17, 13), (19, 13), (31, 13), (37, 12), (41, 12), (43, 12), (47, 12), (59, 12), (61, 12), (67, 11), (71, 11),
+  (73, 11), (79, 11), (83, 11), (89, 11), (97, 11), (101, 11), (107, 11), (113, 11)]
+def Sumsets.Spectra.IntegerFamily.Intervals.rightTests : List (ℕ × ℕ) :=
+[(5, 13), (7, 13), (13, 12), (17, 11), (19, 11), (23, 11), (29, 11), (31, 10), (37, 10), (41, 10), (43, 10), (47, 10),
+  (53, 10), (59, 9), (61, 9), (71, 9)]
+def Sumsets.Spectra.IntegerFamily.Intervals.FirstDegrees : Prop :=
+∀ (N : ℕ), 66822 ≤ N → N ≤ 226778 → Sumsets.Spectra.IntegerFamily.exponent N = if N = 152772 then 1 else 2
+Sumsets.Spectra.IntegerFamily.Intervals.rate_before {d c θ : ℝ} {n : ℕ} (hc : c ∈ Sumsets.Spectra.IntegerFamily.rangeC)
+  (he : θ ∈ Sumsets.Spectra.IntegerFamily.unit) (hn : 1 ≤ n) (ht : 2 ≤ n ∨ θ = 1)
+  (hd : d ∈ Sumsets.Spectra.IntegerFamily.domain) (hr : Sumsets.Spectra.IntegerFamily.residual c d θ n < 0) :
+  Sumsets.Spectra.IntegerFamily.delta n θ c < d
+Sumsets.Spectra.IntegerFamily.Intervals.rate_after {d c θ : ℝ} {n : ℕ} (hc : c ∈ Sumsets.Spectra.IntegerFamily.rangeC)
+  (he : θ ∈ Sumsets.Spectra.IntegerFamily.unit) (hn : 1 ≤ n) (hd : d ∈ Sumsets.Spectra.IntegerFamily.domain)
+  (hr : 0 < Sumsets.Spectra.IntegerFamily.residual c d θ n) : d < Sumsets.Spectra.IntegerFamily.delta n θ c
+Sumsets.Spectra.IntegerFamily.Intervals.time_order {d e θ : ℝ} (hd : d ∈ Sumsets.Spectra.IntegerFamily.domain)
+  (hg : e ∈ Sumsets.Spectra.IntegerFamily.domain) (he : θ ∈ Sumsets.Spectra.IntegerFamily.unit) (hde : d ≤ e) (n : ℕ) :
+  Sumsets.Spectra.Three.Family.second.Q e θ n ≤ Sumsets.Spectra.Three.Family.second.Q d θ n
+Sumsets.Spectra.IntegerFamily.Intervals.trace_cast (d θ : ℚ) (n : ℕ) :
+  ↑(Sumsets.Spectra.IntegerFamily.Intervals.traceAt d θ n).1 = Sumsets.Spectra.Three.Family.second.S (↑d) (↑θ) n ∧
+    ↑(Sumsets.Spectra.IntegerFamily.Intervals.traceAt d θ n).2 = Sumsets.Spectra.Three.Family.second.Q (↑d) (↑θ) n
+Sumsets.Spectra.IntegerFamily.Intervals.sign_cast (d θ N : ℚ) (n : ℕ) (hn : 1 ≤ n) :
+  ↑(Sumsets.Spectra.IntegerFamily.Intervals.testSign N d θ n) =
+    Sumsets.Spectra.IntegerFamily.residual (Sumsets.Spectra.IntegerFamily.cOf ↑N) (↑d) (↑θ) n
+Sumsets.Spectra.IntegerFamily.Intervals.in_domain {u : ℚ} (h : 689 / 3828 ≤ u ∧ u ≤ 65455 / 308473) :
+  ↑u ∈ Sumsets.Spectra.IntegerFamily.domain
+Sumsets.Spectra.IntegerFamily.Intervals.switch_ok {n : ℕ} {a k d : ℚ} (hn : 1 ≤ n)
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.switchTest n a k d = true) :
+  Sumsets.Spectra.IntegerFamily.Intervals.switchBetween n ↑a ↑k
+Sumsets.Spectra.IntegerFamily.Intervals.partial_drive {N : ℝ} {n : ℕ} (hn : 1 ≤ n) (h : 66822 ≤ N)
+  (hl : 0 < Sumsets.Spectra.IntegerFamily.Intervals.errorAt n Sumsets.Spectra.Three.Family.second.ell N)
+  (hu : Sumsets.Spectra.IntegerFamily.Intervals.errorAt (n + 1) 1 N < 0) :
+  ∃ θ ∈ Set.Ioo 0 1,
+    Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim N)
+      (Sumsets.Spectra.IntegerFamily.cOf N) θ (n + 1)
+Sumsets.Spectra.IntegerFamily.Intervals.equation_at {n N : ℕ} {a b r c : ℚ} {s : ℝ}
+  (h : Sumsets.Spectra.IntegerFamily.Root N n a b r c s) : Sumsets.Spectra.IntegerFamily.Intervals.equationAt N n a b r
+Sumsets.Spectra.IntegerFamily.Intervals.row_ok {n L M R : ℕ} (hn : 1 ≤ n) (hL : 66822 ≤ L) (hM : L < M)
+  (lo : 0 < Sumsets.Spectra.IntegerFamily.Intervals.errorAt n 1 ↑L)
+  (mid : Sumsets.Spectra.IntegerFamily.Intervals.switchBetween n Sumsets.Spectra.Three.Family.second.ell ↑(M - 1))
+  (hi : Sumsets.Spectra.IntegerFamily.Intervals.switchBetween (n + 1) 1 ↑R) :
+  Sumsets.Spectra.IntegerFamily.Intervals.row n L M R
+Sumsets.Spectra.IntegerFamily.Intervals.first_five : Sumsets.Spectra.IntegerFamily.Intervals.FirstFive
+Sumsets.Spectra.IntegerFamily.Intervals.enclosing_drive {N θ φ : ℝ} {n : ℕ} (h : 66822 ≤ N) (hn : 1 ≤ n)
+  (ht : 2 ≤ n ∨ θ = 1) (hp : 0 < θ) (ho : θ ≤ φ) (hf : φ ≤ 1)
+  (hl :
+    Sumsets.Spectra.IntegerFamily.elapsed n θ (Sumsets.Spectra.IntegerFamily.cOf N) ≤
+      Sumsets.Spectra.IntegerFamily.qOf N)
+  (hu :
+    Sumsets.Spectra.IntegerFamily.qOf N ≤
+      Sumsets.Spectra.Three.Family.second.factor φ *
+        Sumsets.Spectra.IntegerFamily.elapsed n φ (Sumsets.Spectra.IntegerFamily.cOf N)) :
+  ∃ x ∈ Set.Icc θ φ,
+    Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim N)
+      (Sumsets.Spectra.IntegerFamily.cOf N) x n
+Sumsets.Spectra.IntegerFamily.Intervals.enclosed {N d e θ φ : ℝ} {n : ℕ} (h : 66822 ≤ N) (hn : 1 ≤ n)
+  (ht : 2 ≤ n ∨ θ = 1) (hp : 0 < θ) (ho : θ ≤ φ) (hf : φ ≤ 1) (hd : d ∈ Sumsets.Spectra.IntegerFamily.domain)
+  (he : e ∈ Sumsets.Spectra.IntegerFamily.domain)
+  (hx : 0 < Sumsets.Spectra.IntegerFamily.residual (Sumsets.Spectra.IntegerFamily.cOf N) d θ n)
+  (hy : Sumsets.Spectra.IntegerFamily.residual (Sumsets.Spectra.IntegerFamily.cOf N) e φ n < 0)
+  (hl : Sumsets.Spectra.Three.Family.second.Q d θ n ≤ Sumsets.Spectra.IntegerFamily.qOf N)
+  (hu :
+    Sumsets.Spectra.IntegerFamily.qOf N ≤
+      Sumsets.Spectra.Three.Family.second.factor φ * Sumsets.Spectra.Three.Family.second.Q e φ n) :
+  d < Sumsets.Spectra.IntegerFamily.dim N ∧ Sumsets.Spectra.IntegerFamily.dim N < e
+Sumsets.Spectra.IntegerFamily.Intervals.check_rate_ok {n : ℕ} {N l u θ φ : ℚ}
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.checkRate n N l u θ φ = true) :
+  ↑l < Sumsets.Spectra.IntegerFamily.dim ↑N ∧ Sumsets.Spectra.IntegerFamily.dim ↑N < ↑u
+Sumsets.Spectra.IntegerFamily.Intervals.enclose_ok {n : ℕ} {N l u : ℚ}
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.enclose n N l u = true) :
+  ↑l < Sumsets.Spectra.IntegerFamily.dim ↑N ∧ Sumsets.Spectra.IntegerFamily.dim ↑N < ↑u
+Sumsets.Spectra.IntegerFamily.Intervals.figures :
+  Sumsets.Spectra.IntegerFamily.Intervals.samples.all Sumsets.Spectra.IntegerFamily.Intervals.checkSample = true
+Sumsets.Spectra.IntegerFamily.Intervals.sample_ok {p : ℕ × ℕ}
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.checkSample p = true) :
+  Sumsets.Spectra.IntegerFamily.Intervals.reading p.1 p.2
+Sumsets.Spectra.IntegerFamily.Intervals.figure_one : Sumsets.Spectra.IntegerFamily.Intervals.FigureOne
+Sumsets.Spectra.IntegerFamily.Intervals.cover_bit {f : ℕ → ℕ} {j n i : ℕ} (hj : j < n) (h : (f j).testBit i = true) :
+  (Sumsets.Spectra.IntegerFamily.Intervals.collectBits f n).testBit i = true
+Sumsets.Spectra.IntegerFamily.Intervals.square_bit {p : ℕ} (hp : 0 < p) (x : ℕ) :
+  (Sumsets.Spectra.IntegerFamily.Intervals.squares p).testBit (x * x % p) = true
+Sumsets.Spectra.IntegerFamily.Intervals.full_block {f : ℕ → ℕ} {p i u : ℕ} (hp : 0 < p)
+  (hs : f (i % p) % p = u * u % p) : (Sumsets.Spectra.IntegerFamily.Intervals.block f p).testBit (i % p) = true
+Sumsets.Spectra.IntegerFamily.Intervals.repeat_bit {p i m k : ℕ} (hi : i < p * 2 ^ k) (h : m.testBit (i % p) = true) :
+  (Sumsets.Spectra.IntegerFamily.Intervals.repeatBits m p k).testBit i = true
+Sumsets.Spectra.IntegerFamily.Intervals.retained {f : ℕ → ℕ} {i u w : ℕ} (hi : i < w)
+  (hf : ∀ (p : ℕ), f (i % p) % p = f i % p) (hs : f i = u * u) (ps : List (ℕ × ℕ)) :
+  (Sumsets.Spectra.IntegerFamily.Intervals.survivors f w ps).testBit i = true
+Sumsets.Spectra.IntegerFamily.Intervals.survivors_left :
+  Sumsets.Spectra.IntegerFamily.Intervals.survivors Sumsets.Spectra.IntegerFamily.Intervals.leftDisc 130222
+      Sumsets.Spectra.IntegerFamily.Intervals.leftTests =
+    1 <<< 85950
+Sumsets.Spectra.IntegerFamily.Intervals.survivors_right :
+  Sumsets.Spectra.IntegerFamily.Intervals.survivors Sumsets.Spectra.IntegerFamily.Intervals.rightDisc 29735
+      Sumsets.Spectra.IntegerFamily.Intervals.rightTests =
+    0
+Sumsets.Spectra.IntegerFamily.Intervals.only_left {i u : ℕ} (hi : i < 130222)
+  (hu : Sumsets.Spectra.IntegerFamily.Intervals.leftDisc i = u * u) : i = 85950
+Sumsets.Spectra.IntegerFamily.Intervals.none_right {i u : ℕ} (hi : i < 29735)
+  (hu : Sumsets.Spectra.IntegerFamily.Intervals.rightDisc i = u * u) : False
+Sumsets.Spectra.IntegerFamily.Intervals.rational_root {N : ℕ} {a b r : ℚ}
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.equationAt N 1 a b r)
+  (h₁ : Sumsets.Spectra.IntegerFamily.exponent N = 1) :
+  ∃ z, Polynomial.eval z (Sumsets.Spectra.IntegerFamily.equation a b r (36 / (↑N - 6)) 1) = 0
+Sumsets.Spectra.IntegerFamily.Intervals.disc_square {A B C g z : ℚ} {f : ℕ} (hg : g ≠ 0)
+  (hd : B ^ 2 - 4 * A * C = g ^ 2 * ↑f) (he : A * z ^ 2 + B * z + C = 0) : IsSquare f
+Sumsets.Spectra.IntegerFamily.Intervals.left_square {N : ℕ} (hN : 66822 ≤ N)
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.equationAt N 1 587 1276 0)
+  (h₁ : Sumsets.Spectra.IntegerFamily.exponent N = 1) :
+  IsSquare (Sumsets.Spectra.IntegerFamily.Intervals.leftDisc (N - 66822))
+Sumsets.Spectra.IntegerFamily.Intervals.right_square {N : ℕ} (hN : 197044 ≤ N)
+  (h :
+    Sumsets.Spectra.IntegerFamily.Intervals.equationAt N 1 1 8 (Sumsets.Spectra.IntegerFamily.shift (36 / (↑N - 6)) 1))
+  (h₁ : Sumsets.Spectra.IntegerFamily.exponent N = 1) :
+  IsSquare (Sumsets.Spectra.IntegerFamily.Intervals.rightDisc (N - 197044))
+Sumsets.Spectra.IntegerFamily.Intervals.first_degrees : Sumsets.Spectra.IntegerFamily.Intervals.FirstDegrees
+Sumsets.Spectra.IntegerFamily.Intervals.example_results :
+  Sumsets.Spectra.IntegerFamily.Intervals.Sound ∧
+    Sumsets.Spectra.IntegerFamily.Intervals.FirstFive ∧
+      Sumsets.Spectra.IntegerFamily.Intervals.FigureOne ∧ Sumsets.Spectra.IntegerFamily.Intervals.FirstDegrees
+'Sumsets.Spectra.IntegerFamily.Intervals.rate_before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rate_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.time_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.trace_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.sign_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.in_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.switch_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.partial_drive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.equation_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.row_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.enclosing_drive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.enclosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.check_rate_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.enclose_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.figures' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.sample_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.figure_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.cover_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.square_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.full_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.repeat_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.survivors_left' depends on axioms: [propext, Classical.choice]
+'Sumsets.Spectra.IntegerFamily.Intervals.survivors_right' depends on axioms: [propext, Classical.choice]
+'Sumsets.Spectra.IntegerFamily.Intervals.only_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.none_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rational_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.disc_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.left_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.right_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.example_results' depends on axioms: [propext, Classical.choice, Quot.sound]

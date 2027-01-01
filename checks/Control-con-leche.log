@@ -1,0 +1,5 @@
+con-leche: stats: phases: parse 0.5s (index 0.0s), check 3.3s
+con-leche: stats: check pool: 3.313s wall, 4 workers, 34657 records, busy 13.221s (99.7%); tail 0.007s after the last start, 4 busy then, 0.014s worker-time in it (46.5%)
+con-leche: stats: phases: parse 4.1s (index 0.0s), check 1.6s
+con-leche: stats: check pool: 1.637s wall, 4 workers, 19357 records, busy 6.536s (99.7%); tail 0.001s after the last start, 4 busy then, 0.000s worker-time in it (11.4%)
+con-leche: invalid: axiom ExactSums.common_obstruction is not justified by the solution: the solution's ExactSums.common_obstruction has another type [at axiom ExactSums.common_obstruction, fold position 19356] (--verified) t=5.7s

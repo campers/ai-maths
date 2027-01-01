@@ -1,0 +1,52 @@
+name = "products"
+version = "0.1.0"
+defaultTargets = ["SpectrumSummary"]
+leanOptions = { autoImplicit = false, warningAsError = true }
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Products"
+roots = [
+    "SumsetQuestion", "RationalOrders", "ScaleMatching", "Farey",
+    "Primitive", "Lattice", "Windows", "Spacing",
+    "WideTree", "WideSize", "CoverCount", "CoverCost",
+    "CoverSize", "OrderBounds", "ScaleSpectrum", "Counterexample", "Optimise",
+    "Sumsets", "CountBounds", "LinkCounts", "BandCost",
+    "LinkOrders", "LinkMaximum", "LinkDimension", "SumsetCriterion",
+    "BlockMatching", "StrictBound", "SieveGrids", "SieveSmall",
+    "SieveLarge", "SieveBudget", "SieveChoice", "SieveStep",
+    "SieveIteration", "TrackOrders", "ExactSums", "TripleSums",
+    "ProductQuestion", "ProductNecessity", "ProductDivisors", "ProductPairs",
+    "ProductBands", "ProductLarge", "ProductSmall", "ProductChoice",
+    "ProductBox", "ProductStep", "ProductIteration", "ProductLocal",
+    "ProductExact", "ProductProblem", "ProductAgreement", "Products",
+    "ProductTargetQuestion", "ProductWindow", "ProductThreshold", "ProductLevels",
+    "ProductFast", "ProductResidual", "ProductTargets",
+    "ProductDensity", "ProductDistance", "ProductAvoid", "ProductFlow",
+    "ProductBranch", "ProductCascade", "ProductInverse", "ProductCode",
+    "ProductNull", "ProductFibreQuestion", "ProductMass", "ProductSchedules",
+    "ProductUpper", "ProductSize",
+    "ProductProfileQuestion", "ProductWindowMass", "ProductBoundary", "ProductProfiles",
+    "ProductRateQuestion", "ProductUniform", "ProductAlignment",
+    "ProductRowsQuestion", "ProductDigit", "ProductRun", "ProductChain",
+    "ProductChainOrder", "ProductChainRate", "ProductTrough", "ProductPeaks",
+    "ProductLines", "ProductRows", "ProductChordQuestion", "ProductOrdered",
+    "ProductPackingQuestion", "ProductPackingLower", "ProductPackingUpper", "ProductPacking",
+    "ProductChord", "ProductSharpQuestion", "ProductSharp", "ProductSummary",
+]
+
+[[lean_lib]]
+name = "Spectra"
+roots = ["SpectrumAbsorb", "SpectrumAlgebraic", "SpectrumAlgebraicQuestion", "SpectrumAllDegrees", "SpectrumAllQuestion", "SpectrumAllReal", "SpectrumArbitraryCost", "SpectrumBandBuild", "SpectrumBandData", "SpectrumBandPast", "SpectrumBandQuestion", "SpectrumBandSteps", "SpectrumBands", "SpectrumBarrier", "SpectrumBase", "SpectrumBinaryBlocks", "SpectrumBinaryBothRoots", "SpectrumBinaryClasses", "SpectrumBinaryClose", "SpectrumBinaryCoefficients", "SpectrumBinaryColumns", "SpectrumBinaryDistinct", "SpectrumBinaryDrop", "SpectrumBinaryElement", "SpectrumBinaryFactor", "SpectrumBinaryForm", "SpectrumBinaryInduction", "SpectrumBinaryInitial", "SpectrumBinaryNorm", "SpectrumBinaryQuadratic", "SpectrumBinaryQuotient", "SpectrumBinaryRadius", "SpectrumBinaryReduction", "SpectrumBinaryRoot", "SpectrumBinaryScaled", "SpectrumBinaryTrace", "SpectrumBinaryTwoColumns", "SpectrumBinaryUnits", "SpectrumBoundary", "SpectrumBounded", "SpectrumBoundedGap", "SpectrumBranchHeight", "SpectrumBudget", "SpectrumCertificate", "SpectrumCharge", "SpectrumChooseEigen", "SpectrumClip", "SpectrumClosedBands", "SpectrumClosedChoice", "SpectrumCode", "SpectrumCoefficient", "SpectrumColumnSize", "SpectrumColumnTop", "SpectrumCompact", "SpectrumContinuous", "SpectrumConvolution", "SpectrumCoordinate", "SpectrumCosts", "SpectrumCounts", "SpectrumCover", "SpectrumCrossContinuous", "SpectrumCrossOrder", "SpectrumCrossStrict", "SpectrumCrossing", "SpectrumCycle", "SpectrumDecision", "SpectrumDefect", "SpectrumDefectBounds", "SpectrumDegreeCap", "SpectrumDelta", "SpectrumDense", "SpectrumDensityLimit", "SpectrumDescent", "SpectrumDiscount", "SpectrumDistributionQuestion", "SpectrumDistributionWindowsQuestion", "SpectrumDominance", "SpectrumDrift", "SpectrumDrive", "SpectrumDriveQuestion", "SpectrumDrop", "SpectrumDropTest", "SpectrumDuo", "SpectrumEigenPowers", "SpectrumEleven", "SpectrumElevenCycle", "SpectrumElevenRoot", "SpectrumElevenTable", "SpectrumElevenValue", "SpectrumEliminateQuestion", "SpectrumEndpointBounds", "SpectrumEndpointLaw", "SpectrumEndpoints", "SpectrumEntries", "SpectrumEnvelope", "SpectrumEvaluate", "SpectrumEveryBandQuestion", "SpectrumExactBands", "SpectrumExactQuestion", "SpectrumExample", "SpectrumException", "SpectrumExceptionQuestion", "SpectrumExceptionalCount", "SpectrumExceptionalEigen", "SpectrumExceptionalParameter", "SpectrumExponential", "SpectrumExtract", "SpectrumFailureRange", "SpectrumFan", "SpectrumFiniteQuestion", "SpectrumFirstStep", "SpectrumFirstWindow", "SpectrumFive", "SpectrumFiveCycle", "SpectrumFiveLinear", "SpectrumFivePowers", "SpectrumFiveSplit", "SpectrumFiveTest", "SpectrumFixedCost", "SpectrumFormSize", "SpectrumFormula", "SpectrumFractions", "SpectrumFullBand", "SpectrumFullDegree", "SpectrumGap", "SpectrumGapEnvelope", "SpectrumGapHeight", "SpectrumGapLimits", "SpectrumGaps", "SpectrumGauge", "SpectrumGeneric", "SpectrumGrowth", "SpectrumGrowthQuestion", "SpectrumHeightAll", "SpectrumHeightInputs", "SpectrumHeightTail", "SpectrumHeightsQuestion", "SpectrumHilbertQuestion", "SpectrumHistory", "SpectrumHome", "SpectrumHorizon", "SpectrumIdentity", "SpectrumImage", "SpectrumIndexRange", "SpectrumInitialForms", "SpectrumInputSize", "SpectrumIntegralLine", "SpectrumIntervalEdge", "SpectrumIntervalOrder", "SpectrumIntervalQuestion", "SpectrumIntervalSplit", "SpectrumInvariant", "SpectrumItinerary", "SpectrumJoint", "SpectrumLargeDegree", "SpectrumLargePrimes", "SpectrumLeading", "SpectrumLinear", "SpectrumListBasic", "SpectrumListQuestion", "SpectrumLocal", "SpectrumLower", "SpectrumMainQuestion", "SpectrumMaps", "SpectrumMarker", "SpectrumMateBound", "SpectrumMovingFixed", "SpectrumMovingRates", "SpectrumMovingStep", "SpectrumMovingTime", "SpectrumNearSharp", "SpectrumNecessary", "SpectrumOpenWindow", "SpectrumOrder", "SpectrumOscillation", "SpectrumOscillationQuestion", "SpectrumPairLower", "SpectrumPairQuestion", "SpectrumPairUpper", "SpectrumParameter", "SpectrumParameters", "SpectrumPartners", "SpectrumPartnersQuestion", "SpectrumPassData", "SpectrumPassDescent", "SpectrumPassGrowth", "SpectrumPassPast", "SpectrumPassPermit", "SpectrumPassQuestion", "SpectrumPassRatios", "SpectrumPassRun", "SpectrumPassScale", "SpectrumPassStart", "SpectrumPassTime", "SpectrumPassUpper", "SpectrumPassXY", "SpectrumPassZ", "SpectrumPassage", "SpectrumPast", "SpectrumPastLimit", "SpectrumPeak", "SpectrumPeakBound", "SpectrumPencilQuestion", "SpectrumPermit", "SpectrumPersistence", "SpectrumPlace", "SpectrumPlan", "SpectrumPlaneBoundsQuestion", "SpectrumPlaneClear", "SpectrumPlaneColumns", "SpectrumPlaneCommon", "SpectrumPlaneDiscriminant", "SpectrumPlaneFactor", "SpectrumPlaneIrred", "SpectrumPlaneMaps", "SpectrumPlaneParameter", "SpectrumPlaneQuestion", "SpectrumPlaneSquare", "SpectrumPolynomialDegree", "SpectrumPolynomialHeight", "SpectrumPolynomials", "SpectrumPowerError", "SpectrumPowerLaw", "SpectrumPrice", "SpectrumPrimeBox", "SpectrumPrimeClear", "SpectrumPrimeDirection", "SpectrumPrimeFactors", "SpectrumPrimeGauss", "SpectrumProfileRates", "SpectrumProjectiveBound", "SpectrumQuadraticMate", "SpectrumQuadraticQuestion", "SpectrumQuadraticRoot", "SpectrumQuadratics", "SpectrumQuestion", "SpectrumRapid", "SpectrumRateBounds", "SpectrumRational", "SpectrumRationalHeight", "SpectrumRationalQuestion", "SpectrumRatios", "SpectrumRealPlace", "SpectrumRecords", "SpectrumRectangle", "SpectrumReduced", "SpectrumReplay", "SpectrumRetain", "SpectrumRetention", "SpectrumReturn", "SpectrumRise", "SpectrumRootField", "SpectrumRoundedLimits", "SpectrumRoundedPath", "SpectrumRoute", "SpectrumSamples", "SpectrumSchedule", "SpectrumScreen", "SpectrumSelect", "SpectrumSelectIndex", "SpectrumSelectedRoot", "SpectrumSemiQuestion", "SpectrumSeries", "SpectrumSevenBlocks", "SpectrumSevenClasses", "SpectrumSevenCount", "SpectrumSevenQuestion", "SpectrumShapeQuestion", "SpectrumSharp", "SpectrumSharpQuestion", "SpectrumShift", "SpectrumSmallExceptions", "SpectrumSmallField", "SpectrumSmallHeight", "SpectrumSolve", "SpectrumSparse", "SpectrumSpecialise", "SpectrumSpecialize", "SpectrumState", "SpectrumSteps", "SpectrumStop", "SpectrumSufficient", "SpectrumSumRanges", "SpectrumSummary", "SpectrumTailContinuous", "SpectrumTailIdentity", "SpectrumTailOrder", "SpectrumTailQuestion", "SpectrumTerminalField", "SpectrumTest", "SpectrumTestQuestion", "SpectrumTheoremOne", "SpectrumTheoremTwo", "SpectrumThin", "SpectrumThreePrimes", "SpectrumTimeBounds", "SpectrumTimes", "SpectrumTransfer", "SpectrumTransition", "SpectrumTransitionCount", "SpectrumTransitionPower", "SpectrumTransitionSize", "SpectrumTransitionSum", "SpectrumTransportZ", "SpectrumTravel", "SpectrumTripleCriterion", "SpectrumTrips", "SpectrumTruncate", "SpectrumTupleHeight", "SpectrumTurn", "SpectrumTwoHeights", "SpectrumTwoPrimes", "SpectrumUniform", "SpectrumUniformScale", "SpectrumUniversalTest", "SpectrumVariational", "SpectrumVector", "SpectrumVisit", "SpectrumVisitLimits", "SpectrumWalk", "SpectrumWidthCount", "SpectrumWidthCountQuestion", "SpectrumWidthLaw", "SpectrumWidthQuestion", "SpectrumZero", "SpectrumZeros"]
+
+[[lean_lib]]
+name = "Examples"
+roots = ["ExamplesDiscriminants", "ExamplesEncloseRational", "ExamplesEnclosure", "ExamplesFigure", "ExamplesFigureQuestion", "ExamplesFirst", "ExamplesFirstQuestion", "ExamplesRationalQuestion", "ExamplesRationalTrace", "ExamplesResidualSign", "ExamplesResidues", "ExamplesSquares", "ExamplesSummary", "ExamplesTable", "ExamplesTableQuestion", "ExamplesTableRow", "ExamplesTableSwitch"]
+
+[[lean_lib]]
+name = "Sweep"
+roots = ["SweepControls", "SweepCover", "SweepCycle", "SweepDigits", "SweepFull2", "SweepFull3", "SweepFull4", "SweepFull5", "SweepGauss", "SweepMasks", "SweepOrbit", "SweepPolynomials", "SweepQuestion", "SweepRecord", "SweepReduction", "SweepRows", "SweepShort2", "SweepShort3", "SweepShort4", "SweepShort5", "SweepSpecialize", "SweepSummary", "SweepTest", "SweepWrap"]

@@ -1,0 +1,115 @@
+def MaxOrder.Sieve.offset : ℕ → ℕ → ℝ :=
+fun s p => -↑s * Real.log (1 - 1 / ↑p)
+def MaxOrder.Sieve.level : ℝ → ℕ → ℕ → ℝ :=
+fun Z s p => (Z + Real.log (Real.log ↑p) + MaxOrder.Sieve.offset s p) / Real.log ↑p
+def MaxOrder.Main.primes : ℝ → ℝ → Finset ℕ :=
+fun a b => Finset.filter Nat.Prime (Finset.Ioc ⌊a⌋₊ ⌊b⌋₊)
+def MaxOrder.Main.alpha : ℝ → ℝ → ℕ → ℕ → ℕ :=
+fun x c r p => ⌊MaxOrder.Sieve.level (Real.log ((x - c) / Real.log x)) r p⌋₊
+def MaxOrder.Main.amount : ℝ → ℕ → ℕ → ℝ :=
+fun Z r p => ↑p ^ (⌊MaxOrder.Sieve.level Z r p⌋₊ - 1)
+def MaxOrder.Main.primeSum : ℝ → ℝ → ℕ → ℝ :=
+fun x Z r => ∑ p ∈ MaxOrder.Main.primes 1 x, MaxOrder.Main.amount Z r p
+def MaxOrder.Main.nicolas : ℝ → ℕ → ℝ → ℝ :=
+fun c r x => MaxOrder.Main.primeSum x (Real.log ((x - c) / Real.log x)) r
+def MaxOrder.Main.U : ℝ → ℝ :=
+MaxOrder.Main.nicolas 0 1
+def MaxOrder.Main.V : ℝ → ℝ :=
+MaxOrder.Main.nicolas 1 2
+def MaxOrder.Main.target : ℝ → ℝ :=
+fun x => x / Real.log x * Real.log (Real.log x)
+def MaxOrder.Main.PsiBound : Prop :=
+∃ c > 0, ∃ C > 0, ∀ (t : ℝ), 1 ≤ t → |Chebyshev.psi t - t| ≤ C * t * Real.exp (-c * √(Real.log t))
+MaxOrder.Main.printed_bounds {x : ℝ} {p : ℕ} (hx : 0 < x) (hX : 100 ≤ Real.log x) (hp : Nat.Prime p) (hu : ↑p ≤ x) :
+  (∀ (k : ℤ), k ≤ ↑(MaxOrder.Main.alpha x 0 1 p) ↔ ↑p ^ k ≤ ↑p / (↑p - 1) * Real.log ↑p * (x / Real.log x)) ∧
+    ∀ (k : ℤ),
+      k ≤ ↑(MaxOrder.Main.alpha x 1 2 p) ↔ ↑p ^ k ≤ ↑p ^ 2 / (↑p - 1) ^ 2 * Real.log ↑p * ((x - 1) / Real.log x)
+MaxOrder.Main.nicolas_sums :
+  (Asymptotics.IsEquivalent Filter.atTop MaxOrder.Main.U fun x => x / Real.log x * Real.log (Real.log x)) ∧
+    Asymptotics.IsEquivalent Filter.atTop MaxOrder.Main.V fun x => x / Real.log x * Real.log (Real.log x)
+MaxOrder.Main.nicolas_rate :
+  ∀ᶠ (x : ℝ) in Filter.atTop,
+    |MaxOrder.Main.U x / MaxOrder.Main.target x - 1| ≤ 1300 / Real.log (Real.log (Real.log x)) ∧
+      |MaxOrder.Main.V x / MaxOrder.Main.target x - 1| ≤ 1300 / Real.log (Real.log (Real.log x))
+'Chebyshev.exists_abs_psi_sub_le_mul_exp_neg_mul_sqrt_log_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MaxOrder.Main.prime_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.alpha_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.printed_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.nicolas_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.nicolas_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+def MaxOrder.Packing.finiteOrders : (H : Type) → [Monoid H] → Set ℕ :=
+fun H [Monoid H] => {m | ∃ x, IsOfFinOrder x ∧ orderOf x = m}
+def MaxOrder.Packing.g : ℕ → ℕ :=
+fun n => sSup (MaxOrder.Packing.finiteOrders (Equiv.Perm (Fin n)))
+def MaxOrder.Packing.G : ℕ → ℕ :=
+fun n => sSup (MaxOrder.Packing.finiteOrders (GL (Fin n) ℤ))
+MaxOrder.Packing.permutation_iff {m d : ℕ} (hm : 0 < m) : (∃ σ, orderOf σ = m) ↔ MaxOrder.Packing.expense false m ≤ ↑d
+MaxOrder.Packing.integral_iff {n d : ℕ} (hn : 0 < n) (hd : 0 < d) :
+  (∃ g, orderOf g = n) ↔ MaxOrder.Packing.expense true n ≤ ↑d
+MaxOrder.Packing.g_max (n : ℕ) :
+  IsGreatest (MaxOrder.Packing.finiteOrders (Equiv.Perm (Fin n))) (MaxOrder.Packing.g n) ∧
+    0 < MaxOrder.Packing.g n ∧ Real.log ↑(MaxOrder.Packing.g n) = MaxOrder.Packing.optimum false n
+MaxOrder.Packing.G_max {n : ℕ} (hn : 0 < n) :
+  IsGreatest (MaxOrder.Packing.finiteOrders (GL (Fin n) ℤ)) (MaxOrder.Packing.G n) ∧
+    0 < MaxOrder.Packing.G n ∧ Real.log ↑(MaxOrder.Packing.G n) = MaxOrder.Packing.optimum true n
+MaxOrder.Main.nicolas_ratio :
+  Filter.Tendsto (fun n => Real.log (↑(MaxOrder.Packing.G n) / ↑(MaxOrder.Packing.g n)) / Real.log (Real.log ↑n))
+    Filter.atTop (nhds 1)
+MaxOrder.Main.nicolas_orders :
+  ∃ e,
+    Filter.Tendsto e Filter.atTop (nhds 0) ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ↑(MaxOrder.Packing.G n) / ↑(MaxOrder.Packing.g n) = Real.log ↑n ^ (1 + e n) ∧
+          |e n| ≤ 3000 / Real.log (Real.log (Real.log ↑n))
+'MaxOrder.Packing.permutation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Packing.integral_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Packing.g_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Packing.G_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.nicolas_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Main.nicolas_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Nicolas.orders : (H : Type) → [Monoid H] → Set ℕ :=
+fun H [Monoid H] => {m | ∃ a, IsOfFinOrder a ∧ orderOf a = m}
+def Nicolas.g : ℕ → ℕ :=
+fun n => sSup (Nicolas.orders (Equiv.Perm (Fin n)))
+def Nicolas.G : ℕ → ℕ :=
+fun n => sSup (Nicolas.orders (GL (Fin n) ℤ))
+def Nicolas.Attained : Prop :=
+∀ (n : ℕ),
+  0 < n →
+    IsGreatest (Nicolas.orders (Equiv.Perm (Fin n))) (Nicolas.g n) ∧
+      IsGreatest (Nicolas.orders (GL (Fin n) ℤ)) (Nicolas.G n)
+def Nicolas.Ratio : Prop :=
+(∃ e,
+    Filter.Tendsto e Filter.atTop (nhds 0) ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ↑(Nicolas.G n) / ↑(Nicolas.g n) = Real.log ↑n ^ (1 + e n) ∧ |e n| ≤ 3000 / Real.log (Real.log (Real.log ↑n))) ∧
+  Filter.Tendsto (fun n => Real.log (↑(Nicolas.G n) / ↑(Nicolas.g n)) / Real.log (Real.log ↑n)) Filter.atTop (nhds 1)
+def Nicolas.Cutoffs : (ℝ → ℕ → ℕ) → (ℝ → ℕ → ℕ) → Prop :=
+fun a b =>
+  ∀ (x : ℝ),
+    0 < x →
+      100 ≤ Real.log x →
+        ∀ (p : ℕ),
+          Nat.Prime p →
+            ↑p ≤ x →
+              1 ≤ a x p ∧
+                1 ≤ b x p ∧
+                  (∀ (k : ℤ), k ≤ ↑(a x p) ↔ ↑p ^ k ≤ ↑p / (↑p - 1) * Real.log ↑p * (x / Real.log x)) ∧
+                    ∀ (k : ℤ), k ≤ ↑(b x p) ↔ ↑p ^ k ≤ ↑p ^ 2 / (↑p - 1) ^ 2 * Real.log ↑p * ((x - 1) / Real.log x)
+def Nicolas.primeSum : (ℝ → ℕ → ℕ) → ℝ → ℝ :=
+fun a x => ∑ p ∈ Finset.Ioc 1 ⌊x⌋₊ with Nat.Prime p, ↑p ^ (a x p - 1)
+def Nicolas.mainTerm : ℝ → ℝ :=
+fun x => x / Real.log x * Real.log (Real.log x)
+def Nicolas.Sums : Prop :=
+∃ a b,
+  Nicolas.Cutoffs a b ∧
+    Asymptotics.IsEquivalent Filter.atTop (Nicolas.primeSum a) Nicolas.mainTerm ∧
+      Asymptotics.IsEquivalent Filter.atTop (Nicolas.primeSum b) Nicolas.mainTerm ∧
+        ∀ᶠ (x : ℝ) in Filter.atTop,
+          |Nicolas.primeSum a x / Nicolas.mainTerm x - 1| ≤ 1300 / Real.log (Real.log (Real.log x)) ∧
+            |Nicolas.primeSum b x / Nicolas.mainTerm x - 1| ≤ 1300 / Real.log (Real.log (Real.log x))
+Nicolas.answer_comparison : Nicolas.Attained ∧ Nicolas.Ratio ∧ Nicolas.Sums
+'Nicolas.answer_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript listed in preferred-citation."
+type: software
+title: "Lean proofs for Maximal orders of integral matrices and permutations"
+version: "1"
+authors:
+  - family-names: Campagnoli
+    given-names: Daniel
+preferred-citation:
+  type: unpublished
+  title: "Maximal orders of integral matrices and permutations"
+  authors:
+    - family-names: Campagnoli
+      given-names: Daniel
+  year: 2026
+  version: "1"
+  notes: "Working manuscript dated 28 December 2026."

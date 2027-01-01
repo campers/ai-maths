@@ -1,0 +1,356 @@
+{
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Variation.lean": [
+    [3, "", "import Mathlib.Analysis.Calculus.Deriv.Comp\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Bridge.lean": [
+    [68, "      rw [one_smul]\n", "      rw [show (1 : Gal(K/ℚ)) • z j = z j by rfl]\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Test.lean": [
+    [95, "  refine ⟨_, Sensors.Has.frobTag (t := t) V hf (by simpa using ht), ?_⟩\n", "  refine ⟨_, Sensors.Has.frobTag (t := t) V hf (by\n    have he : h⁻¹ • h • a.x = a.x := by\n      funext i\n      exact inv_smul_smul h (a.x i)\n    rw [he]\n    exact ht), ?_⟩\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/MaskPrice/Basic.lean": [
+    [44, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Radial.lean": [
+    [63, "    exact eq_false this\n", "    exact iff_false_intro this\n"],
+    [67, "    change (a < ρ (r • x)) = (a / ρ x < r)\n", "    change (a < ρ (r • x)) ↔ (a / ρ x < r)\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean": [
+    [77, "  rw [← hw.over] at he\n", "  rw [← hw.over, ← Ideal.absNorm_eq_natCard] at he\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/LFunction/Galois.lean": [
+    [41, "  let f : l ≃ₐ[k] L := { e.top with commutes' := DFunLike.congr_fun e.comm.symm }\n", "  let f : l ≃ₐ[k] L := AlgEquiv.ofCommutes e.top (DFunLike.congr_fun e.comm.symm)\n"],
+    [72, "", "  simp only [IsArithFrobAt, AlgHom.IsArithFrobAt, ← Ideal.absNorm_eq_natCard]\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/LFunction/Hecke.lean": [
+    [49, "    v.place.completionEquiv.toRingHom\n", "    (AbsoluteValue.Completion.toCompletion.comp v.place.completionEquiv.toRingHom)\n"],
+    [53, "  UniformSpace.Completion.extensionHom_coe _ (continuous_finiteSeed v) (.toAbs _ x)\n", "  by\n    change UniformSpace.Completion.extensionHom (finiteSeed v) (continuous_finiteSeed v)\n      (AbsoluteValue.Completion.toCompletion (algebraMap K v.abv.Completion x)) = _\n    rw [AbsoluteValue.Completion.toCompletion_algebraMap]\n    exact UniformSpace.Completion.extensionHom_coe (finiteSeed v) (continuous_finiteSeed v)\n      (WithAbs.toAbs v.abv x)\n"],
+    [57, "    v.place.completionEquiv_isometry.continuous\n", "    ((AbsoluteValue.Completion.isometry_toCompletion v.abv).comp v.place.completionEquiv_isometry).continuous\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Exchange/Coeff.lean": [
+    [3, "", "public import Mathlib.Algebra.Algebra.Rat\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Exchange/TagPressure.lean": [
+    [192, "  | h c ih =>\n", "  | ind c ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Compare.lean": [
+    [29, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Envelope.lean": [
+    [134, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofModel.lean": [
+    [168, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofRegular.lean": [
+    [72, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Sector/Geometric.lean": [
+    [92, "    rw [← exp_nat_mul _ n, ← log_le_iff_le_exp (by positivity),\n", "    rw [← exp_natCast_mul n _, ← log_le_iff_le_exp (by positivity),\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/ArtinHasse.lean": [
+    [82, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Valuation.lean": [
+    [53, "    Nat.factorization_def _ hp.out]\n", "    Nat.factorization_def _ hp.out, Nat.padicValNat_def]\n"],
+    [66, "  · simp [hj, defect]\n  unfold defect\n", "  · simp [hj, defect, Nat.padicValNat_def]\n  simp only [defect, Nat.padicValNat_def]\n"],
+    [75, "  unfold defect\n", "  simp only [defect, Nat.padicValNat_def]\n"],
+    [89, "  | h j ih =>\n", "  | ind j ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Admissible.lean": [
+    [46, "  refine isCompact_iff_compactSpace.mp <| FlexPrice.isCompact_of_bddAbove ?_\n", "  refine isCompact_iff_compactSpace.mp <| FlexPrice.isCompact_of_bddAbove (C := {p : FlexPrice Plane v | Admissible H p}) ?_\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Base.lean": [
+    [41, "instance : PartialOrder Cell := .ofSetLike _ _\n", "instance : PartialOrder Cell := .ofSetLike _\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Amp.lean": [
+    [115, "  · rw [add_comm, mul_add, exp_add, exp_nat_mul (log 2), exp_log (by norm_num)]\n", "  · rw [add_comm, mul_add, exp_add, exp_natCast_mul _ (log 2), exp_log (by norm_num)]\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Box.lean": [
+    [52, "  have e : Ideal.absNorm (RingHom.ker f) = m :=\n    (Nat.card_congr\n", "  have e : Ideal.absNorm (RingHom.ker f) = m := by\n    rw [Ideal.absNorm_eq_natCard]\n    exact (Nat.card_congr\n"],
+    [74, "  have : Finite (𝓞 K ⧸ I) := Nat.card_pos_iff.mp (show 0 < Ideal.absNorm I from\n    Nat.cast_pos.mp ((Real.exp_pos _).trans hi)) |>.2\n", "  have : Finite (𝓞 K ⧸ I) := by\n    rw [Ideal.absNorm_eq_natCard] at hi\n    exact (Nat.card_pos_iff.mp (show 0 < Nat.card (𝓞 K ⧸ I) from\n      Nat.cast_pos.mp ((Real.exp_pos _).trans hi))).2\n"],
+    [81, "    show _ ≤ Nat.card (𝓞 K ⧸ I) from Nat.card_le_card_of_injective f hinj\n", "    by rw [Ideal.absNorm_eq_natCard]; exact Nat.card_le_card_of_injective f hinj\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Exists.lean": [
+    [38, "      ← intValuation_liesOver w v, Ideal.ramificationIdx'_eq_ramificationIdx _ _ w.ne_bot,\n", "      ← intValuation_liesOver w v,\n"],
+    [42, "  have hc : Nat.card (𝓞 K ⧸ I) = q ^ j := map_pow Ideal.absNorm _ j\n", "  have hc : Nat.card (𝓞 K ⧸ I) = q ^ j :=\n    (Ideal.absNorm_eq_natCard I).symm.trans (map_pow Ideal.absNorm v.asIdeal j)\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobAPI.lean": [
+    [110, "", "    rw [← Ideal.absNorm_eq_natCard]\n"],
+    [144, "    change Ideal.absNorm v.asIdeal = _\n", "    rw [← Ideal.absNorm_eq_natCard]\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobExpansion.lean": [
+    [65, "  · refine ⟨{ g with commutes' := ?_ }, rfl⟩\n", "  · refine ⟨AlgEquiv.ofCommutes g.toRingEquiv ?_, rfl⟩\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobRestrict.lean": [
+    [43, "  exact ⟨g, hv, hg⟩\n", "  refine ⟨g, hv, fun x => ?_⟩\n  change g • x - x ^ Ideal.absNorm (v.asIdeal.under ℤ) ∈ _\n  rw [Ideal.absNorm_eq_natCard]\n  exact hg x\n"],
+    [48, "  have hg' : IsArithFrobAt ℤ g v.asIdeal := hg.2\n  have hh' : IsArithFrobAt ℤ h v.asIdeal := hh.2\n", "  have aux {σ : Gal(K/ℚ)} (a : IsFrob v σ) : IsArithFrobAt ℤ σ v.asIdeal := by\n    intro x\n    rw [← Ideal.absNorm_eq_natCard]\n    exact a.2 x\n  have hg' := aux hg\n  have hh' := aux hh\n"],
+    [59, "", "    rw [← Ideal.absNorm_eq_natCard]\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Accounting.lean": [
+    [63, "    Set.indicator_nonneg (fun _ h => sub_nonneg.mpr h.2.le) _\n", "    Set.indicator_nonneg (s := cone) (fun _ h => sub_nonneg.mpr h.2.le) _\n"],
+    [191, "    exact Set.indicator_of_notMem (fun h => (lt_irrefl 0) h.1) _\n", "    exact Set.indicator_of_notMem (s := aperture) (a := (0 : Plane)) (fun h => (lt_irrefl 0) h.1) _\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Budget.lean": [
+    [213, "  Set.indicator_nonneg (fun _ h =>\n", "  Set.indicator_nonneg (s := target p) (fun _ h =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/SeriesBlocks.lean": [
+    [49, "def sumEquiv : MvPowerSeries (σ ⊕ τ) R ≃ₐ[R] MvPowerSeries σ (MvPowerSeries τ R) where\n", "def sumEquiv : MvPowerSeries (σ ⊕ τ) R ≃ₐ[R] MvPowerSeries σ (MvPowerSeries τ R) :=\n  AlgEquiv.ofCommutes {\n"],
+    [67, "  commutes' r := by\n", "  } (fun r => by\n"],
+    [73, "    split_ifs <;> simp_all [coeff_C]\n", "    split_ifs <;> simp_all [coeff_C])\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Compactness.lean": [
+    [26, "  IsInducing.subtypeVal.continuous_iff.mpr (continuous_pi h)\n", "  by\n    have hv : Continuous (fun a => (f a : Obj K S → ℝ)) := continuous_pi h\n    exact hv.subtype_mk (fun a => (f a).property)\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/NoFork.lean": [
+    [156, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean": [
+    [54, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/RiemannReal.lean": [
+    [3, "", "import Mathlib.MeasureTheory.Function.Floor\n"],
+    [59, "    rw [MellinConvergent, hi, integrableOn_indicator_iff measurableSet_Ioi] at this\n", "    rw [MellinConvergent, hi, integrableOn_indicator_iff measurableSet_Ioi.nullMeasurableSet] at this\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Adele/Ray.lean": [
+    [68, "  · dsimp only [U]\n", "  · simp only [U, Set.setOf_and]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Artin/Basic.lean": [
+    [212, "", "      change k at c\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Artin/BrauerGroup.lean": [
+    [3, "", "import Mathlib.Data.Fintype.Pigeonhole\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Artin/BrauerRelation.lean": [
+    [166, "    rw [eq_comm, ← inv_mul_eq_iff_eq_mul, ← mul_assoc]\n", "    rw [commute_iff_eq, eq_comm, ← inv_mul_eq_iff_eq_mul, ← mul_assoc]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Artin/BrauerRelative.lean": [
+    [194, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Artin/EulerPolynomial.lean": [
+    [179, "      rw [pow_succ',mul_apply,ih,map_smul,mem_eigenspace_iff.mp x.prop,pow_succ,smul_smul]\n", "      rw [pow_succ',Module.End.mul_apply,ih,map_smul,mem_eigenspace_iff.mp x.prop,pow_succ,smul_smul]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Artin/Sum.lean": [
+    [3, "", "public import Mathlib.LinearAlgebra.DirectSum.Finite\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/CFT/Existence.lean": [
+    [79, "", "  rw [Nat.padicValNat_def]\n"],
+    [113, "  rw [fin_abv, padicValNat.eq_zero_of_not_dvd this, pow_zero, inv_one, one_pow]\n", "  rw [fin_abv, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd this, pow_zero, inv_one, one_pow]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Gauge/Exact.lean": [
+    [347, "  | h n' ih =>\n", "  | ind n' ih =>\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean": [
+    [525, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean": [
+    [701, "  rw [Units.val_mul, mul_apply]\n", "  rw [Units.val_mul, Matrix.mul_apply]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean": [
+    [44, "      (fun x h => ⟨by simpa using h.2, h.1⟩)).image _\n", "      (fun x (h : x ∈ {y ∈ (L : Set E) | ‖y‖ ≤ t}) => ⟨by simpa using h.2, h.1⟩)).image _\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Geometry/MinimaBasic.lean": [
+    [3, "", "import Mathlib.Data.Set.Finite.Lemmas\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Action.lean": [
+    [432, "  cyclotomicCharacter.spec p (MulSemiringAction.toRingAut _ _ g) _ hx\n", "  by\n    simpa [cyc, MulSemiringAction.toRingAut] using\n      cyclotomicCharacter.spec p (MulSemiringAction.toRingAut _ _ g) _ hx\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Adic.lean": [
+    [95, "  refine ⟨hj, fun f hf a ha hu => ?_⟩\n", "  refine ⟨(by rwa [← Ideal.jacobson_bot]), fun f hf a ha hu => ?_⟩\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Basic.lean": [
+    [415, "  rw [PadicComplex.norm_eq_norm, Valuation.norm_def, PadicComplex.RankOne.hom_eq_embedding,\n    Valuation.embedding_restrict]\n", "  rw [PadicComplex.norm_eq_norm, Valuation.norm_def]\n  exact congrArg (fun z : NNReal => (z : ℝ)) (Valuation.embedding_restrict (PadicComplex.valued p).v x)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Defs.lean": [
+    [89, "  cyclotomicCharacter.spec p (MulSemiringAction.toRingAut _ _ g) _ hx\n", "  by\n    simpa [cycQ, MulSemiringAction.toRingAut] using\n      cyclotomicCharacter.spec p (MulSemiringAction.toRingAut _ _ g) _ hx\n"],
+    [266, "    isClosed_eq (continuous_const_smul g) continuous_id\n", "    isClosed_eq (show Continuous (fun x : Qpbar p => g • x) from continuous_const_smul g) continuous_id\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevel.lean": [
+    [78, "    rw [id.residue.1, ← comap_finPlace ι h]; rfl\n", "    rw [id.residue.1, ← comap_finPlace ι h, Ideal.absNorm_eq_natCard]; rfl\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Frob.lean": [
+    [51, "    { MulSemiringAction.toRingEquiv _ _ g with\n      commutes' := smul_res_algebraMap p g (g.commutes) }\n", "    AlgEquiv.ofCommutes (MulSemiringAction.toRingEquiv _ _ g)\n      (smul_res_algebraMap p g (g.commutes))\n"],
+    [54, "  map_mul' g h := AlgEquiv.ext (mul_smul g h)\n", "  map_mul' g h := AlgEquiv.ext (fun x : res (Qpbar p) => mul_smul g h x)\n"],
+    [187, "      (FiniteField.X_pow_card_sub_X_ne_zero _ Finite.one_lt_card)\n", "      (X_pow_sub_X_ne_zero Finite.one_lt_card)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Place.lean": [
+    [135, "  · intro x; exact isClosed_eq (continuous_id.smul continuous_const) continuous_const\n", "  · intro x\n    exact isClosed_eq (show Continuous (fun g : GQp p => g • ι x) from\n      (continuous_id (X := GQp p)).smul (continuous_const (y := ι x))) continuous_const\n"],
+    [317, "    (isClosed_eq (continuous_const_smul g) (continuous_const_smul h)) ?_\n", "    (isClosed_eq (show Continuous (fun x : Qpbar p => g • x) from continuous_const_smul g)\n      (show Continuous (fun x : Qpbar p => h • x) from continuous_const_smul h)) ?_\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Local/Unramified.lean": [
+    [55, "    exact (IsUltrametricDist.isClosed_ball ..).preimage (((continuous_subtype_val.const_smul g).pow q).sub continuous_subtype_val)\n", "    have h : Continuous (fun y : integers ℂ_[p] => (y : ℂ_[p])) := continuous_subtypeVal\n    exact (IsUltrametricDist.isClosed_ball ..).preimage (((h.const_smul g).pow q).sub h)\n"],
+    [64, "  simpa using hg.cp (g⁻¹ • x) (by simpa)\n", "  have he : g • (g⁻¹ • x) = x := smul_inv_smul g x\n  simpa only [he] using hg.cp (g⁻¹ • x) (by simpa)\n"],
+    [68, "  eq_of_pow_eq_one hn (by rw [← smul_pow', hx, smul_one])\n", "  eq_of_pow_eq_one hn (by\n    have he : g⁻¹ • x ^ n = (g⁻¹ • x) ^ n := smul_pow' g⁻¹ x n\n    rw [← he,hx]\n    exact map_one (MulSemiringAction.toRingEquiv (GQp p) ℂ_[p] g⁻¹))\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Approx.lean": [
+    [644, "    v.place.Completion ≃ₐ[ℚ_[p]] w.place.Completion where\n  __ := Place.mapEquiv e ((comap_eq_iff _).mp h)\n  commutes' := (map e.toRingHom h).commutes\n", "    v.place.Completion ≃ₐ[ℚ_[p]] w.place.Completion :=\n  AlgEquiv.ofCommutes (Place.mapEquiv e ((comap_eq_iff _).mp h)) (map e.toRingHom h).commutes\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean": [
+    [86, "  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg\n", "  let : AddMonoid.FG (𝓞 K) := (inferInstance : AddGroup.FG (𝓞 K))\n"],
+    [90, "  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg\n", "  let : AddMonoid.FG (𝓞 K) := (inferInstance : AddGroup.FG (𝓞 K))\n"],
+    [316, "  UniformSpace.Completion.norm_coe (WithAbs.toAbs v.abv x)\n", "  by\n    change ‖algebraMap K v.abv.Completion x‖ = v.abv x\n    rw [AbsoluteValue.Completion.algebraMap_def, AbsoluteValue.Completion.norm_coe]\n    rfl\n"],
+    [321, "  have h := e.surjective.denseRange.comp UniformSpace.Completion.denseRange_coe e.continuous\n", "  have h := e.surjective.denseRange.comp (AbsoluteValue.Completion.denseRange_coe v.abv) e.continuous\n"],
+    [325, "  exact ⟨y.ofAbs, rfl⟩\n", "  exact ⟨y.ofAbs, congrArg e (AbsoluteValue.Completion.algebraMap_def v.abv y.ofAbs)⟩\n"],
+    [360, "    (v.isometry_comp_withAbs f hf).continuous).comp v.completionEquiv.toRingHom\n", "    (v.isometry_comp_withAbs f hf).continuous).comp\n    (AbsoluteValue.Completion.toCompletion.comp v.completionEquiv.toRingHom)\n"],
+    [363, "  (v.isometry_comp_withAbs f hf).completion_extension.comp v.completionEquiv_isometry\n", "  (v.isometry_comp_withAbs f hf).completion_extension.comp\n    ((AbsoluteValue.Completion.isometry_toCompletion v.abv).comp v.completionEquiv_isometry)\n"],
+    [367, "  UniformSpace.Completion.extensionHom_coe (f.comp (WithAbs.equiv v.abv).toRingHom)\n    (v.isometry_comp_withAbs f hf).continuous (WithAbs.toAbs v.abv x)\n", "  by\n    change UniformSpace.Completion.extensionHom (f.comp (WithAbs.equiv v.abv).toRingHom)\n      (v.isometry_comp_withAbs f hf).continuous (AbsoluteValue.Completion.toCompletion (algebraMap K v.abv.Completion x)) = f x\n    rw [AbsoluteValue.Completion.toCompletion_algebraMap]\n    exact UniformSpace.Completion.extensionHom_coe (f.comp (WithAbs.equiv v.abv).toRingHom)\n      (v.isometry_comp_withAbs f hf).continuous (WithAbs.toAbs v.abv x)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Infinity.lean": [
+    [32, "    (Place.inf v).Completion ≃ₐ[K] v.Completion where\n  __ := (Place.inf v).completionEquiv.trans (InfinitePlace.Completion.equiv v).symm\n  commutes' _ := rfl\n", "    (Place.inf v).Completion ≃ₐ[K] v.Completion :=\n  AlgEquiv.ofCommutes ((Place.inf v).completionEquiv.trans (InfinitePlace.Completion.equiv v).symm)\n    (fun _ => rfl)\n"],
+    [47, "  InfinitePlace.Completion.extensionEmbedding_coe v (WithAbs.toAbs v.val x)\n", "  by\n    change InfinitePlace.Completion.extensionEmbedding v (equivMathlib v (algebraMap K _ x)) = _\n    rw [AlgEquiv.commutes]\n    have he : algebraMap K v.Completion x = (x : v.Completion) :=\n      AbsoluteValue.Completion.algebraMap_def v.val x\n    rw [he]\n    exact InfinitePlace.Completion.extensionEmbedding_coe v (WithAbs.toAbs v.val x)\n"],
+    [96, "def equivReal (hv : v.IsReal) : (Place.inf v).Completion ≃ₐ[ℝ] ℝ where\n  __ := ringEquivReal hv\n  commutes' x := Complex.ofReal_injective\n    ((coe_ringEquivReal hv _).trans (embedding_algebraMap_real v x))\n", "def equivReal (hv : v.IsReal) : (Place.inf v).Completion ≃ₐ[ℝ] ℝ :=\n  AlgEquiv.ofCommutes (ringEquivReal hv) (fun x => Complex.ofReal_injective\n    ((coe_ringEquivReal hv _).trans (embedding_algebraMap_real v x)))\n"],
+    [115, "def equivComplex (hv : v.IsComplex) : (Place.inf v).Completion ≃ₐ[ℝ] ℂ where\n  __ := ringEquivComplex hv\n  commutes' := embedding_algebraMap_real v\n", "def equivComplex (hv : v.IsComplex) : (Place.inf v).Completion ≃ₐ[ℝ] ℂ :=\n  AlgEquiv.ofCommutes (ringEquivComplex hv) (embedding_algebraMap_real v)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/LocalGlobal.lean": [
+    [254, "  { mapEquiv g.val.toRingEquiv (stabilizer_comap g) with\n    commutes' x := by\n", "  AlgEquiv.ofCommutes (mapEquiv g.val.toRingEquiv (stabilizer_comap g)) (fun x => by\n"],
+    [260, "      simp only [he] }\n", "      simp only [he])\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Log.lean": [
+    [368, "        Padic.valuation_natCast]\n", "        Padic.valuation_natCast, show m = multiplicity p n from Nat.padicValNat_def]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Residue.lean": [
+    [65, "  Nat.card_congr v.residueEquiv.toEquiv.symm\n", "  (Nat.card_congr v.residueEquiv.toEquiv.symm).trans (Ideal.absNorm_eq_natCard _).symm\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Unramified.lean": [
+    [42, "  exact (Nat.card_pos_iff.mp (show 0 < Nat.card (𝓞 L ⧸ w.asIdeal) from h)).2\n", "  rw [Ideal.absNorm_eq_natCard] at h\n  exact (Nat.card_pos_iff.mp h).2\n"],
+    [81, "", "      rw [show q = Nat.card (𝓞 K ⧸ v.asIdeal) from Ideal.absNorm_eq_natCard _]\n"],
+    [84, "    (absNorm_relF (v := v) (w := w) rfl).symm]\n", "    (absNorm_relF (v := v) (w := w) rfl).symm.trans (Ideal.absNorm_eq_natCard _)]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Place/Value.lean": [
+    [63, "", "  rfl\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Prime/Tauberian.lean": [
+    [59, "  have hi : Integrable K := ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)\n", "  have hi : Integrable K := ((𝓕 h).memLp _ (by norm_num) volume).integrable_norm_pow (by norm_num)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Relative.lean": [
+    [116, "    { (g : GQ) with\n      commutes' := GK_apply_inclAlg g }\n", "    AlgEquiv.ofCommutes (g : GQ).toRingEquiv (GK_apply_inclAlg g)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/SUnitDirichlet.lean": [
+    [3, "", "import Mathlib.LinearAlgebra.TensorProduct.Prod\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Scl/Pack.lean": [
+    [3, "", "import Mathlib.Algebra.Ring.Divisibility.Basic\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Arith/Thesis/LocalHaar.lean": [
+    [61, "  rw [tsum_fintype, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card]\n  rfl\n", "  rw [tsum_fintype, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,\n    ← Ideal.absNorm_eq_natCard]\n"],
+    [340, "  have hf : MemLp f 1 μ := h.trans_lt ENNReal.ofReal_lt_top\n", "  have hf : MemLp f 1 μ := (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).mpr\n    (h.trans_lt ENNReal.ofReal_lt_top)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/MixedTate/Rankin/Domain.lean": [
+    [3, "", "import Mathlib.Topology.Algebra.Group.DiscontinuousSubgroup\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.lean": [
+    [51, "  rw [norm_factorial p]\n", "  rw [norm_factorial p, Nat.padicValNat_def]\n"],
+    [60, "  rw [norm_factorial p, sub_one_mul_padicValNat_factorial, h]\n", "  rw [norm_factorial p, Nat.padicValNat_def, sub_one_mul_padicValNat_factorial, h]\n  exact hp.out\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.lean": [
+    [36, "    Padic.valuation_natCast, zpow_neg, zpow_natCast]\n", "    Padic.valuation_natCast, zpow_neg, zpow_natCast, Nat.padicValNat_def]\n"],
+    [42, "  rw [norm_natCast p K hn, inv_inv]\n  exact_mod_cast Nat.le_of_dvd hn (pow_padicValNat_dvd (p := p))\n", "  rw [norm_natCast p K hn, inv_inv, Nat.padicValNat_def]\n  exact_mod_cast Nat.le_of_dvd hn (pow_multiplicity_dvd p n)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Density.lean": [
+    [54, "    (Set.inter_subset_inter_right _ h) ((w.finite n).inter_of_left _))) (by positivity)\n", "    (Set.inter_subset_inter_right {x | w.height x ≤ n} h) ((w.finite n).inter_of_left _))) (by positivity)\n"],
+    [61, "  exact (congrArg Set.ncard (Set.inter_union_distrib_left _ S T)).le.trans\n", "  exact (congrArg Set.ncard (Set.inter_union_distrib_left {x | w.height x ≤ n} S T)).le.trans\n"],
+    [69, "  exact (congrArg Set.ncard (Set.inter_union_distrib_left _ S T)).trans\n", "  exact (congrArg Set.ncard (Set.inter_union_distrib_left {x | w.height x ≤ n} S T)).trans\n"],
+    [78, "    Set.inter_subset_right hs)) (by positivity)\n", "    (fun _ hx => hx.2) hs)) (by positivity)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean": [
+    [74, "    tendsto_id'.mp (IsInducing.subtypeVal.tendsto_nhds_iff.mpr (tendsto_pi_nhds.mpr hp))⟩\n", "    by\n      apply tendsto_id'.mp\n      apply tendsto_subtype_rng.mpr\n      exact tendsto_pi_nhds.mpr hp⟩\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Boundary.lean": [
+    [173, "    refine inter_mem mem (inter_mem ?_ ?_)\n", "    refine inter_mem mem ?_\n    simp only [Set.setOf_and]\n    refine inter_mem ?_ ?_\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean": [
+    [31, "  obtain ⟨s, rfl⟩ := hP\n", "  obtain ⟨S, hS, hF⟩ := (Submonoid.fg_iff P).mp hP\n  obtain ⟨s, rfl⟩ : ∃ s : Finset M, Submonoid.closure (↑s : Set M) = P :=\n    ⟨hF.toFinset, by simpa using hS⟩\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean": [
+    [110, "    exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩\n", "    exact (Submonoid.fg_iff _).mpr ⟨_, rfl, f⟩\n"],
+    [138, "  obtain ⟨s, hs⟩ := fg_cut w fg\n", "  obtain ⟨u, hu, hf⟩ := (Submonoid.fg_iff _).mp (fg_cut w fg)\n  let s := hf.toFinset\n  have hs : Submonoid.closure (s : Set (GradedTensor K S)) = cut w M := by simpa [s] using hu\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean": [
+    [273, "  IsInducing.subtypeVal.continuous_iff.mpr (continuous_pi h)\n", "  by\n    have hv : Continuous (fun a => (f a : Obj K S → ℝ)) := continuous_pi h\n    exact hv.subtype_mk (fun a => (f a).property)\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Extension.lean": [
+    [3, "", "import Mathlib.Data.Fin.Tuple.Sort\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean": [
+    [152, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Schanuel/ThermalPrice/Operator.lean": [
+    [178, "  | h n IH =>\n", "  | ind n IH =>\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/Batcher.lean": [
+    [413, "  Nat.xor_xor_cancel_right x (2 ^ j)\n", "  by simp [partner, Nat.xor_assoc]\n"],
+    [418, "  simp [partner] at h\n", "  simp [partner, ← Nat.xor_assoc] at h\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/Compound.lean": [
+    [3, "", "import Mathlib.LinearAlgebra.Matrix.SchurComplement\n"],
+    [236, "  simp only [det_apply', mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum,\n", "  simp only [det_apply', Matrix.mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum,\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Coefficient.lean": [
+    [40, "  coeff_smul m a p\n", "  by simp [coeff]\n"],
+    [44, "  coeff_neg σ m p\n", "  by simp [coeff]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Norm.lean": [
+    [84, "  neg' p := by simp [map_neg_eq_map]\n", "  neg' p := by simp [coeff_neg_apply, map_neg_eq_map]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean": [
+    [249, "  simp [approxPoly, Polynomial.coeff_monomial, hn]\n", "  simp [approxPoly, Polynomial.coeff_monomial, Finsupp.single_apply, hn]\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean": [
+    [244, "  exact closure_minimal (convexHull_min (fun p hp ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp\n", "  exact closure_minimal (convexHull_min (fun p (hp : p ∈ S ×ˢ S) ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Shared/Wave.lean": [
+    [3, "", "import Mathlib.MeasureTheory.Constructions.HaarToSphere\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean": [
+    [3, "", "import Mathlib.Data.Finset.Max\n"]
+  ],
+  "OAI/NumberTheory/Transcendence/Tensor/Tropical/Object.lean": [
+    [132, "  | h n ih =>\n", "  | ind n ih =>\n"]
+  ],
+  "OAI/Probability/Perceptron/Cascade/PoissonWeightedTotal.lean": [
+    [30, "", "set_option maxHeartbeats 600000 in\n"],
+    [91, "      exact poissonRandomMeasureLaw_mecke_finite ν (hH.comp\n", "      have hr := poissonRandomMeasureLaw_mecke_finite ν (hH.comp\n"],
+    [93, "", "      exact hr\n"]
+  ],
+  "OAI/Probability/Perceptron/Interpolation/FiniteOverlap.lean": [
+    [311, "    change (a ω = x ∧ v ω = y) = False\n", "    change (a ω = x ∧ v ω = y) ↔ False\n"]
+  ],
+  "OAI/Probability/Perceptron/Pressure/TerminalVariational.lean": [
+    [83, "  rw [measure_congr (hAA'.inter (Filter.EventuallyEq.refl (ae μ) B)), measure_congr hAA']\n", "  rw [measure_congr (hAA'.inter (show ∀ᵐ x ∂μ, x ∈ B ↔ x ∈ B from Filter.Eventually.of_forall fun _ => Iff.rfl)), measure_congr hAA']\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/BcfEvalRingHom.lean": [
+    [336, "      Pi.add_apply,Pi.mul_apply,Pi.pow_apply,smul_eq_mul]\n", "      Pi.add_apply,Pi.mul_apply,Pi.pow_apply,Pi.smul_apply,smul_eq_mul]\n"],
+    [426, "  have hmul : A'*h = (d:ℝ) • (A*(f'*h)) := by ext y; dsimp [A']; ring\n", "  have hmul : A'*h = (d:ℝ) • (A*(f'*h)) := by ext y; simp [A', smul_eq_mul]; ring\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/BoundedC1.lean": [
+    [111, "      Pi.add_apply,Pi.pow_apply,smul_eq_mul]\n", "      Pi.add_apply,Pi.pow_apply,Pi.smul_apply,smul_eq_mul]\n"],
+    [172, "    Pi.add_apply,Pi.pow_apply,smul_eq_mul]\n", "    Pi.add_apply,Pi.pow_apply,Pi.smul_apply,smul_eq_mul]\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/CovarianceMatrix.lean": [
+    [3, "", "\nset_option maxHeartbeats 550000\n"],
+    [68, "  (gaussianCovariance_integral_continuous f).continuousAt.tendsto.comp (hm.prodMk_nhds hC)\n", "  by\n    have r := (gaussianCovariance_integral_continuous f).tendsto (m₀,C₀)\n    have q := r.comp (hm.prodMk_nhds hC)\n    exact q\n"],
+    [159, "      (gaussianCovariance_integral_continuous f).comp (continuous_const.prodMk continuous_id)⟩\n", "      by\n        have q : Continuous (fun C : CovarianceMatrix ι => ((0 : EuclideanSpace ℝ ι),C)) :=\n          continuous_const.prodMk continuous_id\n        have r := (gaussianCovariance_integral_continuous f).comp q\n        exact r⟩\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/HeatLogBCF.lean": [
+    [105, "    dsimp [expBCF]\n", "    simp [expBCF, smul_eq_mul]\n"],
+    [111, "    dsimp [expBCF]; ring\n", "    simp [expBCF, smul_eq_mul]; ring\n"],
+    [116, "    dsimp [expBCF]; ring\n", "    simp [expBCF, smul_eq_mul]; ring\n"],
+    [164, "      dsimp only [BoundedContinuousFunction.coe_smul, BoundedContinuousFunction.coe_mul,\n        BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.coe_pow,\n        Pi.smul_apply, smul_eq_mul, Pi.mul_apply, Pi.sub_apply, Pi.pow_apply]\n", "      simp only [smul_apply, smul_eq_mul, mul_apply, sub_apply, pow_apply]\n"],
+    [172, "      dsimp only [BoundedContinuousFunction.coe_smul, BoundedContinuousFunction.coe_mul,\n        BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.coe_add,\n        BoundedContinuousFunction.coe_pow, Pi.smul_apply, smul_eq_mul, Pi.mul_apply,\n        Pi.sub_apply, Pi.add_apply, Pi.pow_apply]\n", "      simp only [smul_apply, smul_eq_mul, mul_apply, sub_apply, add_apply, pow_apply, Pi.pow_apply]\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/HeatTilt.lean": [
+    [116, "    BoundedContinuousFunction.coe_smul,Pi.add_apply,smul_eq_mul]\n", "    BoundedContinuousFunction.coe_smul,Pi.add_apply,Pi.smul_apply,smul_eq_mul]\n"],
+    [139, "      BoundedContinuousFunction.coe_smul,Pi.add_apply,smul_eq_mul]\n", "      BoundedContinuousFunction.coe_smul,Pi.add_apply,Pi.smul_apply,smul_eq_mul]\n"],
+    [150, "      Pi.add_apply,smul_eq_mul]\n", "      Pi.add_apply,Pi.smul_apply,smul_eq_mul]\n"],
+    [232, "      BoundedContinuousFunction.const_apply,Pi.pow_apply,Pi.sub_apply,Pi.add_apply,smul_eq_mul]\n", "      BoundedContinuousFunction.const_apply,Pi.pow_apply,Pi.sub_apply,Pi.add_apply,Pi.smul_apply,smul_eq_mul]\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/PiMarkLaw.lean": [
+    [27, "  · exact Integrable.fintype_prod hI\n", "  · change Integrable (fun s : ι → S => ∏ i, Real.exp (b*f i (s i))) (Measure.pi (fun i => (ν i : Measure S)))\n    exact Integrable.fintype_prod (f := fun i s => Real.exp (b*f i s)) (μ := fun i => (ν i : Measure S)) hI\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/ProductMarkLaw.lean": [
+    [81, "    exact fractional_log_moment_prod_add (ν : Measure S) (ρ : Measure T) (z 0) (hHroot x) (hGroot y)\n", "    conv_rhs =>\n      lhs; rw [finiteCascadeLogRecursion]\n    conv_rhs =>\n      rhs; rw [finiteCascadeLogRecursion]\n    exact fractional_log_moment_prod_add (ν : Measure S) (ρ : Measure T) (z 0)\n      (f := fun s => finiteCascadeLogRecursion ν step₁ n (fun i => z i.succ) H (step₁ (x,s)))\n      (g := fun t => finiteCascadeLogRecursion ρ step₂ n (fun i => z i.succ) G (step₂ (y,t)))\n      (hHroot x) (hGroot y)\n"]
+  ],
+  "OAI/Probability/Perceptron/Variational/StableLogIntensity.lean": [
+    [355, "", "set_option maxHeartbeats 650000 in\n"]
+  ]
+}

@@ -1,0 +1,2417 @@
+def Sumsets.RationalOrders : ℝ → Set ℝ :=
+fun x => {u | {q | |x - ↑q| ≤ 1 / ↑q.den ^ u}.Infinite}
+def Sumsets.Exact : ℝ → Set ℝ :=
+fun r => {x | IsLUB (Sumsets.RationalOrders x) r}
+def Sumsets.UniformOrders : ℝ → ℝ → Set ℝ :=
+fun z r => {d | d = 0 ∨ 0 < d ∧ ∀ᶠ (X : ℝ) in Filter.atTop, ∃ q, ↑q.den < X ∧ |z - ↑q| ≤ 1 / (X ^ d * ↑q.den ^ r)}
+def Sumsets.uniformOrder : ℝ → ℝ → ℝ :=
+fun z r => sSup (Sumsets.UniformOrders z r)
+def Sumsets.LargeAt : ℝ → Set ℝ → Prop :=
+fun d F => ∀ (U : ℕ → Set ℝ), F ⊆ ⋃ n, U n → ∃ n, (MeasureTheory.Measure.hausdorffMeasure d) (U n) = ⊤
+def Sumsets.Spectra.f : ℝ → ℝ → ℝ :=
+fun z x => Sumsets.uniformOrder z (1 + x)
+def Sumsets.Spectra.levels : ℝ → Set ℝ → (ℝ → ℝ) → Set ℝ :=
+fun W S a => {z | z ∈ Sumsets.Exact (1 + W) ∧ ∀ x ∈ S, Sumsets.Spectra.f z x = a x}
+def Sumsets.Spectra.one : ℝ → ℝ → ℝ → Set ℝ :=
+fun W x a => {z | z ∈ Sumsets.Exact (1 + W) ∧ Sumsets.Spectra.f z x = a}
+def Sumsets.Spectra.two : ℝ → ℝ → ℝ → ℝ → ℝ → Set ℝ :=
+fun W x y a b => {z | z ∈ Sumsets.Exact (1 + W) ∧ Sumsets.Spectra.f z x = a ∧ Sumsets.Spectra.f z y = b}
+def Sumsets.Spectra.cost : ℝ → ℝ → ℝ → ℝ :=
+fun x a T => a * (T - 1) / (T - x - a)
+def Sumsets.Spectra.value : ℝ → ℝ → ℝ → ℝ :=
+fun x a T => (2 - Sumsets.Spectra.cost x a T) / (1 + T)
+def Sumsets.Spectra.size : Set ℝ → ℝ → Prop :=
+fun A d => 0 < d ∧ dimH A = ENNReal.ofReal d ∧ Sumsets.LargeAt d A
+def Sumsets.Spectra.OneValue : Prop :=
+∀ (W x a : ℝ),
+  1 ≤ x →
+    x < W →
+      ((Sumsets.Spectra.one W x a).Nonempty ↔ 0 ≤ a ∧ a ≤ (W - x) / W) ∧
+        (0 ≤ a → a ≤ (W - x) / W → Sumsets.Spectra.size (Sumsets.Spectra.one W x a) (Sumsets.Spectra.value x a W))
+def Sumsets.Spectra.CommonSlope : Prop :=
+∀ (W t : ℝ),
+  1 < W →
+    0 ≤ t →
+      t ≤ 1 / W →
+        ∀ S ⊆ Set.Ico 1 W,
+          S.Nonempty ∨ t = 0 →
+            Sumsets.Spectra.size (Sumsets.Spectra.levels W S fun x => t * (W - x))
+              ((2 - t * (W - 1) / (1 - t)) / (1 + W))
+def Sumsets.Spectra.PairTest : Prop :=
+∀ (W x y a b : ℝ),
+  1 ≤ x →
+    x < y →
+      y < W →
+        ((Sumsets.Spectra.two W x y a b).Nonempty ↔
+          0 ≤ a ∧ a ≤ (W - x) / W ∧ 0 ≤ b ∧ (1 - b) / y ≤ (1 - a) / x ∧ b / (W - y) ≤ a / (W - x))
+def Sumsets.Spectra.RationalOne : Prop :=
+∀ (W x a : ℚ),
+  1 ≤ x →
+    x < W →
+      (Sumsets.Spectra.one ↑W ↑x ↑a).Nonempty → ∃ d, 0 < d ∧ dimH (Sumsets.Spectra.one ↑W ↑x ↑a) = ENNReal.ofReal ↑d
+def Sumsets.Spectra.Low : (ℕ → ℝ) → ℝ → Prop :=
+fun v a => (∀ b < a, ∀ᶠ (n : ℕ) in Filter.atTop, b ≤ v n) ∧ ∀ b > a, ∃ᶠ (n : ℕ) in Filter.atTop, v n < b
+def Sumsets.Spectra.High : (ℕ → ℝ) → ℝ → Prop :=
+fun v a => (∀ b > a, ∀ᶠ (n : ℕ) in Filter.atTop, v n ≤ b) ∧ ∀ b < a, ∃ᶠ (n : ℕ) in Filter.atTop, b < v n
+def Sumsets.Spectra.RangeBounds : (ℕ → ℝ) → (ℕ → ℝ) → ℝ → ℝ → Prop :=
+fun T L l M => 1 < l ∧ ∀ (n : ℕ), l ≤ T n ∧ T n ≤ L n ∧ L n ≤ M
+def Sumsets.Spectra.Costs : (ℕ → ℝ) → (ℕ → ℝ) → (ℕ → ℝ) → Prop :=
+fun T L S => S 0 ∈ Set.Icc 0 1 ∧ ∀ (n : ℕ), S (n + 1) * L n = S n + T n - 1
+def Sumsets.Spectra.Scores : (ℕ → ℝ) → (ℕ → ℝ) → (ℕ → ℝ) → ℝ → Prop :=
+fun T L U x => U 0 ∈ Set.Icc 0 1 ∧ ∀ (n : ℕ), U (n + 1) * L n = max (U n) (T n - x)
+def Sumsets.Spectra.rate : (ℕ → ℝ) → (ℕ → ℝ) → ℕ → ℝ :=
+fun T S n => (2 - S n) / (1 + T n)
+def Sumsets.Spectra.Prescribe : ℝ → Set ℝ → (ℝ → ℝ) → (ℕ → ℝ) → (ℕ → ℝ) → Prop :=
+fun W I a T L =>
+  1 < W ∧ Sumsets.Spectra.High T W ∧ ∀ x ∈ I, 1 ≤ x ∧ ∃ U, Sumsets.Spectra.Scores T L U x ∧ Sumsets.Spectra.Low U (a x)
+def Sumsets.Spectra.Realisation : Prop :=
+∀ (W : ℝ) (I : Set ℝ) (a : ℝ → ℝ) (T L S : ℕ → ℝ) (l M d : ℝ),
+  Sumsets.Spectra.RangeBounds T L l M →
+    Sumsets.Spectra.Costs T L S →
+      Sumsets.Spectra.Prescribe W I a T L →
+        0 < d →
+          (∀ᶠ (n : ℕ) in Filter.atTop, d ≤ Sumsets.Spectra.rate T S n) →
+            Sumsets.LargeAt d (Sumsets.Spectra.levels W I a)
+def Sumsets.Spectra.DimensionLower : Prop :=
+∀ (W : ℝ) (I : Set ℝ) (a : ℝ → ℝ) (T L S : ℕ → ℝ) (l M d : ℝ),
+  Sumsets.Spectra.RangeBounds T L l M →
+    Sumsets.Spectra.Costs T L S →
+      Sumsets.Spectra.Prescribe W I a T L →
+        Sumsets.Spectra.Low (Sumsets.Spectra.rate T S) d → ENNReal.ofReal d ≤ dimH (Sumsets.Spectra.levels W I a)
+def Sumsets.Spectra.Template : ℝ → Set ℝ → (ℝ → ℝ) → (ℕ → ℝ) → (ℕ → ℝ) → (ℕ → ℝ) → Prop :=
+fun W I a T L S =>
+  1 < W ∧
+    Sumsets.Spectra.High T W ∧
+      (∃ l > 1, ∀ (n : ℕ), l ≤ T n ∧ T n ≤ L n) ∧
+        S 0 = 0 ∧
+          Sumsets.Spectra.Costs T L S ∧
+            ∀ x ∈ I, 1 ≤ x ∧ ∃ U, U 0 = 0 ∧ Sumsets.Spectra.Scores T L U x ∧ Sumsets.Spectra.Low U (a x)
+def Sumsets.Spectra.Rates : ℝ → Set ℝ → (ℝ → ℝ) → Set ℝ :=
+fun W I a => {d | ∃ T L S, Sumsets.Spectra.Template W I a T L S ∧ Sumsets.Spectra.Low (Sumsets.Spectra.rate T S) d}
+def Sumsets.Spectra.LocalLower : Prop :=
+∀ (W : ℝ) (I : Set ℝ) (a : ℝ → ℝ),
+  (∃ x ∈ I, 0 < a x) →
+    ∀ d ∈ Sumsets.Spectra.Rates W I a,
+      0 < d ∧
+        ∀ (v w : ℝ),
+          v < w →
+            (Sumsets.Spectra.levels W I a ∩ Set.Ioo v w).Nonempty ∧
+              ENNReal.ofReal d ≤ dimH (Sumsets.Spectra.levels W I a ∩ Set.Ioo v w)
+def Sumsets.Spectra.First : ℝ → Set ℝ → (ℝ → ℝ) → ℝ → Prop :=
+fun W I a x => x ∈ I ∧ 1 ≤ x ∧ x < W ∧ 0 < a x ∧ ∀ y ∈ I, x ≤ y
+def Sumsets.Spectra.Variational : Prop :=
+∀ (W : ℝ) (I : Set ℝ) (a : ℝ → ℝ) (x : ℝ),
+  Sumsets.Spectra.First W I a x →
+    ((Sumsets.Spectra.levels W I a).Nonempty ↔ (Sumsets.Spectra.Rates W I a).Nonempty) ∧
+      dimH (Sumsets.Spectra.levels W I a) = ⨆ d ∈ Sumsets.Spectra.Rates W I a, ENNReal.ofReal d
+def Sumsets.Spectra.JointExample : Prop :=
+Sumsets.Spectra.size (Sumsets.Spectra.two 4 2 3 (3 / 7) (1 / 6)) (23 / 99) ∧
+  Sumsets.Spectra.size (Sumsets.Spectra.one 4 2 (3 / 7)) (13 / 55) ∧
+    Sumsets.Spectra.size (Sumsets.Spectra.one 4 3 (1 / 6)) (7 / 25) ∧
+      23 / 99 < min (13 / 55) (7 / 25) ∧
+        ∀ (v w : ℝ), v < w → Sumsets.Spectra.size (Sumsets.Spectra.two 4 2 3 (3 / 7) (1 / 6) ∩ Set.Ioo v w) (23 / 99)
+def Sumsets.Spectra.Duo.Allowed : ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun W x y a b =>
+  1 ≤ x ∧ x < y ∧ y < W ∧ 0 < a ∧ a ≤ (W - x) / W ∧ 0 ≤ b ∧ (1 - b) / y ≤ (1 - a) / x ∧ b / (W - y) ≤ a / (W - x)
+def Sumsets.Spectra.Duo.turn : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun x y a b => x + a * (y - x) / (a - b)
+def Sumsets.Spectra.Duo.history : ℝ → ℝ → ℝ → ℝ → ℝ → ℕ → ℝ :=
+fun W x y a b x_1 => Nat.brecOn x_1 (Sumsets.Spectra.Duo.history._f W x y a b)
+def Sumsets.Spectra.Duo.partialCost : ℝ → ℝ → ℝ → ℝ → ℝ → ℕ → ℝ :=
+fun W x y a b n => a + (x - 1 + a) * ∑ j ∈ Finset.range n, Sumsets.Spectra.Duo.history W x y a b (j + 1)
+def Sumsets.Spectra.Duo.visitCost : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun W x y a b => sSup (Set.range (Sumsets.Spectra.Duo.partialCost W x y a b))
+def Sumsets.Spectra.Duo.inverse : ℝ → ℝ → ℝ → ℝ :=
+fun x a g => x + a + a * (x - 1 + a) / (g - a)
+def Sumsets.Spectra.Duo.answer : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun W x y a b =>
+  min (Sumsets.Spectra.value x a W)
+    (Sumsets.Spectra.value x a (Sumsets.Spectra.Duo.inverse x a (Sumsets.Spectra.Duo.visitCost W x y a b)))
+def Sumsets.Spectra.Duo.PairFormula : Prop :=
+∀ (W x y a b : ℝ),
+  Sumsets.Spectra.Duo.Allowed W x y a b →
+    0 < Sumsets.Spectra.Duo.answer W x y a b ∧
+      dimH (Sumsets.Spectra.two W x y a b) = ENNReal.ofReal (Sumsets.Spectra.Duo.answer W x y a b)
+def Sumsets.Spectra.Duo.PairRational : Prop :=
+∀ (W x y a b : ℚ),
+  1 ≤ x →
+    x < y →
+      y < W →
+        (Sumsets.Spectra.two ↑W ↑x ↑y ↑a ↑b).Nonempty →
+          ∃ d, 0 < d ∧ dimH (Sumsets.Spectra.two ↑W ↑x ↑y ↑a ↑b) = ENNReal.ofReal ↑d
+def Sumsets.Spectra.Duo.ratCost : ℚ → ℚ → ℚ → ℚ :=
+fun x a t => a * (t - 1) / (t - x - a)
+def Sumsets.Spectra.Duo.ratValue : ℚ → ℚ → ℚ → ℚ :=
+fun x a t => (2 - Sumsets.Spectra.Duo.ratCost x a t) / (1 + t)
+def Sumsets.Spectra.Duo.ratHistory : ℚ → ℚ → ℚ → ℚ → ℚ → ℕ → ℚ :=
+fun W x y a b x_1 => Nat.brecOn x_1 (Sumsets.Spectra.Duo.ratHistory._f W x y a b)
+def Sumsets.Spectra.Duo.ratPrefix : ℚ → ℚ → ℚ → ℚ → ℚ → ℕ → ℚ :=
+fun W x y a b x_1 => Nat.brecOn x_1 (Sumsets.Spectra.Duo.ratPrefix._f W x y a b)
+def Sumsets.Spectra.Duo.ratVisit : ℚ → ℚ → ℚ → ℚ → ℚ → ℕ → ℚ :=
+fun W x y a b n =>
+  if b = 0 then Sumsets.Spectra.Duo.ratCost x a y
+  else
+    Sumsets.Spectra.Duo.ratPrefix W x y a b n +
+      (Sumsets.Spectra.Duo.ratCost x a W - a) * Sumsets.Spectra.Duo.ratHistory W x y a b n
+def Sumsets.Spectra.Duo.ready : ℚ → ℚ → ℚ → ℚ → ℚ → ℕ → Prop :=
+fun W x y a b n => b = 0 ∨ a * Sumsets.Spectra.Duo.ratHistory W x y a b n ≤ b
+def Sumsets.Spectra.Duo.ratAnswer : ℚ → ℚ → ℚ → ℚ → ℚ → ℕ → ℚ :=
+fun W x y a b n =>
+  if a = 0 then 2 / (1 + W)
+  else
+    min (Sumsets.Spectra.Duo.ratValue x a W)
+      (Sumsets.Spectra.Duo.ratValue x a (x + a + a * (x - 1 + a) / (Sumsets.Spectra.Duo.ratVisit W x y a b n - a)))
+def Sumsets.Spectra.Duo.Evaluation : Prop :=
+∀ (W x y a b : ℚ),
+  1 ≤ x →
+    x < y →
+      y < W →
+        (Sumsets.Spectra.two ↑W ↑x ↑y ↑a ↑b).Nonempty →
+          (∃ n, Sumsets.Spectra.Duo.ready W x y a b n) ∧
+            ∀ (n : ℕ),
+              Sumsets.Spectra.Duo.ready W x y a b n →
+                0 < Sumsets.Spectra.Duo.ratAnswer W x y a b n ∧
+                  dimH (Sumsets.Spectra.two ↑W ↑x ↑y ↑a ↑b) =
+                    ENNReal.ofReal ↑(Sumsets.Spectra.Duo.ratAnswer W x y a b n)
+def Sumsets.Spectra.Duo.valid : ℚ → ℚ → ℚ → ℚ → ℚ → Prop :=
+fun W x y a b =>
+  1 ≤ x ∧ x < y ∧ y < W ∧ 0 ≤ a ∧ a ≤ (W - x) / W ∧ 0 ≤ b ∧ (1 - b) / y ≤ (1 - a) / x ∧ b / (W - y) ≤ a / (W - x)
+def Sumsets.Spectra.Duo.steps : ℚ → ℚ → ℚ → ℕ :=
+fun y a b => ⌈a / ((y - 1) * b)⌉₊
+def Sumsets.Spectra.Duo.scan : ℚ → ℚ → ℚ → ℚ → ℚ → ℕ → ℚ → ℚ → ℚ :=
+fun W x y a b x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x => ℚ → ℚ → ℚ) x_1 (Sumsets.Spectra.Duo.scan._f W x y a b) x_2 x_3
+def Sumsets.Spectra.Duo.solve : ℚ → ℚ → ℚ → ℚ → ℚ → Option ℚ :=
+fun W x y a b =>
+  if Sumsets.Spectra.Duo.valid W x y a b then
+    if a = 0 then some (2 / (1 + W))
+    else
+      have g :=
+        if b = 0 then Sumsets.Spectra.Duo.ratCost x a y
+        else Sumsets.Spectra.Duo.scan W x y a b (Sumsets.Spectra.Duo.steps y a b) 1 a;
+      some
+        (min (Sumsets.Spectra.Duo.ratValue x a W)
+          (Sumsets.Spectra.Duo.ratValue x a (x + a + a * (x - 1 + a) / (g - a))))
+  else none
+def Sumsets.Spectra.Duo.Decision : Prop :=
+∀ (W x y a b : ℚ),
+  (Sumsets.Spectra.Duo.solve W x y a b = none ↔
+      ¬(1 ≤ x ∧ x < y ∧ y < W ∧ (Sumsets.Spectra.two ↑W ↑x ↑y ↑a ↑b).Nonempty)) ∧
+    ∀ (d : ℚ),
+      Sumsets.Spectra.Duo.solve W x y a b = some d →
+        0 < d ∧ dimH (Sumsets.Spectra.two ↑W ↑x ↑y ↑a ↑b) = ENNReal.ofReal ↑d
+structure Sumsets.Spectra.Many.Data : Type
+number of parameters: 0
+fields:
+  Sumsets.Spectra.Many.Data.W : ℝ
+  Sumsets.Spectra.Many.Data.I : Set ℝ
+  Sumsets.Spectra.Many.Data.a : ℝ → ℝ
+  Sumsets.Spectra.Many.Data.x : ℝ
+  Sumsets.Spectra.Many.Data.finite : self.I.Finite
+  Sumsets.Spectra.Many.Data.first : Sumsets.Spectra.First self.W self.I self.a self.x
+  Sumsets.Spectra.Many.Data.cap : ∀ i ∈ self.I, i < self.W ∧ 0 ≤ self.a i ∧ self.a i ≤ (self.W - i) / self.W
+  Sumsets.Spectra.Many.Data.pair : ∀ i ∈ self.I,
+      ∀ j ∈ self.I, i < j → (1 - self.a j) / j ≤ (1 - self.a i) / i ∧ self.a j / (self.W - j) ≤ self.a i / (self.W - i)
+constructor:
+  Sumsets.Spectra.Many.Data.mk (W : ℝ) (I : Set ℝ) (a : ℝ → ℝ) (x : ℝ) (finite : I.Finite)
+    (first : Sumsets.Spectra.First W I a x) (cap : ∀ i ∈ I, i < W ∧ 0 ≤ a i ∧ a i ≤ (W - i) / W)
+    (pair : ∀ i ∈ I, ∀ j ∈ I, i < j → (1 - a j) / j ≤ (1 - a i) / i ∧ a j / (W - j) ≤ a i / (W - i)) :
+    Sumsets.Spectra.Many.Data
+def Sumsets.Spectra.Many.Data.E : Sumsets.Spectra.Many.Data → Set ℝ :=
+fun D => Sumsets.Spectra.levels D.W D.I D.a
+def Sumsets.Spectra.Many.Data.M : Sumsets.Spectra.Many.Data → ℝ → ℝ :=
+fun D i => (D.W - i) / D.W
+def Sumsets.Spectra.Many.Data.growth : Sumsets.Spectra.Many.Data → ℝ :=
+fun D => D.x / (1 - D.a D.x)
+def Sumsets.Spectra.Many.Data.base : Sumsets.Spectra.Many.Data → ℝ :=
+fun D => Sumsets.Spectra.cost D.x (D.a D.x) D.W
+def Sumsets.Spectra.Many.Data.AtLeast : Sumsets.Spectra.Many.Data → ℝ → Prop :=
+fun D d => D.E.Nonempty ∧ ENNReal.ofReal d ≤ dimH D.E
+structure Sumsets.Spectra.Many.Orbit (D : Sumsets.Spectra.Many.Data) (d : ℝ) : Type
+number of parameters: 2
+fields:
+  Sumsets.Spectra.Many.Orbit.T : ℤ → ℝ
+  Sumsets.Spectra.Many.Orbit.L : ℤ → ℝ
+  Sumsets.Spectra.Many.Orbit.S : ℤ → ℝ
+  Sumsets.Spectra.Many.Orbit.U : ℝ → ℤ → ℝ
+  Sumsets.Spectra.Many.Orbit.range : ∀ (n : ℤ), 1 ≤ self.T n ∧ self.T n ≤ self.L n ∧ self.T n ≤ D.W
+  Sumsets.Spectra.Many.Orbit.main : ∀ (n : ℤ), D.x + D.a D.x * self.L n ≤ self.T n
+  Sumsets.Spectra.Many.Orbit.cost : ∀ (n : ℤ),
+      self.S n ∈ Set.Icc 0 1 ∧ self.S (n + 1) * self.L n = self.S n + self.T n - 1
+  Sumsets.Spectra.Many.Orbit.scores : ∀ i ∈ D.I,
+      ∀ (n : ℤ), self.U i n ∈ Set.Icc (D.a i) 1 ∧ self.U i (n + 1) * self.L n = max (self.U i n) (self.T n - i)
+  Sumsets.Spectra.Many.Orbit.budget : ∀ (n : ℤ), self.S n + d * (1 + self.T n) ≤ 2
+constructor:
+  Sumsets.Spectra.Many.Orbit.mk {D : Sumsets.Spectra.Many.Data} {d : ℝ} (T L S : ℤ → ℝ) (U : ℝ → ℤ → ℝ)
+    (range : ∀ (n : ℤ), 1 ≤ T n ∧ T n ≤ L n ∧ T n ≤ D.W) (main : ∀ (n : ℤ), D.x + D.a D.x * L n ≤ T n)
+    (cost : ∀ (n : ℤ), S n ∈ Set.Icc 0 1 ∧ S (n + 1) * L n = S n + T n - 1)
+    (scores : ∀ i ∈ D.I, ∀ (n : ℤ), U i n ∈ Set.Icc (D.a i) 1 ∧ U i (n + 1) * L n = max (U i n) (T n - i))
+    (budget : ∀ (n : ℤ), S n + d * (1 + T n) ≤ 2) : Sumsets.Spectra.Many.Orbit D d
+def Sumsets.Spectra.Many.VisitLimits : Prop :=
+∀ (D : Sumsets.Spectra.Many.Data) (d : ℝ), D.AtLeast d → ∀ j ∈ D.I, ∃ A, A.U j 0 = D.a j
+def Sumsets.Spectra.Many.Permit : Sumsets.Spectra.Many.Data → ℝ → ℝ → Prop :=
+fun D d t => t ≤ D.W ∧ ∀ i ∈ D.I, 0 < D.a i → D.a i * t ≤ t - i ∧ d ≤ Sumsets.Spectra.value i (D.a i) t
+def Sumsets.Spectra.Many.Endpoints : Sumsets.Spectra.Many.Data → ℝ → Prop :=
+fun D d => Sumsets.Spectra.Many.Permit D d D.W ∧ ∀ z ∈ D.I, D.a z = 0 → Sumsets.Spectra.Many.Permit D d z
+structure Sumsets.Spectra.Many.Entry : Type
+number of parameters: 0
+fields:
+  Sumsets.Spectra.Many.Entry.p : ℝ
+  Sumsets.Spectra.Many.Entry.J : ℝ
+  Sumsets.Spectra.Many.Entry.V : ℝ → ℝ
+constructor:
+  Sumsets.Spectra.Many.Entry.mk (p J : ℝ) (V : ℝ → ℝ) : Sumsets.Spectra.Many.Entry
+def Sumsets.Spectra.Many.Entry.floors : Sumsets.Spectra.Many.Entry → Sumsets.Spectra.Many.Data → Prop :=
+fun P D => ∀ i ∈ D.I, D.a i * P.p ≤ P.V i
+def Sumsets.Spectra.Many.beginAt : Sumsets.Spectra.Many.Data → ℝ → ℝ → Sumsets.Spectra.Many.Entry :=
+fun D r p => { p := p, J := (D.base + D.W - 1) / D.W * r, V := fun i => D.M i * r }
+def Sumsets.Spectra.Many.Step : Sumsets.Spectra.Many.Data →
+  ℝ → ℝ → Sumsets.Spectra.Many.Entry → Sumsets.Spectra.Many.Entry → Prop :=
+fun D d c P R =>
+  ∃ b,
+    0 < P.p ∧
+      c ≤ b ∧
+        D.growth * P.p ≤ b ∧
+          b ≤ D.W * P.p ∧
+            b ≤ R.p ∧
+              P.floors D ∧
+                P.J + d * (P.p + b) ≤ 2 * P.p ∧ R.J = P.J + b - P.p ∧ ∀ i ∈ D.I, R.V i = max (P.V i) (b - i * P.p)
+inductive Sumsets.Spectra.Many.Chain : Sumsets.Spectra.Many.Data →
+  ℝ → ℝ → ℕ → Sumsets.Spectra.Many.Entry → Sumsets.Spectra.Many.Entry → Prop
+number of parameters: 3
+constructors:
+Sumsets.Spectra.Many.Chain.nil : ∀ {D : Sumsets.Spectra.Many.Data} {d c : ℝ} (P : Sumsets.Spectra.Many.Entry),
+  Sumsets.Spectra.Many.Chain D d c 0 P P
+Sumsets.Spectra.Many.Chain.snoc : ∀ {D : Sumsets.Spectra.Many.Data} {d c : ℝ} {n : ℕ}
+  {P R Q : Sumsets.Spectra.Many.Entry},
+  Sumsets.Spectra.Many.Chain D d c n P R →
+    Sumsets.Spectra.Many.Step D d c R Q → Sumsets.Spectra.Many.Chain D d c (n + 1) P Q
+def Sumsets.Spectra.Many.cut : Sumsets.Spectra.Many.Data → ℝ → ℝ :=
+fun D j => D.a j / D.M j
+def Sumsets.Spectra.Many.Trip : Sumsets.Spectra.Many.Data → ℝ → ℝ → Prop :=
+fun D d j =>
+  ∃ r p B Q m n,
+    0 < r ∧
+      r ≤ p ∧
+        r ≤ Sumsets.Spectra.Many.cut D j ∧
+          Sumsets.Spectra.Many.Chain D d (Sumsets.Spectra.Many.cut D j) m (Sumsets.Spectra.Many.beginAt D r p) B ∧
+            B.p = 1 ∧
+              B.floors D ∧
+                B.V j = D.a j ∧
+                  Sumsets.Spectra.Many.Chain D d (Sumsets.Spectra.Many.cut D j) n B Q ∧
+                    Q.floors D ∧
+                      (∃ i ∈ D.I, 0 < D.a i ∧ D.a i * Q.p ≤ D.M i) ∧
+                        ∃ t, Sumsets.Spectra.Many.Permit D d t ∧ Q.J ≤ (2 - d * (1 + t)) * Q.p
+def Sumsets.Spectra.Many.Test : Sumsets.Spectra.Many.Data → ℝ → Prop :=
+fun D d => Sumsets.Spectra.Many.Endpoints D d ∧ ∀ j ∈ D.I, 0 < D.a j → Sumsets.Spectra.Many.Trip D d j
+def Sumsets.Spectra.Many.FiniteTest : Prop :=
+∀ (D : Sumsets.Spectra.Many.Data) (d : ℝ), 0 ≤ d → (D.AtLeast d ↔ Sumsets.Spectra.Many.Test D d)
+def Sumsets.Spectra.Many.Counts : Prop :=
+∀ (D : Sumsets.Spectra.Many.Data) (d j : ℝ),
+  j ∈ D.I →
+    0 < D.a j →
+      ∀ (m n : ℕ) (P B Q : Sumsets.Spectra.Many.Entry),
+        Sumsets.Spectra.Many.Chain D d (Sumsets.Spectra.Many.cut D j) m P B →
+          B.p = 1 →
+            Sumsets.Spectra.Many.Chain D d (Sumsets.Spectra.Many.cut D j) n B Q →
+              (∃ i ∈ D.I, 0 < D.a i ∧ D.a i * Q.p ≤ D.M i) →
+                D.growth ^ (m - 1) * Sumsets.Spectra.Many.cut D j ≤ 1 ∧
+                  ∃ i ∈ D.I, 0 < D.a i ∧ D.growth ^ n * Sumsets.Spectra.Many.cut D i ≤ 1
+def Sumsets.Spectra.Bands.triple : ℝ → Set ℝ :=
+fun c =>
+  {z |
+    z ∈ Sumsets.Exact 7 ∧ Sumsets.Spectra.f z 1 = 2 / 3 ∧ Sumsets.Spectra.f z 3 = c / 2 ∧ Sumsets.Spectra.f z 4 = c / 3}
+def Sumsets.Spectra.Bands.pairs : ℝ → Prop :=
+fun c =>
+  (Sumsets.Spectra.two 6 1 3 (2 / 3) (c / 2)).Nonempty ∧
+    (Sumsets.Spectra.two 6 1 4 (2 / 3) (c / 3)).Nonempty ∧ (Sumsets.Spectra.two 6 3 4 (c / 2) (c / 3)).Nonempty
+def Sumsets.Spectra.Bands.band : ℝ → Prop :=
+fun t => t = 5 / 4 ∨ ∃ k, 1 ≤ k ∧ 3 ^ k ≤ t ∧ t ≤ (13 * 3 ^ k - 3) / 8
+def Sumsets.Spectra.Bands.SectionFormula : Prop :=
+∀ (t : ℝ),
+  0 < t →
+    (Sumsets.Spectra.Bands.pairs (1 / t) ↔ 5 / 4 ≤ t) ∧
+      ((Sumsets.Spectra.Bands.triple (1 / t)).Nonempty ↔ Sumsets.Spectra.Bands.band t)
+def Sumsets.Spectra.Bands.Separated : Prop :=
+∀ (k : ℕ),
+  1 ≤ k →
+    (Sumsets.Spectra.Bands.triple (1 / 3 ^ k)).Nonempty ∧
+      (Sumsets.Spectra.Bands.triple (1 / 3 ^ (k + 1))).Nonempty ∧
+        ∀ (t : ℝ),
+          (13 * 3 ^ k - 3) / 8 < t →
+            t < 3 ^ (k + 1) → Sumsets.Spectra.Bands.pairs (1 / t) ∧ ¬(Sumsets.Spectra.Bands.triple (1 / t)).Nonempty
+inductive Sumsets.Spectra.Bands.Semialgebraic : {ι : Type} → Set (ι → ℝ) → Prop
+number of parameters: 1
+constructors:
+Sumsets.Spectra.Bands.Semialgebraic.atom : ∀ {ι : Type} (p : MvPolynomial ι ℝ),
+  Sumsets.Spectra.Bands.Semialgebraic {u | 0 ≤ (MvPolynomial.eval u) p}
+Sumsets.Spectra.Bands.Semialgebraic.inter : ∀ {ι : Type} {S T : Set (ι → ℝ)},
+  Sumsets.Spectra.Bands.Semialgebraic S →
+    Sumsets.Spectra.Bands.Semialgebraic T → Sumsets.Spectra.Bands.Semialgebraic (S ∩ T)
+Sumsets.Spectra.Bands.Semialgebraic.compl : ∀ {ι : Type} {S : Set (ι → ℝ)},
+  Sumsets.Spectra.Bands.Semialgebraic S → Sumsets.Spectra.Bands.Semialgebraic Sᶜ
+def Sumsets.Spectra.Bands.region : Set (Fin 3 → ℝ) :=
+{u | ∃ z ∈ Sumsets.Exact 7, Sumsets.Spectra.f z 1 = u 0 ∧ Sumsets.Spectra.f z 3 = u 1 ∧ Sumsets.Spectra.f z 4 = u 2}
+def Sumsets.Spectra.Bands.Gaps : Prop :=
+Sumsets.Spectra.Bands.SectionFormula ∧
+  Sumsets.Spectra.Bands.Separated ∧ ¬Sumsets.Spectra.Bands.Semialgebraic Sumsets.Spectra.Bands.region
+def Sumsets.Spectra.Alg.Rational : ℝ → Prop :=
+fun x => ∃ q, ↑q = x
+def Sumsets.Spectra.Alg.Inputs : Sumsets.Spectra.Many.Data → Prop :=
+fun D =>
+  Sumsets.Spectra.Alg.Rational D.W ∧ ∀ i ∈ D.I, Sumsets.Spectra.Alg.Rational i ∧ Sumsets.Spectra.Alg.Rational (D.a i)
+def Sumsets.Spectra.Alg.AlgebraicDimension : Prop :=
+∀ (W : ℝ),
+  1 < W →
+    Sumsets.Spectra.Alg.Rational W →
+      ∀ (I : Set ℝ) (a : ℝ → ℝ),
+        I.Finite →
+          (∀ i ∈ I, 1 ≤ i ∧ i < W ∧ Sumsets.Spectra.Alg.Rational i ∧ Sumsets.Spectra.Alg.Rational (a i)) →
+            (Sumsets.Spectra.levels W I a).Nonempty → IsAlgebraic ℚ (dimH (Sumsets.Spectra.levels W I a)).toReal
+def Sumsets.Spectra.Alg.Persistence : Prop :=
+∀ (D : Sumsets.Spectra.Many.Data) (d : ℝ),
+  Sumsets.Spectra.Alg.Inputs D →
+    0 < d → Transcendental ℚ d → Sumsets.Spectra.Many.Test D d → ∀ᶠ (y : ℝ) in nhds d, Sumsets.Spectra.Many.Test D y
+def Sumsets.Spectra.Alg.K : ℝ → Subfield ℝ :=
+fun d => Subfield.closure {d}
+def Sumsets.Spectra.Alg.RatAt : ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun d x f =>
+  ∃ p q,
+    (Polynomial.aeval d) q ≠ 0 ∧
+      x = (Polynomial.aeval d) p / (Polynomial.aeval d) q ∧
+        ∀ᶠ (u : ℝ) in nhds d, f u = (Polynomial.aeval u) p / (Polynomial.aeval u) q
+structure Sumsets.Spectra.Alg.Shift (d : ℝ) (L : Filter ℝ) (u : ℝ → ℝ) : Type
+number of parameters: 3
+fields:
+  Sumsets.Spectra.Alg.Shift.F : ℝ → ℝ → ℝ
+  Sumsets.Spectra.Alg.Shift.near : ∀ (x : ℝ), Filter.Tendsto (self.F x) L (nhds x)
+  Sumsets.Spectra.Alg.Shift.fixed : ∀ (x : ℝ), Sumsets.Spectra.Alg.Rational x → ∀ᶠ (y : ℝ) in L, self.F x y = x
+  Sumsets.Spectra.Alg.Shift.add : ∀ (x z : ℝ), ∀ᶠ (y : ℝ) in L, self.F (x + z) y = self.F x y + self.F z y
+  Sumsets.Spectra.Alg.Shift.mul : ∀ x ∈ Sumsets.Spectra.Alg.K d,
+      ∀ (z : ℝ), ∀ᶠ (y : ℝ) in L, self.F (x * z) y = self.F x y * self.F z y
+  Sumsets.Spectra.Alg.Shift.moves : ∀ᶠ (y : ℝ) in L, self.F d y = u y
+constructor:
+  Sumsets.Spectra.Alg.Shift.mk {d : ℝ} {L : Filter ℝ} {u : ℝ → ℝ} (F : ℝ → ℝ → ℝ)
+    (near : ∀ (x : ℝ), Filter.Tendsto (F x) L (nhds x))
+    (fixed : ∀ (x : ℝ), Sumsets.Spectra.Alg.Rational x → ∀ᶠ (y : ℝ) in L, F x y = x)
+    (add : ∀ (x z : ℝ), ∀ᶠ (y : ℝ) in L, F (x + z) y = F x y + F z y)
+    (mul : ∀ x ∈ Sumsets.Spectra.Alg.K d, ∀ (z : ℝ), ∀ᶠ (y : ℝ) in L, F (x * z) y = F x y * F z y)
+    (moves : ∀ᶠ (y : ℝ) in L, F d y = u y) : Sumsets.Spectra.Alg.Shift d L u
+def Sumsets.Spectra.Alg.Route : Sumsets.Spectra.Many.Data → ℝ → ℝ → Sumsets.Spectra.Many.Entry → Prop :=
+fun D d j Q =>
+  ∃ r p B m n,
+    0 < r ∧
+      r ≤ p ∧
+        r ≤ Sumsets.Spectra.Many.cut D j ∧
+          Sumsets.Spectra.Many.Chain D d (Sumsets.Spectra.Many.cut D j) m (Sumsets.Spectra.Many.beginAt D r p) B ∧
+            B.p = 1 ∧
+              B.floors D ∧
+                B.V j = D.a j ∧
+                  Sumsets.Spectra.Many.Chain D d (Sumsets.Spectra.Many.cut D j) n B Q ∧
+                    Q.floors D ∧ ∃ i ∈ D.I, 0 < D.a i ∧ D.a i * Q.p ≤ D.M i
+structure Sumsets.Spectra.Three.Family : Type
+number of parameters: 0
+fields:
+  Sumsets.Spectra.Three.Family.W : ℝ
+  Sumsets.Spectra.Three.Family.x : ℝ
+  Sumsets.Spectra.Three.Family.z : ℝ
+  Sumsets.Spectra.Three.Family.a : ℝ
+  Sumsets.Spectra.Three.Family.b : ℝ
+  Sumsets.Spectra.Three.Family.σ : ℝ
+  Sumsets.Spectra.Three.Family.g : ℝ
+  Sumsets.Spectra.Three.Family.u : ℝ
+constructor:
+  Sumsets.Spectra.Three.Family.mk (W x z a b σ g u : ℝ) : Sumsets.Spectra.Three.Family
+def Sumsets.Spectra.Three.Family.first : Sumsets.Spectra.Three.Family :=
+{ W := 5 / 2, x := 1, z := 9 / 4, a := 1 / 2, b := 1 / 30, σ := 53 / 60, g := 1 / 60, u := 99 / 46 }
+def Sumsets.Spectra.Three.Family.second : Sumsets.Spectra.Three.Family :=
+{ W := 6, x := 3, z := 5, a := 1 / 4, b := 1 / 116, σ := 587 / 638, g := 1 / 232, u := 777 / 190 }
+def Sumsets.Spectra.Three.Family.y : Sumsets.Spectra.Three.Family → ℝ :=
+fun F => F.x + 1
+def Sumsets.Spectra.Three.Family.D : Sumsets.Spectra.Three.Family → ℝ :=
+fun F => (2 - F.σ) / (1 + F.u)
+def Sumsets.Spectra.Three.Family.low : Sumsets.Spectra.Three.Family → ℝ :=
+fun F => (2 - F.σ) / (1 + F.z)
+def Sumsets.Spectra.Three.Family.len : Sumsets.Spectra.Three.Family → ℝ → ℝ :=
+fun F t => (t - F.x) / F.a
+def Sumsets.Spectra.Three.Family.ell : Sumsets.Spectra.Three.Family → ℝ :=
+fun F => F.len F.u
+def Sumsets.Spectra.Three.Family.s : Sumsets.Spectra.Three.Family → ℝ → ℕ → ℝ :=
+fun F d x => Nat.brecOn x (Sumsets.Spectra.Three.Family.s._f F d)
+def Sumsets.Spectra.Three.Family.t : Sumsets.Spectra.Three.Family → ℝ → ℕ → ℝ :=
+fun F d k => (2 - F.s d k) / d - 1
+def Sumsets.Spectra.Three.Family.P : Sumsets.Spectra.Three.Family → ℝ → ℕ → ℝ :=
+fun F d x => Nat.brecOn x (Sumsets.Spectra.Three.Family.P._f F d)
+def Sumsets.Spectra.Three.Family.R : Sumsets.Spectra.Three.Family → ℝ → ℕ → ℝ :=
+fun F d n => 1 + (F.t d n - 1) / F.s d n
+def Sumsets.Spectra.Three.Family.E : Sumsets.Spectra.Three.Family → ℝ → Set ℝ :=
+fun F c =>
+  {v |
+    v ∈ Sumsets.Exact (1 + F.W) ∧
+      Sumsets.Spectra.f v F.x = F.a ∧ Sumsets.Spectra.f v F.y = F.b ∧ Sumsets.Spectra.f v F.z = c}
+structure Sumsets.Spectra.Three.Window (F : Sumsets.Spectra.Three.Family) (d c : ℝ) (n : ℕ) : Prop
+number of parameters: 4
+fields:
+  Sumsets.Spectra.Three.Window.family : F = Sumsets.Spectra.Three.Family.first ∨ F = Sumsets.Spectra.Three.Family.second
+  Sumsets.Spectra.Three.Window.index : 1 ≤ n
+  Sumsets.Spectra.Three.Window.lo : F.low < d
+  Sumsets.Spectra.Three.Window.hi : d < F.D
+  Sumsets.Spectra.Three.Window.beyond : F.z < F.t d n
+  Sumsets.Spectra.Three.Window.within : F.t d n ≤ F.z + 1 / 40
+  Sumsets.Spectra.Three.Window.value_c : c = (F.t d n - F.z) / F.R d n
+  Sumsets.Spectra.Three.Window.start : F.P d n ≤ F.g / c
+  Sumsets.Spectra.Three.Window.stop : F.g / c ≤ F.ell * F.P d n
+  Sumsets.Spectra.Three.Window.room : F.g / c < F.R d n * F.P d n
+constructor:
+  Sumsets.Spectra.Three.Window.mk {F : Sumsets.Spectra.Three.Family} {d c : ℝ} {n : ℕ}
+    (family : F = Sumsets.Spectra.Three.Family.first ∨ F = Sumsets.Spectra.Three.Family.second) (index : 1 ≤ n)
+    (lo : F.low < d) (hi : d < F.D) (beyond : F.z < F.t d n) (within : F.t d n ≤ F.z + 1 / 40)
+    (value_c : c = (F.t d n - F.z) / F.R d n) (start : F.P d n ≤ F.g / c) (stop : F.g / c ≤ F.ell * F.P d n)
+    (room : F.g / c < F.R d n * F.P d n) : Sumsets.Spectra.Three.Window F d c n
+def Sumsets.Spectra.Three.Criterion : Prop :=
+∀ (F : Sumsets.Spectra.Three.Family) (d c : ℝ) (n : ℕ),
+  Sumsets.Spectra.Three.Window F d c n → (F.E c).Nonempty ∧ dimH (F.E c) = ENNReal.ofReal d
+def Sumsets.Spectra.Degrees.Two : Set ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun E a b k l u =>
+  E.Nonempty ∧
+    ∃ d ∈ Set.Ioo l u,
+      dimH E = ENNReal.ofReal d ∧
+        a * d ^ 2 - b * d + k = 0 ∧
+          Irrational d ∧
+            (minpoly ℚ d).natDegree = 2 ∧
+              ∀ (r s : ℝ), r < s → (E ∩ Set.Ioo r s).Nonempty ∧ dimH (E ∩ Set.Ioo r s) = ENNReal.ofReal d
+def Sumsets.Spectra.Degrees.Quadratics : Prop :=
+Sumsets.Spectra.Degrees.Two (Sumsets.Spectra.Three.Family.first.E (11 / 2000)) 17238280 18759933 4439621
+    (34782 / 100000) (34783 / 100000) ∧
+  Sumsets.Spectra.Degrees.Two (Sumsets.Spectra.Three.Family.second.E (36 / (72801 - 6))) 1021563415488 605022838303
+    80474229199 (20170 / 100000) (20171 / 100000)
+def Sumsets.Spectra.Degrees.A : Sumsets.Spectra.Three.Family → ℝ :=
+fun F => F.a * (2 - F.σ)
+def Sumsets.Spectra.Degrees.U : Sumsets.Spectra.Three.Family → ℝ → ℝ :=
+fun F d => 2 - F.σ - (1 + F.x) * d
+def Sumsets.Spectra.Degrees.V : Sumsets.Spectra.Three.Family → ℝ → ℝ :=
+fun F d => 2 * Sumsets.Spectra.Degrees.U F d - Sumsets.Spectra.Degrees.A F * (1 - d)
+structure Sumsets.Spectra.Degrees.Limits (F : Sumsets.Spectra.Three.Family) (d c : ℝ) : Prop
+number of parameters: 3
+fields:
+  Sumsets.Spectra.Degrees.Limits.family : F = Sumsets.Spectra.Three.Family.first ∨
+      F = Sumsets.Spectra.Three.Family.second
+  Sumsets.Spectra.Degrees.Limits.lo : F.low < d
+  Sumsets.Spectra.Degrees.Limits.hi : d < F.D
+  Sumsets.Spectra.Degrees.Limits.cp : 0 < c
+  Sumsets.Spectra.Degrees.Limits.positive : 0 < Sumsets.Spectra.Degrees.U F d
+  Sumsets.Spectra.Degrees.Limits.room : d * Sumsets.Spectra.Degrees.A F * F.ell < Sumsets.Spectra.Degrees.V F d
+  Sumsets.Spectra.Degrees.Limits.beyond : c * Sumsets.Spectra.Degrees.V F d ≤ d * Sumsets.Spectra.Degrees.A F / 40
+  Sumsets.Spectra.Degrees.Limits.early : c * Sumsets.Spectra.Degrees.U F d ≤ F.g * (d * F.a)
+  Sumsets.Spectra.Degrees.Limits.late : F.g * (d * F.a) ≤ c * F.ell * Sumsets.Spectra.Degrees.U F d
+constructor:
+  Sumsets.Spectra.Degrees.Limits.mk {F : Sumsets.Spectra.Three.Family} {d c : ℝ}
+    (family : F = Sumsets.Spectra.Three.Family.first ∨ F = Sumsets.Spectra.Three.Family.second) (lo : F.low < d)
+    (hi : d < F.D) (cp : 0 < c) (positive : 0 < Sumsets.Spectra.Degrees.U F d)
+    (room : d * Sumsets.Spectra.Degrees.A F * F.ell < Sumsets.Spectra.Degrees.V F d)
+    (beyond : c * Sumsets.Spectra.Degrees.V F d ≤ d * Sumsets.Spectra.Degrees.A F / 40)
+    (early : c * Sumsets.Spectra.Degrees.U F d ≤ F.g * (d * F.a))
+    (late : F.g * (d * F.a) ≤ c * F.ell * Sumsets.Spectra.Degrees.U F d) : Sumsets.Spectra.Degrees.Limits F d c
+def Sumsets.Spectra.Degrees.partners : ℝ → ℝ → Set ℝ :=
+fun z r => {u | r ≤ u ∧ z ∈ Sumsets.Exact r * Sumsets.Exact u}
+def Sumsets.Spectra.Degrees.PartnerRule : Prop :=
+∀ (z : ℝ),
+  Irrational z →
+    ∀ (r : ℝ),
+      2 ≤ r →
+        (Sumsets.uniformOrder z r = 0 ↔ Sumsets.Spectra.Degrees.partners z r = Set.Ici r) ∧
+          (Sumsets.uniformOrder z r = 0 ↔ z ∈ Sumsets.Exact r * {x | Liouville x}) ∧
+            (0 < Sumsets.uniformOrder z r →
+                IsGreatest (Sumsets.Spectra.Degrees.partners z r) (r + r ^ 2 / Sumsets.uniformOrder z r)) ∧
+              ∀ (b : ℝ),
+                IsGreatest (Sumsets.Spectra.Degrees.partners z r) b ↔ r < b ∧ Sumsets.uniformOrder z r = r ^ 2 / (b - r)
+def Sumsets.Spectra.Degrees.ends : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Set ℝ :=
+fun W r s t u v w =>
+  {z |
+    z ∈ Sumsets.Exact (1 + W) ∧
+      IsGreatest (Sumsets.Spectra.Degrees.partners z r) u ∧
+        IsGreatest (Sumsets.Spectra.Degrees.partners z s) v ∧ IsGreatest (Sumsets.Spectra.Degrees.partners z t) w}
+def Sumsets.Spectra.Degrees.FamilyLink : Prop :=
+(∀ (w : ℝ),
+    13 / 4 < w →
+      Sumsets.Spectra.Degrees.ends (5 / 2) 2 3 (13 / 4) 10 273 w =
+        Sumsets.Spectra.Three.Family.first.E ((13 / 4) ^ 2 / (w - 13 / 4))) ∧
+  ∀ (N : ℝ),
+    6 < N → Sumsets.Spectra.Degrees.ends 6 4 5 6 68 2905 N = Sumsets.Spectra.Three.Family.second.E (36 / (N - 6))
+def Sumsets.Spectra.Degrees.PartnerDegrees : Prop :=
+Sumsets.Spectra.Degrees.Two
+    (Sumsets.Spectra.Degrees.ends (5 / 2) 2 3 (13 / 4) 10 273 (13 / 4 + (13 / 4) ^ 2 / (11 / 2000))) 17238280 18759933
+    4439621 (34782 / 100000) (34783 / 100000) ∧
+  Sumsets.Spectra.Degrees.Two (Sumsets.Spectra.Degrees.ends 6 4 5 6 68 2905 72801) 1021563415488 605022838303
+    80474229199 (20170 / 100000) (20171 / 100000)
+def Sumsets.Spectra.Pencil.LargePrimes : Prop :=
+∀ (U V : Polynomial ℤ),
+  V.natDegree < U.natDegree →
+    IsCoprime (Polynomial.map (algebraMap ℤ ℚ) U) (Polynomial.map (algebraMap ℤ ℚ) V) →
+      ∀ᶠ (p : ℕ) in Filter.atTop, Nat.Prime p → Irreducible (Polynomial.map (algebraMap ℤ ℚ) (Polynomial.C ↑p * U + V))
+def Sumsets.Spectra.Pencil.Dense : Prop :=
+∀ (U V : Polynomial ℚ),
+  IsCoprime U V →
+    V ≠ 0 →
+      0 < max U.natDegree V.natDegree →
+        ∀ (l u : ℝ),
+          l < u →
+            ∃ c,
+              ↑c ∈ Set.Ioo l u ∧
+                Irreducible (U - Polynomial.C c * V) ∧ (U - Polynomial.C c * V).natDegree = max U.natDegree V.natDegree
+def Sumsets.Spectra.AllDegrees.AB : ℕ → Polynomial ℚ × Polynomial ℚ :=
+fun x => Nat.brecOn x Sumsets.Spectra.AllDegrees.AB._f
+def Sumsets.Spectra.AllDegrees.A : ℕ → Polynomial ℚ :=
+fun n => (Sumsets.Spectra.AllDegrees.AB n).1
+def Sumsets.Spectra.AllDegrees.B : ℕ → Polynomial ℚ :=
+fun n => (Sumsets.Spectra.AllDegrees.AB n).2
+def Sumsets.Spectra.AllDegrees.Z : ℕ → Polynomial ℚ :=
+fun n => Polynomial.C 2 * Sumsets.Spectra.AllDegrees.B n - Sumsets.Spectra.AllDegrees.A n
+def Sumsets.Spectra.AllDegrees.U : ℕ → Polynomial ℚ :=
+fun n =>
+  Sumsets.Spectra.AllDegrees.A n *
+    ((1 + Polynomial.X) * Sumsets.Spectra.AllDegrees.Z n -
+      Polynomial.C (13 / 4) * Polynomial.X * Sumsets.Spectra.AllDegrees.B n)
+def Sumsets.Spectra.AllDegrees.V : ℕ → Polynomial ℚ :=
+fun n => Sumsets.Spectra.AllDegrees.B n * Sumsets.Spectra.AllDegrees.Z n
+def Sumsets.Spectra.AllDegrees.Reduced : Prop :=
+∀ (n : ℕ),
+  IsCoprime (Sumsets.Spectra.AllDegrees.U n) (Sumsets.Spectra.AllDegrees.V n) ∧
+    Sumsets.Spectra.AllDegrees.V n ≠ 0 ∧
+      max (Sumsets.Spectra.AllDegrees.U n).natDegree (Sumsets.Spectra.AllDegrees.V n).natDegree = n + 1
+def Sumsets.Spectra.AllDegrees.Realises : ℕ → ℚ → Prop :=
+fun k c =>
+  0 < c ∧
+    (Sumsets.Spectra.Three.Family.first.E ↑c).Nonempty ∧
+      (minpoly ℚ (dimH (Sumsets.Spectra.Three.Family.first.E ↑c)).toReal).natDegree = k ∧
+        ∀ (r s : ℝ),
+          r < s →
+            (Sumsets.Spectra.Three.Family.first.E ↑c ∩ Set.Ioo r s).Nonempty ∧
+              dimH (Sumsets.Spectra.Three.Family.first.E ↑c ∩ Set.Ioo r s) =
+                dimH (Sumsets.Spectra.Three.Family.first.E ↑c)
+def Sumsets.Spectra.AllDegrees.EveryDegree : Prop :=
+∀ (k : ℕ), 0 < k → ∃ c, Sumsets.Spectra.AllDegrees.Realises k c
+def Sumsets.Spectra.AllDegrees.DenseDegrees : Prop :=
+∀ (k : ℕ),
+  0 < k →
+    ∃ l u,
+      0 < l ∧
+        l < u ∧ ∀ (a b : ℝ), l ≤ a → a < b → b ≤ u → ∃ c, ↑c ∈ Set.Ioo a b ∧ Sumsets.Spectra.AllDegrees.Realises k c
+def Sumsets.Spectra.AllDegrees.domain : Set ℝ :=
+Set.Icc Sumsets.Spectra.Three.Family.first.low Sumsets.Spectra.Three.Family.first.D
+def Sumsets.Spectra.AllDegrees.height : ℕ → ℝ → ℝ :=
+fun n d =>
+  (Sumsets.Spectra.Three.Family.first.t d n - Sumsets.Spectra.Three.Family.first.z) /
+    Sumsets.Spectra.Three.Family.first.R d n
+def Sumsets.Spectra.AllDegrees.mass : ℕ → ℝ → ℝ :=
+fun n d => Sumsets.Spectra.AllDegrees.height n d * Sumsets.Spectra.Three.Family.first.P d n
+def Sumsets.Spectra.AllDegrees.coord : ℝ → ℝ :=
+fun d => d / (1 - d)
+def Sumsets.Spectra.AllDegrees.gap : ℝ → ℕ → ℝ :=
+fun d n =>
+  2 - Sumsets.Spectra.Three.Family.first.s d n -
+    Sumsets.Spectra.AllDegrees.coord d * Sumsets.Spectra.Three.Family.first.s d n
+def Sumsets.Spectra.Finite.limit : Sumsets.Spectra.Many.Data → ℝ → ℕ :=
+fun D i => ⌈(1 / Sumsets.Spectra.Many.cut D i - 1) / (D.growth - 1)⌉₊
+def Sumsets.Spectra.Finite.advance : Sumsets.Spectra.Many.Entry → ℝ → ℝ → Sumsets.Spectra.Many.Entry :=
+fun P b t => { p := t, J := P.J + b - P.p, V := fun i => max (P.V i) (b - i * P.p) }
+def Sumsets.Spectra.Finite.allow : Sumsets.Spectra.Many.Data → ℝ → ℝ → Sumsets.Spectra.Many.Entry → ℝ → ℝ → Prop :=
+fun D d c P b t =>
+  0 < P.p ∧ c ≤ b ∧ b ≤ t ∧ D.growth * P.p ≤ b ∧ b ≤ D.W * P.p ∧ P.floors D ∧ P.J + d * (P.p + b) ≤ 2 * P.p
+def Sumsets.Spectra.Finite.walk : Sumsets.Spectra.Many.Data →
+  ℝ → ℝ → Sumsets.Spectra.Many.Entry → ℕ → (Sumsets.Spectra.Many.Entry → Prop) → Prop :=
+fun D d c P x x_1 =>
+  Nat.brecOn (motive := fun x => (Sumsets.Spectra.Many.Entry → Prop) → Prop) x (Sumsets.Spectra.Finite.walk._f D d c P)
+    x_1
+def Sumsets.Spectra.Finite.finish : Sumsets.Spectra.Many.Data → ℝ → Sumsets.Spectra.Many.Entry → Prop :=
+fun D d Q =>
+  Q.floors D ∧
+    (∃ i ∈ D.I, 0 < D.a i ∧ D.a i * Q.p ≤ D.M i) ∧
+      ∃ t, Sumsets.Spectra.Many.Permit D d t ∧ Q.J ≤ (2 - d * (1 + t)) * Q.p
+def Sumsets.Spectra.Finite.visit : Sumsets.Spectra.Many.Data → ℝ → ℝ → Prop :=
+fun D d j =>
+  ∃ m ≤ Sumsets.Spectra.Finite.limit D j + 1,
+    ∃ i ∈ D.I,
+      0 < D.a i ∧
+        ∃ n ≤ Sumsets.Spectra.Finite.limit D i,
+          ∃ r p,
+            0 < r ∧
+              r ≤ p ∧
+                r ≤ Sumsets.Spectra.Many.cut D j ∧
+                  Sumsets.Spectra.Finite.walk D d (Sumsets.Spectra.Many.cut D j) (Sumsets.Spectra.Many.beginAt D r p) m
+                    fun B =>
+                    B.p = 1 ∧
+                      B.floors D ∧
+                        D.a j = B.V j ∧
+                          Sumsets.Spectra.Finite.walk D d (Sumsets.Spectra.Many.cut D j) B n
+                            (Sumsets.Spectra.Finite.finish D d)
+def Sumsets.Spectra.Finite.bounded : Sumsets.Spectra.Many.Data → ℝ → Prop :=
+fun D d => Sumsets.Spectra.Many.Endpoints D d ∧ ∀ j ∈ D.I, 0 < D.a j → Sumsets.Spectra.Finite.visit D d j
+def Sumsets.Spectra.Finite.accepts : ℝ → Set ℝ → (ℝ → ℝ) → ℝ → Prop :=
+fun W I a d =>
+  (∀ i ∈ I, a i = 0) ∧ d ≤ 2 / (1 + W) ∨
+    ∃ x,
+      ∃ (hf : I.Finite) (h : Sumsets.Spectra.First W I a x) (hc : ∀ i ∈ I, i < W ∧ 0 ≤ a i ∧ a i ≤ (W - i) / W) (hp :
+        ∀ i ∈ I, ∀ j ∈ I, i < j → (1 - a j) / j ≤ (1 - a i) / i ∧ a j / (W - j) ≤ a i / (W - i)),
+        Sumsets.Spectra.Finite.bounded
+          { W := W, I := I, a := a, x := x, finite := hf, first := h, cap := hc, pair := hp } d
+def Sumsets.Spectra.Finite.Criterion : Prop :=
+∀ (W : ℝ) (I : Set ℝ) (a : ℝ → ℝ),
+  1 < W →
+    I.Finite →
+      I ⊆ Set.Ico 1 W →
+        ∀ (d : ℝ),
+          0 ≤ d →
+            ((Sumsets.Spectra.levels W I a).Nonempty ∧ ENNReal.ofReal d ≤ dimH (Sumsets.Spectra.levels W I a) ↔
+                Sumsets.Spectra.Finite.accepts W I a d) ∧
+              ∀ (l u : ℝ),
+                l < u →
+                  ((Sumsets.Spectra.levels W I a ∩ Set.Ioo l u).Nonempty ∧
+                      ENNReal.ofReal d ≤ dimH (Sumsets.Spectra.levels W I a ∩ Set.Ioo l u) ↔
+                    Sumsets.Spectra.Finite.accepts W I a d)
+def Sumsets.Spectra.Finite.Small : Prop :=
+∀ (W : ℝ),
+  1 < W →
+    Sumsets.Spectra.Alg.Rational W →
+      ∀ (I : Set ℝ) (a : ℝ → ℝ),
+        I.Finite →
+          I.ncard ≤ 2 →
+            (∀ i ∈ I, i ∈ Set.Ico 1 W ∧ Sumsets.Spectra.Alg.Rational i ∧ Sumsets.Spectra.Alg.Rational (a i)) →
+              (Sumsets.Spectra.levels W I a).Nonempty →
+                Sumsets.Spectra.Alg.Rational (dimH (Sumsets.Spectra.levels W I a)).toReal
+def Sumsets.Spectra.Finite.TheoremOne : Prop :=
+Sumsets.Spectra.Finite.Criterion ∧
+  Sumsets.Spectra.Alg.AlgebraicDimension ∧ Sumsets.Spectra.Finite.Small ∧ Sumsets.Spectra.AllDegrees.EveryDegree
+def Sumsets.Spectra.Three.Family.headRatio : Sumsets.Spectra.Three.Family → ℝ → ℝ → ℝ :=
+fun F d θ => F.u + θ * (F.t d 0 - F.u)
+def Sumsets.Spectra.Three.Family.S : Sumsets.Spectra.Three.Family → ℝ → ℝ → ℕ → ℝ :=
+fun F d θ x => Nat.brecOn x (Sumsets.Spectra.Three.Family.S._f F d θ)
+def Sumsets.Spectra.Three.Family.T : Sumsets.Spectra.Three.Family → ℝ → ℝ → ℕ → ℝ :=
+fun F d θ k => if k = 0 then F.headRatio d θ else (2 - F.S d θ k) / d - 1
+def Sumsets.Spectra.Three.Family.Q : Sumsets.Spectra.Three.Family → ℝ → ℝ → ℕ → ℝ :=
+fun F d θ x => Nat.brecOn x (Sumsets.Spectra.Three.Family.Q._f F d θ)
+def Sumsets.Spectra.Three.Family.endRatio : Sumsets.Spectra.Three.Family → ℝ → ℝ → ℕ → ℝ :=
+fun F d θ n => 1 + (F.T d θ n - 1) / F.S d θ n
+def Sumsets.Spectra.Three.Family.factor : Sumsets.Spectra.Three.Family → ℝ → ℝ :=
+fun F θ => if θ = 1 then F.ell else 1
+structure Sumsets.Spectra.Three.Drive (F : Sumsets.Spectra.Three.Family) (d c θ : ℝ) (n : ℕ) : Prop
+number of parameters: 5
+fields:
+  Sumsets.Spectra.Three.Drive.family : F = Sumsets.Spectra.Three.Family.first ∨ F = Sumsets.Spectra.Three.Family.second
+  Sumsets.Spectra.Three.Drive.index : 1 ≤ n
+  Sumsets.Spectra.Three.Drive.fraction : θ ∈ Set.Ioc 0 1
+  Sumsets.Spectra.Three.Drive.lo : F.low < d
+  Sumsets.Spectra.Three.Drive.hi : d < F.D
+  Sumsets.Spectra.Three.Drive.beyond : F.z < F.T d θ n
+  Sumsets.Spectra.Three.Drive.within : F.T d θ n ≤ F.z + 1 / 40
+  Sumsets.Spectra.Three.Drive.value_c : c = (F.T d θ n - F.z) / F.endRatio d θ n
+  Sumsets.Spectra.Three.Drive.start : F.Q d θ n ≤ F.g / c
+  Sumsets.Spectra.Three.Drive.stop : F.g / c ≤ F.factor θ * F.Q d θ n
+  Sumsets.Spectra.Three.Drive.room : F.g / c < F.endRatio d θ n * F.Q d θ n
+constructor:
+  Sumsets.Spectra.Three.Drive.mk {F : Sumsets.Spectra.Three.Family} {d c θ : ℝ} {n : ℕ}
+    (family : F = Sumsets.Spectra.Three.Family.first ∨ F = Sumsets.Spectra.Three.Family.second) (index : 1 ≤ n)
+    (fraction : θ ∈ Set.Ioc 0 1) (lo : F.low < d) (hi : d < F.D) (beyond : F.z < F.T d θ n)
+    (within : F.T d θ n ≤ F.z + 1 / 40) (value_c : c = (F.T d θ n - F.z) / F.endRatio d θ n)
+    (start : F.Q d θ n ≤ F.g / c) (stop : F.g / c ≤ F.factor θ * F.Q d θ n)
+    (room : F.g / c < F.endRatio d θ n * F.Q d θ n) : Sumsets.Spectra.Three.Drive F d c θ n
+def Sumsets.Spectra.Three.Interpolation : Prop :=
+∀ (F : Sumsets.Spectra.Three.Family) (d c θ : ℝ) (n : ℕ),
+  Sumsets.Spectra.Three.Drive F d c θ n →
+    (F.E c).Nonempty ∧
+      dimH (F.E c) = ENNReal.ofReal d ∧
+        ∀ (l r : ℝ), l < r → (F.E c ∩ Set.Ioo l r).Nonempty ∧ dimH (F.E c ∩ Set.Ioo l r) = ENNReal.ofReal d
+def Sumsets.Spectra.IntegerFamily.Exception : Prop :=
+have E := Sumsets.Spectra.Degrees.ends 6 4 5 6 68 2905 152772;
+E.Nonempty ∧
+  dimH E = ENNReal.ofReal (670397 / 3323309) ∧
+    (minpoly ℚ (dimH E).toReal).natDegree = 1 ∧
+      ∀ (r s : ℝ), r < s → (E ∩ Set.Ioo r s).Nonempty ∧ dimH (E ∩ Set.Ioo r s) = ENNReal.ofReal (670397 / 3323309)
+def Sumsets.Spectra.IntegerFamily.cOf : ℝ → ℝ :=
+fun N => 36 / (N - 6)
+def Sumsets.Spectra.IntegerFamily.qOf : ℝ → ℝ :=
+fun N => (N - 6) / 8352
+def Sumsets.Spectra.IntegerFamily.fibre : ℝ → Set ℝ :=
+fun N => Sumsets.Spectra.Degrees.ends 6 4 5 6 68 2905 N
+def Sumsets.Spectra.IntegerFamily.dim : ℝ → ℝ :=
+fun N => (dimH (Sumsets.Spectra.IntegerFamily.fibre N)).toReal
+def Sumsets.Spectra.IntegerFamily.Selected : ℝ → ℝ → Prop :=
+fun N d =>
+  ∃ n θ, Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second d (Sumsets.Spectra.IntegerFamily.cOf N) θ n
+def Sumsets.Spectra.IntegerFamily.AllReal : Prop :=
+∀ (N : ℝ),
+  66822 ≤ N →
+    (Sumsets.Spectra.IntegerFamily.fibre N).Nonempty ∧
+      Sumsets.Spectra.IntegerFamily.dim N ∈
+          Set.Ioo Sumsets.Spectra.Three.Family.second.low Sumsets.Spectra.Three.Family.second.D ∧
+        (∀ (d : ℝ), Sumsets.Spectra.IntegerFamily.Selected N d ↔ d = Sumsets.Spectra.IntegerFamily.dim N) ∧
+          ∀ (l r : ℝ),
+            l < r →
+              (Sumsets.Spectra.IntegerFamily.fibre N ∩ Set.Ioo l r).Nonempty ∧
+                dimH (Sumsets.Spectra.IntegerFamily.fibre N ∩ Set.Ioo l r) =
+                  ENNReal.ofReal (Sumsets.Spectra.IntegerFamily.dim N)
+def Sumsets.Spectra.IntegerFamily.domain : Set ℝ :=
+Set.Icc Sumsets.Spectra.Three.Family.second.low Sumsets.Spectra.Three.Family.second.D
+def Sumsets.Spectra.IntegerFamily.unit : Set ℝ :=
+Set.Icc 0 1
+def Sumsets.Spectra.IntegerFamily.rangeC : Set ℝ :=
+Set.Ioc 0 (1 / 1856)
+def Sumsets.Spectra.IntegerFamily.residual : ℝ → ℝ → ℝ → ℕ → ℝ :=
+fun c d θ n => Sumsets.Spectra.Three.Family.second.T d θ n - 5 - c * Sumsets.Spectra.Three.Family.second.endRatio d θ n
+structure Sumsets.Spectra.IntegerFamily.Cross (c d θ : ℝ) (n : ℕ) : Prop
+number of parameters: 4
+fields:
+  Sumsets.Spectra.IntegerFamily.Cross.parameter : c ∈ Sumsets.Spectra.IntegerFamily.rangeC
+  Sumsets.Spectra.IntegerFamily.Cross.rate : d ∈ Sumsets.Spectra.IntegerFamily.domain
+  Sumsets.Spectra.IntegerFamily.Cross.first : θ ∈ Sumsets.Spectra.IntegerFamily.unit
+  Sumsets.Spectra.IntegerFamily.Cross.index : 1 ≤ n
+  Sumsets.Spectra.IntegerFamily.Cross.root : Sumsets.Spectra.IntegerFamily.residual c d θ n = 0
+constructor:
+  Sumsets.Spectra.IntegerFamily.Cross.mk {c d θ : ℝ} {n : ℕ} (parameter : c ∈ Sumsets.Spectra.IntegerFamily.rangeC)
+    (rate : d ∈ Sumsets.Spectra.IntegerFamily.domain) (first : θ ∈ Sumsets.Spectra.IntegerFamily.unit) (index : 1 ≤ n)
+    (root : Sumsets.Spectra.IntegerFamily.residual c d θ n = 0) : Sumsets.Spectra.IntegerFamily.Cross c d θ n
+def Sumsets.Spectra.IntegerFamily.delta : ℕ → ℝ → ℝ → ℝ :=
+fun n θ c => sInf {d | Sumsets.Spectra.IntegerFamily.Cross c d θ n}
+def Sumsets.Spectra.IntegerFamily.elapsed : ℕ → ℝ → ℝ → ℝ :=
+fun n θ c => Sumsets.Spectra.Three.Family.second.Q (Sumsets.Spectra.IntegerFamily.delta n θ c) θ n
+def Sumsets.Spectra.IntegerFamily.rho : ℝ :=
+446120 / 142623
+def Sumsets.Spectra.IntegerFamily.gamma : ℝ :=
+Real.log Sumsets.Spectra.IntegerFamily.rho / Real.log (414 / 95)
+def Sumsets.Spectra.IntegerFamily.Increasing : Prop :=
+StrictMonoOn Sumsets.Spectra.IntegerFamily.dim (Set.Ici 66822) ∧
+  ContinuousOn Sumsets.Spectra.IntegerFamily.dim (Set.Ici 66822)
+def Sumsets.Spectra.IntegerFamily.PowerLaw : Prop :=
+0 < Sumsets.Spectra.IntegerFamily.gamma ∧
+  ∃ L U,
+    0 < L ∧
+      0 < U ∧
+        ∀ (N : ℝ),
+          66822 ≤ N →
+            L ≤ (65455 / 308473 - Sumsets.Spectra.IntegerFamily.dim N) * N ^ Sumsets.Spectra.IntegerFamily.gamma ∧
+              (65455 / 308473 - Sumsets.Spectra.IntegerFamily.dim N) * N ^ Sumsets.Spectra.IntegerFamily.gamma ≤ U
+def Sumsets.Spectra.IntegerFamily.weighted : ℝ → ℝ → ℕ → ℝ :=
+fun d θ k => Sumsets.Spectra.Three.Family.second.Q d θ k * (Sumsets.Spectra.Three.Family.second.S d θ k + 2)
+def Sumsets.Spectra.IntegerFamily.cert : ℕ → ℝ → ℝ → ℝ → Prop :=
+fun n N d θ =>
+  Sumsets.Spectra.IntegerFamily.residual (Sumsets.Spectra.IntegerFamily.cOf N) d θ n = 0 ∧
+    (θ = 1 ∧
+        Sumsets.Spectra.Three.Family.second.Q d θ n ≤ Sumsets.Spectra.IntegerFamily.qOf N ∧
+          Sumsets.Spectra.IntegerFamily.qOf N ≤
+            Sumsets.Spectra.Three.Family.second.ell * Sumsets.Spectra.Three.Family.second.Q d θ n ∨
+      2 ≤ n ∧ Sumsets.Spectra.Three.Family.second.Q d θ n = Sumsets.Spectra.IntegerFamily.qOf N)
+def Sumsets.Spectra.IntegerFamily.v : ℝ :=
+4415 / 689
+def Sumsets.Spectra.IntegerFamily.gap : ℝ → ℝ :=
+fun d => Sumsets.Spectra.Three.Family.second.D - d
+def Sumsets.Spectra.IntegerFamily.slack : ℝ → ℝ → ℕ → ℝ :=
+fun d θ k => 2 - Sumsets.Spectra.Three.Family.second.S d θ k - d * (1 + Sumsets.Spectra.Three.Family.second.T d θ k)
+def Sumsets.Spectra.IntegerFamily.defect : ℝ → ℝ → ℝ :=
+fun t r =>
+  (t - 3) * (r - Sumsets.Spectra.Three.Family.second.u) -
+    (Sumsets.Spectra.IntegerFamily.v - 3) * (t - Sumsets.Spectra.Three.Family.second.u)
+def Sumsets.Spectra.IntegerFamily.variableZ : ℝ → ℝ :=
+fun d => 7 - 8 * (d / (1 - d))
+def Sumsets.Spectra.IntegerFamily.column : ℚ → ℚ → ℕ → Polynomial ℚ × Polynomial ℚ :=
+fun a b x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.column._f a b)
+def Sumsets.Spectra.IntegerFamily.G : ℚ → ℚ → ℕ → Polynomial ℚ :=
+fun a b n => (Sumsets.Spectra.IntegerFamily.column a b n).1
+def Sumsets.Spectra.IntegerFamily.J : ℚ → ℚ → ℕ → Polynomial ℚ :=
+fun a b n => (Sumsets.Spectra.IntegerFamily.column a b n).2
+def Sumsets.Spectra.IntegerFamily.shift : ℚ → ℕ → ℚ :=
+fun c n => 4 * 16 ^ n * (7452 / 11) * c
+def Sumsets.Spectra.IntegerFamily.branches : ℚ → ℚ → ℚ → ℚ → ℕ → Prop :=
+fun a b r c n => a = 587 ∧ b = 1276 ∧ r = 0 ∨ a = 1 ∧ b = 8 ∧ r = Sumsets.Spectra.IntegerFamily.shift c n
+def Sumsets.Spectra.IntegerFamily.equation : ℚ → ℚ → ℚ → ℚ → ℕ → Polynomial ℚ :=
+fun a b r c n =>
+  have E := Sumsets.Spectra.IntegerFamily.G a b n + Polynomial.C r;
+  have F := Sumsets.Spectra.IntegerFamily.J a b n;
+  (Polynomial.C 15 - Polynomial.X) * E * E - Polynomial.C 2 * (Polynomial.X + Polynomial.C (-3 + 2 * c)) * E * F +
+    Polynomial.C (4 * c) * F * F
+def Sumsets.Spectra.IntegerFamily.exponent : ℕ → ℕ :=
+fun N => (minpoly ℚ (Sumsets.Spectra.IntegerFamily.dim ↑N)).natDegree
+def Sumsets.Spectra.IntegerFamily.Upper : Prop :=
+∀ (N : ℕ),
+  66822 ≤ N →
+    have c := 36 / (↑N - 6);
+    ∃ n a b r,
+      1 ≤ n ∧
+        Sumsets.Spectra.IntegerFamily.branches a b r c n ∧
+          (414 / 95) ^ n ≤ ↑N ∧
+            ↑N ≤ 500000 * (414 / 95) ^ n ∧
+              (Sumsets.Spectra.IntegerFamily.equation a b r c n).natDegree = 2 * n ∧
+                (Polynomial.aeval (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)))
+                      (Sumsets.Spectra.IntegerFamily.equation a b r c n) =
+                    0 ∧
+                  0 < Sumsets.Spectra.IntegerFamily.exponent N ∧ Sumsets.Spectra.IntegerFamily.exponent N ≤ 2 * n
+def Sumsets.Spectra.IntegerFamily.form.{u_1} : {F : Type u_1} →
+  [inst : Field F] → [CharZero F] → ℚ → ℚ → F → F → ℕ → F :=
+fun {F} [Field F] [CharZero F] a b z s m =>
+  (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.J a b m) * s -
+    2 * (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.G a b m)
+structure Sumsets.Spectra.IntegerFamily.Root (N m : ℕ) (a b r c : ℚ) (s : ℝ) : Prop
+number of parameters: 7
+fields:
+  Sumsets.Spectra.IntegerFamily.Root.large_N : 66822 ≤ N
+  Sumsets.Spectra.IntegerFamily.Root.input : c = 36 / (↑N - 6)
+  Sumsets.Spectra.IntegerFamily.Root.cap : c ∈ Set.Ioc 0 (1 / 1856)
+  Sumsets.Spectra.IntegerFamily.Root.index : 1 ≤ m
+  Sumsets.Spectra.IntegerFamily.Root.branch : Sumsets.Spectra.IntegerFamily.branches a b r c m
+  Sumsets.Spectra.IntegerFamily.Root.elapsed : Sumsets.Spectra.Three.Family.second.ell ^ m ≤ ↑N ∧
+      ↑N ≤ 500000 * Sumsets.Spectra.Three.Family.second.ell ^ m
+  Sumsets.Spectra.IntegerFamily.Root.rate : Sumsets.Spectra.IntegerFamily.dim ↑N ∈ Sumsets.Spectra.IntegerFamily.domain
+  Sumsets.Spectra.IntegerFamily.Root.cost : s < Sumsets.Spectra.Three.Family.second.σ
+  Sumsets.Spectra.IntegerFamily.Root.last : (15 -
+              Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)) *
+            s ^ 2 -
+          4 * (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N) - 3 + 2 * ↑c) * s +
+        16 * ↑c =
+      0
+  Sumsets.Spectra.IntegerFamily.Root.value : Sumsets.Spectra.IntegerFamily.form a b
+        (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)) s m =
+      2 * ↑r
+constructor:
+  Sumsets.Spectra.IntegerFamily.Root.mk {N m : ℕ} {a b r c : ℚ} {s : ℝ} (large_N : 66822 ≤ N)
+    (input : c = 36 / (↑N - 6)) (cap : c ∈ Set.Ioc 0 (1 / 1856)) (index : 1 ≤ m)
+    (branch : Sumsets.Spectra.IntegerFamily.branches a b r c m)
+    (elapsed :
+      Sumsets.Spectra.Three.Family.second.ell ^ m ≤ ↑N ∧ ↑N ≤ 500000 * Sumsets.Spectra.Three.Family.second.ell ^ m)
+    (rate : Sumsets.Spectra.IntegerFamily.dim ↑N ∈ Sumsets.Spectra.IntegerFamily.domain)
+    (cost : s < Sumsets.Spectra.Three.Family.second.σ)
+    (last :
+      (15 - Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)) * s ^ 2 -
+            4 * (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N) - 3 + 2 * ↑c) * s +
+          16 * ↑c =
+        0)
+    (value :
+      Sumsets.Spectra.IntegerFamily.form a b
+          (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)) s m =
+        2 * ↑r) :
+    Sumsets.Spectra.IntegerFamily.Root N m a b r c s
+def Sumsets.Spectra.IntegerFamily.Growth : Prop :=
+0 < Sumsets.Spectra.IntegerFamily.gamma ∧
+  ∀ (N : ℕ),
+    66822 ≤ N →
+      Sumsets.Spectra.IntegerFamily.gamma / 22020 * Real.log ↑N ≤ ↑(Sumsets.Spectra.IntegerFamily.exponent N) ∧
+        ↑(Sumsets.Spectra.IntegerFamily.exponent N) ≤ 2 / Real.log (414 / 95) * Real.log ↑N
+@[reducible] def Sumsets.Spectra.IntegerFamily.wt.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [Height.AdmissibleAbsValues K] → ℝ :=
+fun K [Field K] [Height.AdmissibleAbsValues K] => ↑(Height.totalWeight K)
+def Sumsets.Spectra.IntegerFamily.initial.{u_2} : {F : Type u_2} → [Field F] → F → F → F → F :=
+fun {F} [Field F] a b s => b * s - 2 * a
+def Sumsets.Spectra.IntegerFamily.following.{u_2} : {F : Type u_2} → [Field F] → F → F → F → F → F :=
+fun {F} [Field F] a b z s => ((z - 15) * a + (z + 1) * b) * s - 2 * (b - a)
+def Sumsets.Spectra.IntegerFamily.coef.{u_2} : {F : Type u_2} → [Field F] → F → F → F → F → F → F :=
+fun {F} [Field F] a b z s y =>
+  Sumsets.Spectra.IntegerFamily.following a b z s - y * Sumsets.Spectra.IntegerFamily.initial a b s
+def Sumsets.Spectra.IntegerFamily.Eigen : ℚ → ℚ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun a b s z x y => x + y = z ∧ x * y = 14 - 2 * z ∧ Sumsets.Spectra.IntegerFamily.coef (↑a) (↑b) z s y ≠ 0
+def Sumsets.Spectra.IntegerFamily.band : ℕ → ℕ → Prop :=
+fun N m =>
+  (∃ i, N = 6 + 8 * (2 * i + 1)) ∧
+    2 * (414 / 95) ^ m < Sumsets.Spectra.IntegerFamily.qOf ↑N ∧
+      Sumsets.Spectra.IntegerFamily.qOf ↑N ≤ 3 * (414 / 95) ^ m
+def Sumsets.Spectra.IntegerFamily.Sharp : Prop :=
+(∀ᶠ (k : ℕ) in Filter.atTop, ∃ N, Sumsets.Spectra.IntegerFamily.band N (2 * 2 ^ k)) ∧
+  (∀ᶠ (k : ℕ) in Filter.atTop,
+      ∀ (N : ℕ),
+        Sumsets.Spectra.IntegerFamily.band N (2 * 2 ^ k) →
+          2 * (2 * 2 ^ k - 1) ≤ Sumsets.Spectra.IntegerFamily.exponent N ∧
+            Sumsets.Spectra.IntegerFamily.exponent N ≤ 2 * (2 * 2 ^ k)) ∧
+    Filter.limsup (fun N => ↑(Sumsets.Spectra.IntegerFamily.exponent N) / Real.log ↑N) Filter.atTop =
+      2 / Real.log (414 / 95)
+@[reducible] def Sumsets.Spectra.IntegerFamily.Binary.A : Type :=
+PadicAlgCl 2
+def Sumsets.Spectra.IntegerFamily.Binary.Close : Sumsets.Spectra.IntegerFamily.Binary.A →
+  Sumsets.Spectra.IntegerFamily.Binary.A → Prop :=
+fun x y => ‖x - y‖ < ‖y‖
+def Sumsets.Spectra.IntegerFamily.Binary.left : Sumsets.Spectra.IntegerFamily.Binary.A →
+  ℕ → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun z m => (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.G 587 1276 m)
+def Sumsets.Spectra.IntegerFamily.Binary.right : Sumsets.Spectra.IntegerFamily.Binary.A →
+  ℕ → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun z m => (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.J 587 1276 m)
+def Sumsets.Spectra.IntegerFamily.Binary.tr : Sumsets.Spectra.IntegerFamily.Binary.A →
+  ℕ → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun z x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.Binary.tr._f z)
+def Sumsets.Spectra.IntegerFamily.Binary.Rec : Sumsets.Spectra.IntegerFamily.Binary.A →
+  (ℕ → Sumsets.Spectra.IntegerFamily.Binary.A) → Prop :=
+fun z u => ∀ (i : ℕ), u (i + 2) = z * u (i + 1) - (14 - 2 * z) * u i
+structure Sumsets.Spectra.IntegerFamily.Binary.Radius (z : Sumsets.Spectra.IntegerFamily.Binary.A) (m : ℕ) : Prop
+number of parameters: 2
+fields:
+  Sumsets.Spectra.IntegerFamily.Binary.Radius.size : 0 < m
+  Sumsets.Spectra.IntegerFamily.Binary.Radius.eq : ‖z‖ ^ (2 * m - 1) = (1 / 2) ^ m
+constructor:
+  Sumsets.Spectra.IntegerFamily.Binary.Radius.mk {z : Sumsets.Spectra.IntegerFamily.Binary.A} {m : ℕ} (size : 0 < m)
+    (eq : ‖z‖ ^ (2 * m - 1) = (1 / 2) ^ m) : Sumsets.Spectra.IntegerFamily.Binary.Radius z m
+structure Sumsets.Spectra.IntegerFamily.Binary.Good (c : ℚ) : Prop
+number of parameters: 1
+fields:
+  Sumsets.Spectra.IntegerFamily.Binary.Good.constant : ‖4 * ↑c‖ = 1 / 2
+  Sumsets.Spectra.IntegerFamily.Binary.Good.linear : ‖2 * ↑c - 3‖ ≤ 1 / 2
+constructor:
+  Sumsets.Spectra.IntegerFamily.Binary.Good.mk {c : ℚ} (constant : ‖4 * ↑c‖ = 1 / 2) (linear : ‖2 * ↑c - 3‖ ≤ 1 / 2) :
+    Sumsets.Spectra.IntegerFamily.Binary.Good c
+def Sumsets.Spectra.IntegerFamily.Binary.P : ℚ → ℕ → Polynomial ℚ :=
+fun c n => Sumsets.Spectra.IntegerFamily.equation 587 1276 0 c n
+def Sumsets.Spectra.IntegerFamily.Binary.discr : ℚ →
+  Sumsets.Spectra.IntegerFamily.Binary.A → ℕ → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun c z n =>
+  (15 - z) * (Sumsets.Spectra.IntegerFamily.Binary.left z n / Sumsets.Spectra.IntegerFamily.Binary.right z n) -
+    (z - 3 + 2 * ↑c)
+def Sumsets.Spectra.IntegerFamily.Interpretation : Prop :=
+(∀ (N : ℝ),
+    66822 ≤ N →
+      Sumsets.Spectra.IntegerFamily.fibre N = Sumsets.Spectra.Three.Family.second.E (36 / (N - 6)) ∧
+        dimH (Sumsets.Spectra.IntegerFamily.fibre N) = ENNReal.ofReal (Sumsets.Spectra.IntegerFamily.dim N)) ∧
+  ∀ (N : ℕ),
+    66822 ≤ N →
+      IsAlgebraic ℚ (Sumsets.Spectra.IntegerFamily.dim ↑N) ∧
+        Sumsets.Spectra.IntegerFamily.exponent N = Module.finrank ℚ ↥ℚ⟮Sumsets.Spectra.IntegerFamily.dim ↑N⟯
+def Sumsets.Spectra.IntegerFamily.Unconditional : Prop :=
+Sumsets.Spectra.IntegerFamily.Interpretation ∧
+  Sumsets.Spectra.IntegerFamily.AllReal ∧
+    Sumsets.Spectra.IntegerFamily.Increasing ∧
+      Sumsets.Spectra.IntegerFamily.PowerLaw ∧
+        Sumsets.Spectra.IntegerFamily.Growth ∧ Sumsets.Spectra.IntegerFamily.Sharp
+@[reducible] def Sumsets.Spectra.IntegerFamily.Distribution.Plane : Type :=
+MvPolynomial (Fin 2) ℤ
+def Sumsets.Spectra.IntegerFamily.Distribution.asPoly : Sumsets.Spectra.IntegerFamily.Distribution.Plane →
+  Polynomial (Polynomial ℤ) :=
+fun p =>
+  Polynomial.map (MvPolynomial.uniqueAlgEquiv ℤ (Fin 1)).toRingEquiv.toRingHom ((MvPolynomial.finSuccEquiv ℤ 1) p)
+def Sumsets.Spectra.IntegerFamily.Distribution.deg : Sumsets.Spectra.IntegerFamily.Distribution.Plane → ℕ :=
+fun p => (Sumsets.Spectra.IntegerFamily.Distribution.asPoly p).natDegree
+def Sumsets.Spectra.IntegerFamily.Distribution.generic : Sumsets.Spectra.IntegerFamily.Distribution.Plane →
+  Polynomial (RatFunc ℚ) :=
+fun p =>
+  Polynomial.map ((algebraMap (Polynomial ℚ) (RatFunc ℚ)).comp (Polynomial.mapRingHom (Int.castRingHom ℚ)))
+    (Sumsets.Spectra.IntegerFamily.Distribution.asPoly p)
+def Sumsets.Spectra.IntegerFamily.Distribution.specialize : Sumsets.Spectra.IntegerFamily.Distribution.Plane →
+  ℤ → Polynomial ℚ :=
+fun p t =>
+  Polynomial.map (Polynomial.eval₂RingHom (Int.castRingHom ℚ) ↑t) (Sumsets.Spectra.IntegerFamily.Distribution.asPoly p)
+def Sumsets.Spectra.IntegerFamily.Distribution.grow.{u_1} : {R : Type u_1} → [CommRing R] → R → R → R → ℕ → R × R :=
+fun {R} [CommRing R] a b z x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.Distribution.grow._f a b z)
+def Sumsets.Spectra.IntegerFamily.Distribution.coeff₀.{u_1} : {R : Type u_1} → [CommRing R] → R → R → R → R :=
+fun {R} [CommRing R] z g j => (15 - z) * g ^ 2 - 2 * (z - 3) * g * j
+def Sumsets.Spectra.IntegerFamily.Distribution.coeff₁.{u_1} : {R : Type u_1} → [CommRing R] → R → R → R → R → R :=
+fun {R} [CommRing R] z g j r => 2 * r * ((15 - z) * g - (z - 3) * j) + 4 * 11 * j * (j - g)
+def Sumsets.Spectra.IntegerFamily.Distribution.coeff₂.{u_1} : {R : Type u_1} → [CommRing R] → R → R → R → R :=
+fun {R} [CommRing R] z j r => r * ((15 - z) * r - 4 * 11 * j)
+def Sumsets.Spectra.IntegerFamily.Distribution.offset.{u_1} : {R : Type u_1} → [CommRing R] → ℕ → R :=
+fun {R} [CommRing R] m => 4 * 16 ^ m * 7452
+def Sumsets.Spectra.IntegerFamily.Distribution.line.{u_1} : {R : Type u_1} → [CommRing R] → R → R → R → R → R :=
+fun {R} [CommRing R] z t g j => Sumsets.Spectra.IntegerFamily.Distribution.coeff₀ z g j * t + 144 * j * (j - g)
+def Sumsets.Spectra.IntegerFamily.Distribution.conic.{u_1} : {R : Type u_1} → [CommRing R] → R → R → R → R → R → R :=
+fun {R} [CommRing R] z t g j r =>
+  11 ^ 2 * Sumsets.Spectra.IntegerFamily.Distribution.coeff₀ z g j * t ^ 2 +
+      36 * 11 * Sumsets.Spectra.IntegerFamily.Distribution.coeff₁ z g j r * t +
+    36 ^ 2 * Sumsets.Spectra.IntegerFamily.Distribution.coeff₂ z j r
+def Sumsets.Spectra.IntegerFamily.Distribution.pol.{u_1} : {R : Type u_1} → [CommRing R] → Bool → ℕ → R → R → R :=
+fun {R} [CommRing R] second m z t =>
+  if second = true then
+    Sumsets.Spectra.IntegerFamily.Distribution.conic z t (Sumsets.Spectra.IntegerFamily.Distribution.grow 1 8 z m).1
+      (Sumsets.Spectra.IntegerFamily.Distribution.grow 1 8 z m).2 (Sumsets.Spectra.IntegerFamily.Distribution.offset m)
+  else
+    Sumsets.Spectra.IntegerFamily.Distribution.line z t (Sumsets.Spectra.IntegerFamily.Distribution.grow 587 1276 z m).1
+      (Sumsets.Spectra.IntegerFamily.Distribution.grow 587 1276 z m).2
+def Sumsets.Spectra.IntegerFamily.Distribution.family : Bool → ℕ → Sumsets.Spectra.IntegerFamily.Distribution.Plane :=
+fun second m => Sumsets.Spectra.IntegerFamily.Distribution.pol second m (MvPolynomial.X 0) (MvPolynomial.X 1)
+def Sumsets.Spectra.IntegerFamily.Distribution.Generic : Prop :=
+∀ (b : Bool) (n : ℕ),
+  2 ≤ n →
+    0 < Sumsets.Spectra.IntegerFamily.Distribution.deg (Sumsets.Spectra.IntegerFamily.Distribution.family b n) ∧
+      Irreducible
+        (Sumsets.Spectra.IntegerFamily.Distribution.generic (Sumsets.Spectra.IntegerFamily.Distribution.family b n))
+def Sumsets.Spectra.IntegerFamily.Distribution.coordinates : Sumsets.Spectra.IntegerFamily.Distribution.Plane →+*
+  Polynomial (Polynomial ℤ) :=
+(Polynomial.mapRingHom (MvPolynomial.uniqueAlgEquiv ℤ (Fin 1)).toRingEquiv.toRingHom).comp
+  (MvPolynomial.finSuccEquiv ℤ 1).toRingEquiv.toRingHom
+structure Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt (z g j : ℂ) : Prop
+number of parameters: 3
+fields:
+  Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.fifteen : z = 15 → j ≠ 0
+  Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.separate : j = 0 → g ≠ 0
+  Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.seven : z = 7 → g ≠ 0 ∧ j = 8 * g
+constructor:
+  Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.mk {z g j : ℂ} (fifteen : z = 15 → j ≠ 0)
+    (separate : j = 0 → g ≠ 0) (seven : z = 7 → g ≠ 0 ∧ j = 8 * g) :
+    Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt z g j
+def Sumsets.Spectra.IntegerFamily.Distribution.center : ℕ → Polynomial ℚ :=
+fun m =>
+  2 * 11 * (Sumsets.Spectra.IntegerFamily.J 1 8 m - Sumsets.Spectra.IntegerFamily.G 1 8 m) -
+    Polynomial.C (Sumsets.Spectra.IntegerFamily.Distribution.offset m) * (Polynomial.X - 3)
+def Sumsets.Spectra.IntegerFamily.Distribution.remainder : ℕ → Polynomial ℚ :=
+fun m =>
+  Polynomial.C (12 * 11 * Sumsets.Spectra.IntegerFamily.Distribution.offset m) *
+    ((7 - Polynomial.X) * Sumsets.Spectra.IntegerFamily.G 1 8 m)
+def Sumsets.Spectra.IntegerFamily.Distribution.maxCoeff : Sumsets.Spectra.IntegerFamily.Distribution.Plane → ℕ :=
+fun p => (MvPolynomial.support p).sup fun i => (p.coeff i).natAbs
+def Sumsets.Spectra.IntegerFamily.Distribution.InputSize : Prop :=
+∀ (i : Bool) (m : ℕ),
+  1 ≤ m →
+    MvPolynomial.totalDegree (Sumsets.Spectra.IntegerFamily.Distribution.family i m) ≤ 2 * m + 2 ∧
+      1 ≤ Sumsets.Spectra.IntegerFamily.Distribution.maxCoeff (Sumsets.Spectra.IntegerFamily.Distribution.family i m) ∧
+        Sumsets.Spectra.IntegerFamily.Distribution.maxCoeff (Sumsets.Spectra.IntegerFamily.Distribution.family i m) ≤
+          2 ^ (64 * (m + 1))
+structure Sumsets.Spectra.IntegerFamily.Distribution.Bound (p : Sumsets.Spectra.IntegerFamily.Distribution.Plane)
+  (d A : ℕ) : Prop
+number of parameters: 3
+fields:
+  Sumsets.Spectra.IntegerFamily.Distribution.Bound.degree : MvPolynomial.totalDegree p ≤ d
+  Sumsets.Spectra.IntegerFamily.Distribution.Bound.action : ∀ (q : Sumsets.Spectra.IntegerFamily.Distribution.Plane)
+      (B : ℕ), (∀ (i : Fin 2 →₀ ℕ), (q.coeff i).natAbs ≤ B) → ∀ (i : Fin 2 →₀ ℕ), ((p * q).coeff i).natAbs ≤ A * B
+constructor:
+  Sumsets.Spectra.IntegerFamily.Distribution.Bound.mk {p : Sumsets.Spectra.IntegerFamily.Distribution.Plane} {d A : ℕ}
+    (degree : MvPolynomial.totalDegree p ≤ d)
+    (action :
+      ∀ (q : Sumsets.Spectra.IntegerFamily.Distribution.Plane) (B : ℕ),
+        (∀ (i : Fin 2 →₀ ℕ), (q.coeff i).natAbs ≤ B) → ∀ (i : Fin 2 →₀ ℕ), ((p * q).coeff i).natAbs ≤ A * B) :
+    Sumsets.Spectra.IntegerFamily.Distribution.Bound p d A
+def Sumsets.Spectra.IntegerFamily.Distribution.bound : ℕ → ℕ :=
+fun n => 2 ^ 15 * 32 ^ n
+def Sumsets.Spectra.IntegerFamily.Distribution.good : Sumsets.Spectra.IntegerFamily.Distribution.Plane → ℤ → Prop :=
+fun p t =>
+  (Sumsets.Spectra.IntegerFamily.Distribution.specialize p t).natDegree =
+      Sumsets.Spectra.IntegerFamily.Distribution.deg p ∧
+    Irreducible (Sumsets.Spectra.IntegerFamily.Distribution.specialize p t)
+def Sumsets.Spectra.IntegerFamily.Distribution.failures : Sumsets.Spectra.IntegerFamily.Distribution.Plane →
+  ℕ → Finset ℕ :=
+fun p T => {n ∈ Finset.Icc 1 T | ¬Sumsets.Spectra.IntegerFamily.Distribution.good p ↑n}
+def Sumsets.Spectra.IntegerFamily.Distribution.continuation : (K : Type) →
+  [inst : Field K] → [NumberField K] → (ℂ → ℂ) → Prop :=
+fun K [Field K] [NumberField K] Z =>
+  DifferentiableOn ℂ Z {1}ᶜ ∧ ∀ (s : ℂ), 1 < s.re → Z s = NumberField.dedekindZeta K s
+def Sumsets.Spectra.IntegerFamily.Distribution.boundedGRH : ℕ → Prop :=
+fun d =>
+  ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K],
+    Module.finrank ℚ K ≤ d →
+      ∀ (Z : ℂ → ℂ),
+        Sumsets.Spectra.IntegerFamily.Distribution.continuation K Z →
+          ∀ (s : ℂ), 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2
+def Sumsets.Spectra.IntegerFamily.Distribution.scale : Sumsets.Spectra.IntegerFamily.Distribution.Plane → ℕ → ℝ :=
+fun p T =>
+  √↑T * ↑(MvPolynomial.totalDegree p) ^ 2 *
+      (2 + ↑(MvPolynomial.totalDegree p) + Real.log (2 * ↑(Sumsets.Spectra.IntegerFamily.Distribution.maxCoeff p)) +
+        Real.log (2 * ↑T)) *
+    Real.log (2 * ↑T)
+def Sumsets.Spectra.IntegerFamily.Distribution.Hilbert : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (p : Sumsets.Spectra.IntegerFamily.Distribution.Plane),
+      0 < Sumsets.Spectra.IntegerFamily.Distribution.deg p →
+        Irreducible (Sumsets.Spectra.IntegerFamily.Distribution.generic p) →
+          Sumsets.Spectra.IntegerFamily.Distribution.boundedGRH (MvPolynomial.totalDegree p) →
+            ∀ (T : ℕ),
+              1 ≤ T →
+                ↑(Sumsets.Spectra.IntegerFamily.Distribution.failures p T).card ≤
+                  C * Sumsets.Spectra.IntegerFamily.Distribution.scale p T
+def Sumsets.Spectra.IntegerFamily.Distribution.drops : ℕ → Prop :=
+fun N =>
+  66822 ≤ N ∧
+    have c := 36 / (↑N - 6);
+    ∃ m a b r,
+      1 ≤ m ∧
+        Sumsets.Spectra.IntegerFamily.branches a b r c m ∧
+          (414 / 95) ^ m ≤ ↑N ∧
+            ↑N ≤ 500000 * (414 / 95) ^ m ∧
+              (Polynomial.aeval (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)))
+                    (Sumsets.Spectra.IntegerFamily.equation a b r c m) =
+                  0 ∧
+                Sumsets.Spectra.IntegerFamily.exponent N ≠ 2 * m
+def Sumsets.Spectra.IntegerFamily.Distribution.exceptions : ℕ → Finset ℕ :=
+fun Y => Finset.filter Sumsets.Spectra.IntegerFamily.Distribution.drops (Finset.Icc 1 Y)
+def Sumsets.Spectra.IntegerFamily.Distribution.Count : Prop :=
+∃ B,
+  0 < B ∧ ∀ (Y : ℕ), 2 ≤ Y → ↑(Sumsets.Spectra.IntegerFamily.Distribution.exceptions Y).card ≤ B * √↑Y * Real.log ↑Y ^ 4
+def Sumsets.Spectra.IntegerFamily.Distribution.Density : Prop :=
+Filter.Tendsto (fun Y => ↑(Sumsets.Spectra.IntegerFamily.Distribution.exceptions Y).card / ↑Y) Filter.atTop (nhds 0) ∧
+  Filter.Tendsto (fun N => ↑(Sumsets.Spectra.IntegerFamily.exponent N) / Real.log ↑N)
+    (Filter.atTop ⊓ Filter.principal {N | ¬Sumsets.Spectra.IntegerFamily.Distribution.drops N})
+    (nhds (2 / Real.log (414 / 95)))
+def Sumsets.Spectra.IntegerFamily.Distribution.Conditional : Prop :=
+Sumsets.Spectra.IntegerFamily.Distribution.Hilbert →
+  (∀ (d : ℕ), Sumsets.Spectra.IntegerFamily.Distribution.boundedGRH d) →
+    Sumsets.Spectra.IntegerFamily.Distribution.Count ∧ Sumsets.Spectra.IntegerFamily.Distribution.Density
+def Sumsets.Spectra.IntegerFamily.Distribution.cutoff : ℕ → ℕ :=
+fun m => ⌊500000 * (414 / 95) ^ m⌋₊
+def Sumsets.Spectra.IntegerFamily.Distribution.ratio : ℝ :=
+√(414 / 95)
+def Sumsets.Spectra.IntegerFamily.Distribution.failedAt : ℕ → Finset ℕ :=
+fun m =>
+  if m < 2 then Finset.Icc 1 (Sumsets.Spectra.IntegerFamily.Distribution.cutoff m)
+  else
+    Sumsets.Spectra.IntegerFamily.Distribution.failures (Sumsets.Spectra.IntegerFamily.Distribution.family false m)
+        (Sumsets.Spectra.IntegerFamily.Distribution.cutoff m) ∪
+      Sumsets.Spectra.IntegerFamily.Distribution.failures (Sumsets.Spectra.IntegerFamily.Distribution.family true m)
+        (Sumsets.Spectra.IntegerFamily.Distribution.cutoff m)
+def Sumsets.Spectra.IntegerFamily.Distribution.through : ℕ → Finset ℕ :=
+fun x => Nat.brecOn x Sumsets.Spectra.IntegerFamily.Distribution.through._f
+def Sumsets.Spectra.IntegerFamily.Distribution.lastIndex : ℕ → ℕ :=
+fun Y => ⌊Real.log ↑Y / Real.log (414 / 95)⌋₊
+def Sumsets.Spectra.IntegerFamily.Distribution.PerIndex : Prop :=
+∃ A,
+  0 < A ∧
+    ∀ (m : ℕ),
+      1 ≤ m →
+        ↑(Sumsets.Spectra.IntegerFamily.Distribution.failedAt m).card ≤
+          A * Sumsets.Spectra.IntegerFamily.Distribution.ratio ^ m * (↑m + 1) ^ 4
+def Sumsets.Spectra.IntegerFamily.Distribution.logPrice : ℝ :=
+1 / Real.log (414 / 95) + 1 / Real.log 2
+def Sumsets.Spectra.IntegerFamily.Progression.admissible : ℕ → Prop :=
+fun k => 1 ≤ k ∧ k % 12 ≠ 4 ∧ k % 12 ≠ 7 ∧ k % 12 ≠ 10
+def Sumsets.Spectra.IntegerFamily.Progression.selected : ℕ → ℕ → Prop :=
+fun N m =>
+  N % 80 = 14 ∧
+    2 * (414 / 95) ^ m < Sumsets.Spectra.IntegerFamily.qOf ↑N ∧
+      Sumsets.Spectra.IntegerFamily.qOf ↑N ≤ 3 * (414 / 95) ^ m
+def Sumsets.Spectra.IntegerFamily.Progression.ExactBands : Prop :=
+(∀ (k N : ℕ),
+    Sumsets.Spectra.IntegerFamily.Progression.admissible k →
+      Sumsets.Spectra.IntegerFamily.Progression.selected N (2 ^ k) →
+        Sumsets.Spectra.IntegerFamily.exponent N = 2 * 2 ^ k) ∧
+  ∀ (m i : ℕ),
+    ↑i ≤ 100 * (414 / 95) ^ m →
+      Sumsets.Spectra.IntegerFamily.Progression.selected (14 + 80 * (⌈209 * (414 / 95) ^ m⌉₊ + i)) m
+def Sumsets.Spectra.IntegerFamily.Progression.progression : ℕ → ℕ → Prop :=
+fun N m =>
+  N % 880 = 334 ∧
+    2 * (414 / 95) ^ m < Sumsets.Spectra.IntegerFamily.qOf ↑N ∧
+      Sumsets.Spectra.IntegerFamily.qOf ↑N ≤ 3 * (414 / 95) ^ m
+def Sumsets.Spectra.IntegerFamily.Progression.EveryBand : Prop :=
+(∀ (k N : ℕ),
+    1 ≤ k →
+      Sumsets.Spectra.IntegerFamily.Progression.progression N (2 ^ k) →
+        Sumsets.Spectra.IntegerFamily.exponent N = 2 * 2 ^ k) ∧
+  ∀ (m i : ℕ),
+    ↑i ≤ 8 * (414 / 95) ^ m →
+      Sumsets.Spectra.IntegerFamily.Progression.progression (334 + 880 * (⌈19 * (414 / 95) ^ m⌉₊ + i)) m
+@[reducible] def Sumsets.Spectra.IntegerFamily.Progression.F : Type :=
+ZMod 5
+@[reducible] def Sumsets.Spectra.IntegerFamily.Progression.E : Type :=
+QuadraticAlgebra Sumsets.Spectra.IntegerFamily.Progression.F 2 0
+def Sumsets.Spectra.IntegerFamily.Progression.pair.{u_1} : {R : Type u_1} → [CommRing R] → R → ℕ → R × R :=
+fun {R} [CommRing R] z x => Nat.brecOn x (Sumsets.Spectra.IntegerFamily.Progression.pair._f z)
+def Sumsets.Spectra.IntegerFamily.Progression.value : Sumsets.Spectra.IntegerFamily.Progression.E →
+  ℕ → Sumsets.Spectra.IntegerFamily.Progression.E :=
+fun z k =>
+  match Sumsets.Spectra.IntegerFamily.Progression.pair z k with
+  | (u, v) =>
+    have g := 4 * u + 2 * v;
+    have j := (3 * z + 1) * u + v;
+    (15 - z) * g ^ 2 * 3 - 2 * (z - 3) * g * j * 3 + 4 * j * (j - g)
+def Sumsets.Spectra.IntegerFamily.Progression.integral : ℤ → ℕ → Polynomial ℤ :=
+fun t m => Sumsets.Spectra.IntegerFamily.Distribution.pol false m Polynomial.X (Polynomial.C t)
+@[reducible] def Sumsets.Spectra.IntegerFamily.Progression.L : Type :=
+ZMod 11
+@[reducible] def Sumsets.Spectra.IntegerFamily.Progression.R : Sumsets.Spectra.IntegerFamily.Progression.L →
+  Sumsets.Spectra.IntegerFamily.Progression.L → Type :=
+fun a b => QuadraticAlgebra Sumsets.Spectra.IntegerFamily.Progression.L a b
+def Sumsets.Spectra.IntegerFamily.Progression.zeta : (a b : Sumsets.Spectra.IntegerFamily.Progression.L) →
+  Sumsets.Spectra.IntegerFamily.Progression.R a b :=
+fun a b => QuadraticAlgebra.omega
+def Sumsets.Spectra.IntegerFamily.Progression.test : (a b : Sumsets.Spectra.IntegerFamily.Progression.L) →
+  ℕ → Sumsets.Spectra.IntegerFamily.Progression.R a b :=
+fun a b k =>
+  have z := Sumsets.Spectra.IntegerFamily.Progression.zeta a b;
+  match Sumsets.Spectra.IntegerFamily.Progression.pair z k with
+  | (u, v) =>
+    have g := v - u;
+    have j := (z - 4) * u;
+    ((4 - z) * g ^ 2 - 2 * (z - 3) * g * j) * 9 + j * (j - g)
+def Sumsets.Spectra.IntegerFamily.Progression.check : Sumsets.Spectra.IntegerFamily.Progression.L →
+  Sumsets.Spectra.IntegerFamily.Progression.L → Prop :=
+fun a b =>
+  Sumsets.Spectra.IntegerFamily.Progression.pair (Sumsets.Spectra.IntegerFamily.Progression.zeta a b) 64 =
+      Sumsets.Spectra.IntegerFamily.Progression.pair (Sumsets.Spectra.IntegerFamily.Progression.zeta a b) 4 ∧
+    ∀ (i : Fin 5) (j : Fin 3), Sumsets.Spectra.IntegerFamily.Progression.test a b (4 + 12 * ↑i + 3 * ↑j) ≠ 0
+def Sumsets.Spectra.IntegerFamily.AllRoots.rangeOf : ℕ → ℕ → Prop :=
+fun N m => 66822 ≤ N ∧ 1 ≤ m ∧ ↑N ≤ 500000 * (414 / 95) ^ m
+def Sumsets.Spectra.IntegerFamily.AllRoots.UniformHeight : Prop :=
+∃ C,
+  ∀ (N m : ℕ),
+    Sumsets.Spectra.IntegerFamily.AllRoots.rangeOf N m →
+      have c := 36 / (↑N - 6);
+      ∀ (a b r : ℚ),
+        Sumsets.Spectra.IntegerFamily.branches a b r c m →
+          ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] (z x y : K),
+            x + y = z →
+              x * y = 14 - 2 * z →
+                (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.equation a b r c m) = 0 →
+                  Height.logHeight₁ z ≤ C * ↑(Module.finrank ℚ K)
+def Sumsets.Spectra.IntegerFamily.AllRoots.SmallRoots : Prop :=
+{z |
+    (minpoly ℚ z).natDegree ≤ 2 ∧
+      ∃ N m,
+        Sumsets.Spectra.IntegerFamily.AllRoots.rangeOf N m ∧
+          have c := 36 / (↑N - 6);
+          ∃ a b r,
+            Sumsets.Spectra.IntegerFamily.branches a b r c m ∧
+              (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.equation a b r c m) = 0}.Finite
+def Sumsets.Spectra.IntegerFamily.AllRoots.SmallExceptions : Prop :=
+∃ B,
+  ∀ (m : ℕ),
+    ∃ E,
+      E.card ≤ B ∧
+        ∀ (N : ℕ),
+          Sumsets.Spectra.IntegerFamily.AllRoots.rangeOf N m →
+            N ∉ E →
+              have c := 36 / (↑N - 6);
+              ∀ (a b r : ℚ),
+                Sumsets.Spectra.IntegerFamily.branches a b r c m →
+                  ∀ (z : ℂ),
+                    (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.equation a b r c m) = 0 →
+                      2 < (minpoly ℚ z).natDegree
+def Sumsets.Spectra.IntegerFamily.AllRoots.BoundedBy : ℝ → Polynomial ℚ → Prop :=
+fun B p =>
+  ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] (z x y : K),
+    x + y = z → x * y = 14 - 2 * z → (Polynomial.aeval z) p = 0 → Height.logHeight₁ z ≤ B * ↑(Module.finrank ℚ K)
+def Sumsets.Spectra.IntegerFamily.AllRoots.candidates : ℕ → ℂ → Finset ℂ :=
+fun m z =>
+  (Sumsets.Spectra.IntegerFamily.Distribution.pol false m (Polynomial.C z) Polynomial.X).roots.toFinset ∪
+    (Sumsets.Spectra.IntegerFamily.Distribution.pol true m (Polynomial.C z) Polynomial.X).roots.toFinset
+structure Sumsets.Spectra.IntegerFamily.Binary.Reduce (x y : Sumsets.Spectra.IntegerFamily.Binary.A) : Prop
+number of parameters: 2
+fields:
+  Sumsets.Spectra.IntegerFamily.Binary.Reduce.bound : ‖y‖ ≤ 1
+  Sumsets.Spectra.IntegerFamily.Binary.Reduce.err : ‖x - y‖ < 1
+constructor:
+  Sumsets.Spectra.IntegerFamily.Binary.Reduce.mk {x y : Sumsets.Spectra.IntegerFamily.Binary.A} (bound : ‖y‖ ≤ 1)
+    (err : ‖x - y‖ < 1) : Sumsets.Spectra.IntegerFamily.Binary.Reduce x y
+def Sumsets.Spectra.IntegerFamily.Binary.F : Sumsets.Spectra.IntegerFamily.Binary.A →
+  Sumsets.Spectra.IntegerFamily.Binary.A →
+    Sumsets.Spectra.IntegerFamily.Binary.A →
+      Sumsets.Spectra.IntegerFamily.Binary.A → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun z c x y => (15 - z) * x ^ 2 + (6 - 2 * z - c) * x * y + c * y ^ 2
+structure Sumsets.Spectra.IntegerFamily.Binary.Outside (y : Sumsets.Spectra.IntegerFamily.Binary.A) : Prop
+number of parameters: 1
+fields:
+  Sumsets.Spectra.IntegerFamily.Binary.Outside.norm_one : ‖y‖ = 1
+  Sumsets.Spectra.IntegerFamily.Binary.Outside.different : ¬Sumsets.Spectra.IntegerFamily.Binary.Close y 1
+constructor:
+  Sumsets.Spectra.IntegerFamily.Binary.Outside.mk {y : Sumsets.Spectra.IntegerFamily.Binary.A} (norm_one : ‖y‖ = 1)
+    (different : ¬Sumsets.Spectra.IntegerFamily.Binary.Close y 1) : Sumsets.Spectra.IntegerFamily.Binary.Outside y
+def Sumsets.Spectra.IntegerFamily.Binary.Cases : ℚ → Prop :=
+fun d =>
+  Sumsets.Spectra.IntegerFamily.Binary.Close (↑d) 1 ∨
+    Sumsets.Spectra.IntegerFamily.Binary.Good d ∨ Sumsets.Spectra.IntegerFamily.Binary.Close (4 * ↑d) 1
+def Sumsets.Spectra.IntegerFamily.AllRoots.pick : ℕ → ℕ × ℕ → ℕ :=
+fun l i => l + (42 + 4 * i.1 - l % 32) % 32 + 32 * i.2
+def Sumsets.Spectra.IntegerFamily.AllRoots.seven : ℕ → Prop :=
+fun N => N % 4 = 2 ∧ N % 32 ≠ 6
+def Sumsets.Spectra.IntegerFamily.AllRoots.LargeFactors : Prop :=
+∀ (k N : ℕ),
+  1 ≤ k →
+    66822 ≤ N →
+      Sumsets.Spectra.IntegerFamily.AllRoots.seven N →
+        have m := 2 ^ k;
+        have c := 36 / (↑N - 6);
+        ∀ (a b r : ℚ),
+          Sumsets.Spectra.IntegerFamily.branches a b r c m →
+            ∃ f, Irreducible f ∧ f ∣ Sumsets.Spectra.IntegerFamily.equation a b r c m ∧ 2 * m - 2 ≤ f.natDegree
+def Sumsets.Spectra.IntegerFamily.AllRoots.SevenClasses : Prop :=
+∃ B,
+  ∀ (k : ℕ),
+    1 ≤ k →
+      have m := 2 ^ k;
+      ∃ E,
+        E.card ≤ B ∧
+          ∀ (N : ℕ),
+            Sumsets.Spectra.IntegerFamily.AllRoots.rangeOf N m →
+              Sumsets.Spectra.IntegerFamily.AllRoots.seven N →
+                N ∉ E →
+                  have c := 36 / (↑N - 6);
+                  ∀ (a b r : ℚ),
+                    Sumsets.Spectra.IntegerFamily.branches a b r c m →
+                      Irreducible (Sumsets.Spectra.IntegerFamily.equation a b r c m) ∧
+                        ((Polynomial.aeval
+                                (Sumsets.Spectra.IntegerFamily.variableZ (Sumsets.Spectra.IntegerFamily.dim ↑N)))
+                              (Sumsets.Spectra.IntegerFamily.equation a b r c m) =
+                            0 →
+                          Sumsets.Spectra.IntegerFamily.exponent N = 2 * m)
+def Sumsets.Spectra.IntegerFamily.AllRoots.window : ℕ → ℕ → Prop :=
+fun N m =>
+  2 * (414 / 95) ^ m < Sumsets.Spectra.IntegerFamily.qOf ↑N ∧ Sumsets.Spectra.IntegerFamily.qOf ↑N ≤ 3 * (414 / 95) ^ m
+def Sumsets.Spectra.IntegerFamily.AllRoots.SevenCount : Prop :=
+∃ B,
+  ∀ (k l s : ℕ),
+    1 ≤ k →
+      (∀ N ∈ Finset.Ico l (l + s), Sumsets.Spectra.IntegerFamily.AllRoots.window N (2 ^ k)) →
+        ∃ D ⊆ Finset.Ico l (l + s),
+          (∀ N ∈ D,
+              Sumsets.Spectra.IntegerFamily.AllRoots.seven N ∧ Sumsets.Spectra.IntegerFamily.exponent N = 2 * 2 ^ k) ∧
+            7 * (s / 32) ≤ D.card + B
+structure Sumsets.Spectra.IntegerFamily.Binary.Initial (p q : ℚ) : Prop
+number of parameters: 2
+fields:
+  Sumsets.Spectra.IntegerFamily.Binary.Initial.odd : Sumsets.Spectra.IntegerFamily.Binary.Close (↑p) 1
+  Sumsets.Spectra.IntegerFamily.Binary.Initial.even : ‖↑q‖ < 1
+constructor:
+  Sumsets.Spectra.IntegerFamily.Binary.Initial.mk {p q : ℚ} (odd : Sumsets.Spectra.IntegerFamily.Binary.Close (↑p) 1)
+    (even : ‖↑q‖ < 1) : Sumsets.Spectra.IntegerFamily.Binary.Initial p q
+def Sumsets.Spectra.IntegerFamily.Binary.L : ℚ →
+  ℚ → Sumsets.Spectra.IntegerFamily.Binary.A → ℕ → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun p q z n => (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.G p q n)
+def Sumsets.Spectra.IntegerFamily.Binary.R : ℚ →
+  ℚ → Sumsets.Spectra.IntegerFamily.Binary.A → ℕ → Sumsets.Spectra.IntegerFamily.Binary.A :=
+fun p q z n => (Polynomial.aeval z) (Sumsets.Spectra.IntegerFamily.J p q n)
+def Sumsets.Spectra.IntegerFamily.Intervals.edge : ℕ → ℝ → ℝ → Prop :=
+fun n a N =>
+  66822 ≤ N ∧
+    Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim N)
+        (Sumsets.Spectra.IntegerFamily.cOf N) 1 n ∧
+      Sumsets.Spectra.IntegerFamily.qOf N =
+        a * Sumsets.Spectra.Three.Family.second.Q (Sumsets.Spectra.IntegerFamily.dim N) 1 n
+def Sumsets.Spectra.IntegerFamily.Intervals.endpoint : ℕ → ℝ → ℝ :=
+fun n a => sInf {N | Sumsets.Spectra.IntegerFamily.Intervals.edge n a N}
+def Sumsets.Spectra.IntegerFamily.Intervals.start : ℕ → ℝ :=
+fun n => Sumsets.Spectra.IntegerFamily.Intervals.endpoint n 1
+def Sumsets.Spectra.IntegerFamily.Intervals.finish : ℕ → ℝ :=
+fun n => Sumsets.Spectra.IntegerFamily.Intervals.endpoint n Sumsets.Spectra.Three.Family.second.ell
+def Sumsets.Spectra.IntegerFamily.Intervals.TwoIntervals : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    (∀ a ∈ Set.Icc 1 Sumsets.Spectra.Three.Family.second.ell,
+        ∀ (N : ℝ),
+          Sumsets.Spectra.IntegerFamily.Intervals.edge n a N ↔
+            N = Sumsets.Spectra.IntegerFamily.Intervals.endpoint n a) ∧
+      Sumsets.Spectra.IntegerFamily.Intervals.start n < Sumsets.Spectra.IntegerFamily.Intervals.finish n ∧
+        Sumsets.Spectra.IntegerFamily.Intervals.finish n < Sumsets.Spectra.IntegerFamily.Intervals.start (n + 1) ∧
+          (∀
+              N ∈
+                Set.Icc (Sumsets.Spectra.IntegerFamily.Intervals.start n)
+                  (Sumsets.Spectra.IntegerFamily.Intervals.finish n),
+              Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim N)
+                (Sumsets.Spectra.IntegerFamily.cOf N) 1 n) ∧
+            ∀
+              N ∈
+                Set.Ioo (Sumsets.Spectra.IntegerFamily.Intervals.finish n)
+                  (Sumsets.Spectra.IntegerFamily.Intervals.start (n + 1)),
+              ∃ θ ∈ Set.Ioo 0 1,
+                Sumsets.Spectra.Three.Drive Sumsets.Spectra.Three.Family.second (Sumsets.Spectra.IntegerFamily.dim N)
+                  (Sumsets.Spectra.IntegerFamily.cOf N) θ (n + 1)
+def Sumsets.Spectra.IntegerFamily.Intervals.errorAt : ℕ → ℝ → ℝ → ℝ :=
+fun n a N =>
+  Sumsets.Spectra.IntegerFamily.qOf N -
+    a * Sumsets.Spectra.IntegerFamily.elapsed n 1 (Sumsets.Spectra.IntegerFamily.cOf N)
+def Sumsets.Spectra.IntegerFamily.Intervals.peak : ℝ :=
+4415 / 689
+def Sumsets.Spectra.IntegerFamily.Intervals.separation : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.peak - Sumsets.Spectra.Three.Family.second.u
+def Sumsets.Spectra.IntegerFamily.Intervals.alpha : ℝ :=
+7 / 4 * (Sumsets.Spectra.Three.Family.second.u - 3) - 1
+def Sumsets.Spectra.IntegerFamily.Intervals.eta : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.alpha / Sumsets.Spectra.IntegerFamily.Intervals.separation
+def Sumsets.Spectra.IntegerFamily.Intervals.L₀ : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.separation / (Sumsets.Spectra.IntegerFamily.Intervals.peak - 5)
+def Sumsets.Spectra.IntegerFamily.Intervals.z₀ : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.L₀ * (5 - Sumsets.Spectra.Three.Family.second.u) /
+  (2 - Sumsets.Spectra.Three.Family.second.σ + Sumsets.Spectra.IntegerFamily.Intervals.eta)
+def Sumsets.Spectra.IntegerFamily.Intervals.kappa : ℝ :=
+Sumsets.Spectra.Three.Family.second.D ^ 2 * Sumsets.Spectra.IntegerFamily.Intervals.z₀
+def Sumsets.Spectra.IntegerFamily.Intervals.beta : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.z₀ * Sumsets.Spectra.IntegerFamily.Intervals.eta /
+  (Sumsets.Spectra.Three.Family.second.u - 3)
+def Sumsets.Spectra.IntegerFamily.Intervals.correction : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.z₀ *
+  (((1 - Sumsets.Spectra.IntegerFamily.Intervals.L₀) * (7 / 4 + Sumsets.Spectra.IntegerFamily.Intervals.eta) -
+      (2 - Sumsets.Spectra.Three.Family.second.σ)) /
+    (Sumsets.Spectra.IntegerFamily.Intervals.peak - 5))
+def Sumsets.Spectra.IntegerFamily.Intervals.offset : ℝ :=
+6 + 36 * (1 + 4 / (2 - 6 * Sumsets.Spectra.Three.Family.second.D)) / (Sumsets.Spectra.IntegerFamily.Intervals.peak - 5)
+def Sumsets.Spectra.IntegerFamily.Intervals.slope : ℝ :=
+8352 * Sumsets.Spectra.Three.Family.second.ell * Sumsets.Spectra.IntegerFamily.Intervals.L₀ *
+    Sumsets.Spectra.IntegerFamily.Intervals.beta *
+  (1 - 1 / Sumsets.Spectra.IntegerFamily.rho)
+def Sumsets.Spectra.IntegerFamily.Intervals.intercept : ℝ :=
+8352 * Sumsets.Spectra.Three.Family.second.ell *
+  ((Sumsets.Spectra.IntegerFamily.Intervals.correction -
+        Sumsets.Spectra.IntegerFamily.Intervals.L₀ * Sumsets.Spectra.IntegerFamily.Intervals.beta) /
+      Sumsets.Spectra.IntegerFamily.rho -
+    Sumsets.Spectra.IntegerFamily.Intervals.correction)
+def Sumsets.Spectra.IntegerFamily.Intervals.scale : ℕ → ℝ :=
+fun n => (Sumsets.Spectra.Three.Family.second.ell / Sumsets.Spectra.IntegerFamily.rho) ^ n
+def Sumsets.Spectra.IntegerFamily.Intervals.profile : ℕ → ℝ :=
+fun n =>
+  Sumsets.Spectra.Three.Family.second.ell ^ n * Sumsets.Spectra.IntegerFamily.Intervals.L₀ +
+    Sumsets.Spectra.IntegerFamily.Intervals.scale n *
+      (Sumsets.Spectra.IntegerFamily.Intervals.correction -
+        Sumsets.Spectra.IntegerFamily.Intervals.L₀ * Sumsets.Spectra.IntegerFamily.Intervals.beta * ↑n)
+def Sumsets.Spectra.IntegerFamily.Intervals.width : ℕ → ℝ :=
+fun n => Sumsets.Spectra.IntegerFamily.Intervals.start (n + 1) - Sumsets.Spectra.IntegerFamily.Intervals.finish n
+def Sumsets.Spectra.IntegerFamily.Intervals.prediction : ℕ → ℝ :=
+fun n =>
+  Sumsets.Spectra.IntegerFamily.Intervals.scale n *
+    (Sumsets.Spectra.IntegerFamily.Intervals.slope * ↑n + Sumsets.Spectra.IntegerFamily.Intervals.intercept)
+def Sumsets.Spectra.IntegerFamily.Intervals.EndpointLaw : Prop :=
+∀ a ∈ Set.Icc 1 Sumsets.Spectra.Three.Family.second.ell,
+  Filter.Tendsto
+      (fun n =>
+        Sumsets.Spectra.IntegerFamily.rho ^ n *
+          (Sumsets.Spectra.Three.Family.second.D -
+            Sumsets.Spectra.IntegerFamily.dim (Sumsets.Spectra.IntegerFamily.Intervals.endpoint n a)))
+      Filter.atTop (nhds Sumsets.Spectra.IntegerFamily.Intervals.kappa) ∧
+    Filter.Tendsto
+      (fun n =>
+        Sumsets.Spectra.IntegerFamily.Intervals.endpoint n a -
+          8352 * a * Sumsets.Spectra.IntegerFamily.Intervals.profile n)
+      Filter.atTop (nhds Sumsets.Spectra.IntegerFamily.Intervals.offset)
+def Sumsets.Spectra.IntegerFamily.Intervals.WidthLaw : Prop :=
+0 < Sumsets.Spectra.IntegerFamily.Intervals.slope ∧
+  Sumsets.Spectra.IntegerFamily.Intervals.intercept / Sumsets.Spectra.IntegerFamily.Intervals.slope =
+      23402282949 / 9391107671 ∧
+    Filter.Tendsto
+        (fun n =>
+          (Sumsets.Spectra.IntegerFamily.Intervals.finish n - Sumsets.Spectra.IntegerFamily.Intervals.start n) /
+            Sumsets.Spectra.Three.Family.second.ell ^ n)
+        Filter.atTop
+        (nhds (8352 * Sumsets.Spectra.IntegerFamily.Intervals.L₀ * (Sumsets.Spectra.Three.Family.second.ell - 1))) ∧
+      Filter.Tendsto
+          (fun n =>
+            Sumsets.Spectra.IntegerFamily.Intervals.width n - Sumsets.Spectra.IntegerFamily.Intervals.prediction n)
+          Filter.atTop (nhds 0) ∧
+        Filter.Tendsto Sumsets.Spectra.IntegerFamily.Intervals.width Filter.atTop Filter.atTop
+def Sumsets.Spectra.IntegerFamily.Intervals.invDiff : ℝ → ℝ :=
+fun d => Sumsets.Spectra.IntegerFamily.gap d / (d * Sumsets.Spectra.Three.Family.second.D)
+def Sumsets.Spectra.IntegerFamily.Intervals.response : ℝ → ℝ :=
+fun r =>
+  2 * Sumsets.Spectra.IntegerFamily.Intervals.alpha /
+    (√((Sumsets.Spectra.IntegerFamily.Intervals.separation + 7 / 4 * r) ^ 2 +
+          4 * Sumsets.Spectra.IntegerFamily.Intervals.alpha * r) +
+      (Sumsets.Spectra.IntegerFamily.Intervals.separation + 7 / 4 * r))
+def Sumsets.Spectra.IntegerFamily.Intervals.H : ℝ → ℝ :=
+fun d => Sumsets.Spectra.IntegerFamily.Intervals.response (Sumsets.Spectra.IntegerFamily.Intervals.invDiff d)
+def Sumsets.Spectra.IntegerFamily.Intervals.small : ℝ → ℝ :=
+fun d =>
+  Sumsets.Spectra.Three.Family.second.u -
+    Sumsets.Spectra.IntegerFamily.Intervals.invDiff d * Sumsets.Spectra.IntegerFamily.Intervals.H d
+def Sumsets.Spectra.IntegerFamily.Intervals.big : ℝ → ℝ :=
+fun d =>
+  Sumsets.Spectra.IntegerFamily.Intervals.peak +
+    Sumsets.Spectra.IntegerFamily.Intervals.invDiff d * (7 / 4 + Sumsets.Spectra.IntegerFamily.Intervals.H d)
+def Sumsets.Spectra.IntegerFamily.Intervals.leftBase : ℝ → ℝ :=
+fun d =>
+  1 -
+    Sumsets.Spectra.IntegerFamily.Intervals.invDiff d * Sumsets.Spectra.IntegerFamily.Intervals.H d /
+      (Sumsets.Spectra.Three.Family.second.u - 3)
+def Sumsets.Spectra.IntegerFamily.Intervals.rightBase : ℝ → ℝ :=
+fun d =>
+  1 +
+    Sumsets.Spectra.IntegerFamily.Intervals.invDiff d * (7 / 4 + Sumsets.Spectra.IntegerFamily.Intervals.H d) /
+      (Sumsets.Spectra.IntegerFamily.Intervals.peak - 3)
+def Sumsets.Spectra.IntegerFamily.Intervals.adjust : ℝ → ℝ :=
+fun d =>
+  ((1 - Sumsets.Spectra.IntegerFamily.Intervals.L₀) * (7 / 4 + Sumsets.Spectra.IntegerFamily.Intervals.H d) -
+      (2 - Sumsets.Spectra.Three.Family.second.σ)) /
+    (Sumsets.Spectra.IntegerFamily.Intervals.big d - 5)
+def Sumsets.Spectra.IntegerFamily.Intervals.normalized : ℝ → ℕ → ℝ :=
+fun d n => Sumsets.Spectra.Three.Family.second.Q d 1 n / Sumsets.Spectra.Three.Family.second.ell ^ n
+def Sumsets.Spectra.IntegerFamily.Intervals.scaled : ℝ → ℕ → ℝ :=
+fun d n => Sumsets.Spectra.IntegerFamily.rho ^ n * Sumsets.Spectra.IntegerFamily.Intervals.invDiff d
+def Sumsets.Spectra.IntegerFamily.Intervals.speed : ℕ → ℝ :=
+fun n => Sumsets.Spectra.IntegerFamily.Intervals.scale n * ↑n
+structure Sumsets.Spectra.IntegerFamily.Intervals.Rapid (f : ℕ → ℝ) (a : ℝ) : Prop
+number of parameters: 2
+fields:
+  Sumsets.Spectra.IntegerFamily.Intervals.Rapid.tends : Filter.Tendsto f Filter.atTop (nhds a)
+  Sumsets.Spectra.IntegerFamily.Intervals.Rapid.bound : Filter.Tendsto
+      (fun n => Sumsets.Spectra.IntegerFamily.Intervals.speed n * (f n - a)) Filter.atTop (nhds 0)
+constructor:
+  Sumsets.Spectra.IntegerFamily.Intervals.Rapid.mk {f : ℕ → ℝ} {a : ℝ} (tends : Filter.Tendsto f Filter.atTop (nhds a))
+    (bound :
+      Filter.Tendsto (fun n => Sumsets.Spectra.IntegerFamily.Intervals.speed n * (f n - a)) Filter.atTop (nhds 0)) :
+    Sumsets.Spectra.IntegerFamily.Intervals.Rapid f a
+def Sumsets.Spectra.IntegerFamily.Intervals.Decays : (ℕ → ℝ) → Prop :=
+fun f => ∃ C, 0 < C ∧ ∀ᶠ (n : ℕ) in Filter.atTop, |f n| ≤ C / Sumsets.Spectra.IntegerFamily.rho ^ n
+def Sumsets.Spectra.IntegerFamily.Intervals.rate : ℝ → ℕ → ℝ :=
+fun a n => Sumsets.Spectra.IntegerFamily.dim (Sumsets.Spectra.IntegerFamily.Intervals.endpoint n a)
+def Sumsets.Spectra.IntegerFamily.Intervals.finalRatio : ℝ → ℕ → ℝ :=
+fun a n => Sumsets.Spectra.Three.Family.second.T (Sumsets.Spectra.IntegerFamily.Intervals.rate a n) 1 n
+def Sumsets.Spectra.IntegerFamily.Intervals.inside : ℕ → Finset ℕ :=
+fun n =>
+  Finset.Ico (⌊Sumsets.Spectra.IntegerFamily.Intervals.finish n⌋₊ + 1)
+    ⌈Sumsets.Spectra.IntegerFamily.Intervals.start (n + 1)⌉₊
+def Sumsets.Spectra.IntegerFamily.Intervals.WidthCount : Prop :=
+(∀ (n : ℕ),
+    2 ≤ n →
+      (∀ (N : ℕ),
+          N ∈ Sumsets.Spectra.IntegerFamily.Intervals.inside n ↔
+            Sumsets.Spectra.IntegerFamily.Intervals.finish n < ↑N ∧
+              ↑N < Sumsets.Spectra.IntegerFamily.Intervals.start (n + 1)) ∧
+        |↑(Sumsets.Spectra.IntegerFamily.Intervals.inside n).card - Sumsets.Spectra.IntegerFamily.Intervals.width n| ≤
+          1) ∧
+  (∀ (ε : ℝ),
+      0 < ε →
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          |↑(Sumsets.Spectra.IntegerFamily.Intervals.inside n).card -
+                Sumsets.Spectra.IntegerFamily.Intervals.prediction n| ≤
+            1 + ε) ∧
+    Filter.Tendsto (fun n => (Sumsets.Spectra.IntegerFamily.Intervals.inside n).card) Filter.atTop Filter.atTop
+def Sumsets.Spectra.IntegerFamily.Intervals.transitions : ℕ → Finset ℕ :=
+fun Y => {N ∈ Finset.Icc 1 Y | ∃ n, 2 ≤ n ∧ N ∈ Sumsets.Spectra.IntegerFamily.Intervals.inside n}
+def Sumsets.Spectra.IntegerFamily.Intervals.order : ℝ → ℝ :=
+fun Y => Y ^ (1 - Sumsets.Spectra.IntegerFamily.gamma) * Real.log Y
+def Sumsets.Spectra.IntegerFamily.Intervals.TransitionCount : Prop :=
+(∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (Y : ℕ) in Filter.atTop,
+          c * Sumsets.Spectra.IntegerFamily.Intervals.order ↑Y ≤
+              ↑(Sumsets.Spectra.IntegerFamily.Intervals.transitions Y).card ∧
+            ↑(Sumsets.Spectra.IntegerFamily.Intervals.transitions Y).card ≤
+              C * Sumsets.Spectra.IntegerFamily.Intervals.order ↑Y) ∧
+  Filter.Tendsto (fun Y => ↑(Sumsets.Spectra.IntegerFamily.Intervals.transitions Y).card / ↑Y) Filter.atTop (nhds 0)
+def Sumsets.Spectra.IntegerFamily.Intervals.total : ℕ → ℝ :=
+fun n => ∑ j ∈ Finset.range (n + 1), ↑(Sumsets.Spectra.IntegerFamily.Intervals.inside j).card
+def Sumsets.Spectra.IntegerFamily.Intervals.normalizedGap : ℝ → ℝ :=
+fun N =>
+  (Sumsets.Spectra.Three.Family.second.D - Sumsets.Spectra.IntegerFamily.dim N) *
+    N ^ Sumsets.Spectra.IntegerFamily.gamma
+def Sumsets.Spectra.IntegerFamily.Intervals.lowLimit : ℝ :=
+Sumsets.Spectra.IntegerFamily.Intervals.kappa *
+  (8352 * Sumsets.Spectra.IntegerFamily.Intervals.L₀) ^ Sumsets.Spectra.IntegerFamily.gamma
+def Sumsets.Spectra.IntegerFamily.Intervals.limits : Set ℝ :=
+{v |
+  ∃ s,
+    StrictMono s ∧
+      Filter.Tendsto (fun n => Sumsets.Spectra.IntegerFamily.Intervals.normalizedGap ↑(s n)) Filter.atTop (nhds v)}
+def Sumsets.Spectra.IntegerFamily.Intervals.Oscillation : Prop :=
+0 < Sumsets.Spectra.IntegerFamily.Intervals.lowLimit ∧
+  Sumsets.Spectra.IntegerFamily.Intervals.lowLimit <
+      Sumsets.Spectra.IntegerFamily.rho * Sumsets.Spectra.IntegerFamily.Intervals.lowLimit ∧
+    (∀ (ε : ℝ),
+        0 < ε →
+          ∀ᶠ (x : ℝ) in Filter.atTop,
+            Sumsets.Spectra.IntegerFamily.Intervals.lowLimit - ε <
+                Sumsets.Spectra.IntegerFamily.Intervals.normalizedGap x ∧
+              Sumsets.Spectra.IntegerFamily.Intervals.normalizedGap x <
+                Sumsets.Spectra.IntegerFamily.rho * Sumsets.Spectra.IntegerFamily.Intervals.lowLimit + ε) ∧
+      Sumsets.Spectra.IntegerFamily.Intervals.limits =
+        Set.Icc Sumsets.Spectra.IntegerFamily.Intervals.lowLimit
+          (Sumsets.Spectra.IntegerFamily.rho * Sumsets.Spectra.IntegerFamily.Intervals.lowLimit)
+def Sumsets.Spectra.IntegerFamily.Intervals.along : ℝ → ℕ → ℕ :=
+fun a n =>
+  min ⌊Sumsets.Spectra.IntegerFamily.Intervals.finish n⌋₊ ⌈Sumsets.Spectra.IntegerFamily.Intervals.endpoint n a⌉₊
+'Sumsets.Spectra.irr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.size.nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.size.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.zero_on_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.exact_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.zero_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.zero_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.pair_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.at_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.linear_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.common_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.value_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.one_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.one_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.rational_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.separate_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.pair_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.spectrum_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.power_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.reject_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.leg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.window_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.families' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.Family.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.Family.divided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.allowance_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.Branch.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.Starts.winning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.Starts.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.start_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Cut.realise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.local_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.realisation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.dimension_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Template.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.local_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.option_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.Grid.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.Grid.all_stages' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.Grid.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.Trace.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.Trace.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.History.dim_cheap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.improve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.run_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.Run.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.Run.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.Run.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.retain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.Run.floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.Run.scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Record.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.upper_from_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.variational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.local_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.joint_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.joint_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.repel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.joint_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.joint_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.joint_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Example.joint_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.joint_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.turn_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.vanishes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.final_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.g_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.g_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.tau_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Test.backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Test.peak_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Test.peak_ineq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Test.max_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.upper_dim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Path.itinerary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Room.rise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Room.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Room.itinerary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Room.produces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.local_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.pair_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.Allowed.at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.ready_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.cast_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.zero_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.pair_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.check_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.scan_visit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Duo.decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Centre.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.visit_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.basal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.later' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.peak_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.raised' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.retain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.trip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.proceed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.travel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.ascend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.return_to_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.ignite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.sufficient_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Flow.sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.finite_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.local_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.existence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.pairs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.band_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.realises' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.reaches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.section_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.fixed_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.fixed_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.nonsemialgebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Bands.gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.frac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.RatAt.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.specialise_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.lift_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.lift_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.lift_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.Raw.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.alter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.Shift.Maps.le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.Shift.Maps.max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.Shift.permit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.Shift.transfer_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.Shift.transfer_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.route_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.discount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.choose_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.persistence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.algebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.algebraic_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Orbit.compare_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Many.Chain.last_visit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.length_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.start_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.visit_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.visit_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.visit_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Drive.local_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.between_squares' does not depend on any axioms
+'Sumsets.Spectra.Degrees.irrational_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.degree_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.Limits.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.Limits.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.Limits.stretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.limits_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.root_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.rational_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.integer_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.quadratics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.partner_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.family_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Degrees.partner_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.first_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.box_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.product_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.large_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.small_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.one_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.large_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.clear_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.prime_pencil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.choose_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.cancel_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.eventually_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Pencil.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.Z_at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.B_at_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.A_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.reduced_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.V_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.even_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.even_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.odd_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.strip_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.strip_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.strip_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.cont_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.right_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.left_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.left_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.window_of_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.recursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.eval_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.eval_V' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.eval_U' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.eval_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.two_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.image_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.field_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.rat_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.choose_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.example_of_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.choose_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.dense_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.AllDegrees.every_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Alg.alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.walk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.bound_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.visit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.bounded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.zero_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Finite.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.Window.drive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.full_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.Three.interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.exception_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.time_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.jump_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.high_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.left_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.right_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.exists_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Cross.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Cross.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Cross.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.cont_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.cont_elapsed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.zero_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.elapsed_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Cross.drive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.select_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.all_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Cross.cost_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.time_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.cert_select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.count_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.sheet_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.graph_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.slack_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.defect_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.time_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.boost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.gap_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.gap_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.ell_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.partner_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.power_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.column_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.shifted_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.degree_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.var_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.var_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Cross.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.step_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.form_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.form_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.build_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.undo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.base_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.cap_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.cast_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.small_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.addH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.subH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.divH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.quadraticH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.height_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.tuple_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.translate_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.double_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.adjacent_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.solve_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.power_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.log_base_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.log_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.input_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.branch_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.cost_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.firstH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.secondH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.coefH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.balance_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.absorb_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.selected_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.gap_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.real_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.form_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.form_rec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.spectral_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.first_or_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.choose_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.column_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.column_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.terminal_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.eigen_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.adjoin_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.small_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.log_at_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.real_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.bound_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.gamma_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.small_gap_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.log_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.log_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.from_drive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.choose_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.band_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.exact_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.band_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Root.change_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.actual_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.band_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.eventually_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.eventually_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.tail_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.rational_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.det_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Rec.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Rec.at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.before_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.right_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.left_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Good.tiny' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Good.origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Good.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.root_on_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Good.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.discr_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.discr_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.discr_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.degree_from_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Good.large_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.transfer_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.interpretation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.map_grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.map_pol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.coord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.coord_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.coordinates_pol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.grow_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.line_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.conic_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.full_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.side_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.branch_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.specialize_degree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.deg_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.not_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.at_fifteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.seven_formula' depends on axioms: [propext, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.column_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.nonzero_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.ColumnAt.conic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.as_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.as_conic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.nonzero_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.primitive_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.reduce_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.param_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.split_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.param_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.no_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.no_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.cancel_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.discriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.center_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.reduced_nonsquare' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.top_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.param_irred' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.reverse_variables' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.generic_irred' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.coefficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.Bound.pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.bound_next' depends on axioms: [propext]
+'Sumsets.Spectra.IntegerFamily.Distribution.bound_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.maxCoeff_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.size_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.input_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.drop_of_degree_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.rational_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.degree_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.drop_failed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.ratio_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.ratio_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.ratio_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.cutoff_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.cutoff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.sqrt_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.log_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.log_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.degree_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.height_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.price_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.from_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.lastIndex_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.per_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.sum_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.logPrice_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.lastIndex_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.tail_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.zero_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.arbitrarily_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.fixed_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Distribution.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.avoidance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.recurrence' depends on axioms: [propext, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.column_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.mod_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.small_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.into_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.over_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.integral_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.integral_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.no_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.excludes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.complementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.test_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.exact_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.linear_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.scalar_avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.scalar_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.linear_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.no_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.all_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.eleven_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.eleven_avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.at_generator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.quad_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.no_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.preserves11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.column11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.scale11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.no_value11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.all_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.uniform_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.generate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Progression.every_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.input_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.branch_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.log_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.rangeOf.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.repeated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.both_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.asymmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.all_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.two_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.finite_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.infinite_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.cast_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.cast_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.horner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.fixed_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.finite_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.uniform_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.companion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.lift_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.cast_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.mate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.finite_quadratics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.small_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.param_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.param_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.candidates_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.at_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.small_exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.window_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.int_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.unit_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.rational_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.neg_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.two_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Reduce.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.reduce_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.reduce_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.unit_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.high_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.middle_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.middle_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.shift_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.shift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Initial.origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.evaluate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.value_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.value_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.small_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.origin'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.test_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.both_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.quadratic_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Outside.norm_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.no_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Outside.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Outside.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.cases_of_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Cases.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Cases.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.large_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.pick_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.pick_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.count_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.seven_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Outside.degree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Radius.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Close.plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.odd_fifteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.times_tiny' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.first'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.advance'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.columns'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Binary.Initial.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.no_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.AllRoots.seven_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.elapsed_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.error_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.error_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.error_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.error_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.exact_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.edge_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.edge_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.edge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.last_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.last_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.regular_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.transition_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.two_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.sep_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.alpha_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.eta_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.ell_rho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.small_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.response_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.response_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.response_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.initial_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.moving_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.base_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.moving_iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.times' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.exact_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.last_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.exact_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.speed_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rapid_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rapid_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Rapid.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Rapid.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Rapid.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Rapid.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Rapid.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rapid_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Rapid.unweight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.slow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.power_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.Decays.remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.chosen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.gap_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rate_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.inv_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.terminal_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.last_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.response_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.H_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.small_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.big_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.head_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.left_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.left_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.right_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.adjust_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.normalized_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.scaled_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.gap_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.beta_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.correction_rapid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.end_ratio_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.scale_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.profile_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.profile_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.endpoint_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.endpoint_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.prediction_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.second_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.predict_grows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.width_grows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.width_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.finish_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.inside_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.width_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.boundaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.later' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.timespan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.eventual_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.speed_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.speed_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.speed_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.inside_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.total_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.previous_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.through_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.gamma_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.at_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.order_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.through_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.transitions_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.transition_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.L₀_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.kappa_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.low_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.high_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.squeeze_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.start_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.finish_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.start_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.finish_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.next_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.next_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.eventually_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.eventually_finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.first_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.last_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.last_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rounded_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rounded_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.rounded_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.contained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.all_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Intervals.oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]

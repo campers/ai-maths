@@ -1,0 +1,420 @@
+def Sumsets.Orders : ℝ → Set ℝ :=
+fun x => {r | ∃ᶠ (b : ℕ) in Filter.atTop, ∃ a, x ≠ ↑a / ↑b ∧ |x - ↑a / ↑b| < 1 / ↑b ^ r}
+def Sumsets.W : ℝ → Set ℝ :=
+fun r => {x | Irrational x ∧ IsLUB (Sumsets.Orders x) r}
+def Sumsets.RationalOrders : ℝ → Set ℝ :=
+fun x => {u | {q | |x - ↑q| ≤ 1 / ↑q.den ^ u}.Infinite}
+def Sumsets.Exact : ℝ → Set ℝ :=
+fun r => {x | IsLUB (Sumsets.RationalOrders x) r}
+def Sumsets.Agreement : Prop :=
+(∀ (r : ℝ), 2 ≤ r → Sumsets.W r = Sumsets.Exact r) ∧
+  {x | Liouville x} = {x | ¬BddAbove (Sumsets.RationalOrders x)} ∧
+    {x | Liouville x} = {x | ¬BddAbove (Sumsets.Orders x)}
+def Sumsets.Low : ℝ → Set ℝ :=
+fun r => {y | ∃ t ≤ r, y ∈ Sumsets.W t}
+def Sumsets.High : ℝ → Set ℝ :=
+fun s => {x | (∃ t, s ≤ t ∧ x ∈ Sumsets.W t) ∨ Liouville x}
+def Sumsets.Scales : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun z w θ C => ∀ (T : ℝ), 1 ≤ T → ∃ q, T < ↑q ∧ ↑q ≤ C * T ^ θ ∧ ∃ p, |z - ↑p / ↑q| ≤ 1 / ↑q ^ w
+def Sumsets.Avoids : Set ℝ → ℝ → ℝ → Prop :=
+fun F w θ =>
+  ∀ (r : ℝ),
+    2 ≤ r →
+      r < w →
+        (∀ (s : ℝ), r * (w - r + θ * r) < (w - r) * s → F ⊆ (Sumsets.Low r + Sumsets.High s)ᶜ) ∧
+          F ⊆ (Sumsets.Low r + {x | Liouville x})ᶜ
+def Sumsets.Matching : Prop :=
+∀ (F : Set ℝ) (w θ C : ℝ), 2 < w → 1 ≤ θ → 1 ≤ C → (∀ z ∈ F, Sumsets.Scales z w θ C) → Sumsets.Avoids F w θ
+def Sumsets.AllScales : ℝ → ℝ → Set ℝ :=
+fun w θ => {z | ∃ C, 1 ≤ C ∧ Sumsets.Scales z w θ C}
+def Sumsets.D : ℝ → ℝ → ℝ :=
+fun w θ => (2 * θ - w) / (θ - 1) / w
+def Sumsets.Witness : ℝ → ℝ → ℝ → Set ℝ → Prop :=
+fun w θ C F =>
+  1 ≤ C ∧
+    IsCompact F ∧
+      (∀ z ∈ F, Irrational z ∧ Sumsets.Scales z w θ C) ∧
+        (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w θ)) F = ⊤ ∧
+          dimH F = ENNReal.ofReal (Sumsets.D w θ) ∧ Sumsets.Avoids F w θ ∧ (θ = w - 1 → F ⊆ Sumsets.W w)
+def Sumsets.Family : Prop :=
+∀ (w θ : ℝ), 2 < w → w - 1 ≤ θ → ∃ C F, Sumsets.Witness w θ C F
+def Sumsets.Spectrum : Prop :=
+∀ (w θ : ℝ),
+  2 < w →
+    1 ≤ θ →
+      (θ < w - 1 → ∀ z ∈ Sumsets.AllScales w θ, ¬Irrational z) ∧
+        (w - 1 ≤ θ →
+            dimH (Sumsets.AllScales w θ) = ENNReal.ofReal (Sumsets.D w θ) ∧
+              (MeasureTheory.Measure.hausdorffMeasure (Sumsets.D w θ)) (Sumsets.AllScales w θ) = ⊤) ∧
+          (θ = w - 1 → ∀ z ∈ Sumsets.AllScales w θ, Irrational z → z ∈ Sumsets.W w)
+def Sumsets.Lower : ℝ → ℝ → ℝ :=
+fun r s =>
+  have a := (s - r) / r ^ 2;
+  if s ≤ 2 * r ^ 2 then (s - r * (r + 1)) / (r * (s - 2 * r))
+  else ((a * √(2 * r) - √(a * (r - 2) + 1)) / (a * r + 1)) ^ 2
+def Sumsets.Bounds : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    (∀ (s : ℝ), r * (r + 1) < s → ENNReal.ofReal (Sumsets.Lower r s) ≤ dimH (Sumsets.Low r + Sumsets.High s)ᶜ) ∧
+      ENNReal.ofReal (2 / r) ≤ dimH (Sumsets.Low r + {x | Liouville x})ᶜ
+def Sumsets.FiniteConjecture : Prop :=
+∀ (r s : ℝ), 2 ≤ r → 2 ≤ s → dimH (Sumsets.Exact r + Sumsets.Exact s)ᶜ = 0
+def Sumsets.Blocks : ℝ → ℝ → ℝ → Prop :=
+fun z t K => ∀ᶠ (P : ℝ) in Filter.atTop, ∃ q, ↑q.den ≤ P ^ K ∧ |z - ↑q| ≤ 1 / (P * ↑q.den) ^ t
+def Sumsets.Obstruction : ℝ → ℝ → Set ℝ :=
+fun r s => {z | ∃ t K, r < t ∧ 0 < K ∧ t * (1 + K) < s ∧ Sumsets.Blocks z t K}
+def Sumsets.ObstructionInf : ℝ → Set ℝ :=
+fun r => {z | ∃ t K, r < t ∧ 0 < K ∧ Sumsets.Blocks z t K}
+def Sumsets.Membership : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    (∀ (s : ℝ),
+        r ≤ s →
+          (Sumsets.Exact r + Sumsets.Exact s)ᶜ = Sumsets.Obstruction r s ∧
+            (Sumsets.Low r + Sumsets.High s)ᶜ = Sumsets.Obstruction r s) ∧
+      (Sumsets.Exact r + {x | Liouville x})ᶜ = Sumsets.ObstructionInf r ∧
+        (Sumsets.Low r + {x | Liouville x})ᶜ = Sumsets.ObstructionInf r
+def Sumsets.Classification : Prop :=
+∀ (r : ℝ),
+  2 ≤ r →
+    Sumsets.Exact r + Sumsets.Exact r = Set.univ ∧
+      (∀ (s : ℝ), r < s → s ≤ r * (r + 1) → Sumsets.Exact r + Sumsets.Exact s = {z | Irrational z}) ∧
+        (∀ (s : ℝ),
+            r * (r + 1) < s →
+              dimH (Sumsets.Exact r + Sumsets.Exact s)ᶜ = ENNReal.ofReal (Sumsets.Lower r s) ∧
+                (MeasureTheory.Measure.hausdorffMeasure (Sumsets.Lower r s)) (Sumsets.Exact r + Sumsets.Exact s)ᶜ = 0) ∧
+          dimH (Sumsets.Exact r + {x | Liouville x})ᶜ = ENNReal.ofReal (2 / r) ∧
+            (MeasureTheory.Measure.hausdorffMeasure (2 / r)) (Sumsets.Exact r + {x | Liouville x})ᶜ = 0
+def Sumsets.ExponentClass : Set ℝ → Prop :=
+fun A => (∃ r, 2 ≤ r ∧ A = Sumsets.Exact r) ∨ A = {x | Liouville x}
+def Sumsets.UniversalSums : Set ℝ :=
+{z | ∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → z ∈ A + B}
+def Sumsets.CommonSumset : Prop :=
+Sumsets.UniversalSums = Sumsets.Exact 2 + {x | Liouville x} ∧
+  dimH Sumsets.UniversalSumsᶜ = 1 ∧
+    MeasureTheory.volume Sumsets.UniversalSumsᶜ = 0 ∧
+      ∀ (A B : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → MeasureTheory.volume (A + B)ᶜ = 0
+def Sumsets.ThreeSummands : Prop :=
+∀ (A B C : Set ℝ), Sumsets.ExponentClass A → Sumsets.ExponentClass B → Sumsets.ExponentClass C → A + B + C = Set.univ
+Sumsets.order_of_infinite {x u v : ℝ} (hu : 0 < u) (h : u ∈ Sumsets.RationalOrders x) (hv : v < u) :
+  v ∈ Sumsets.Orders x
+Sumsets.infinite_of_order {x u : ℝ} (hu : 0 < u) (h : u ∈ Sumsets.Orders x) : u ∈ Sumsets.RationalOrders x
+Sumsets.finite_agreement {r : ℝ} (hr : 2 ≤ r) : Sumsets.W r = Sumsets.Exact r
+Sumsets.infinite_agreement : {x | Liouville x} = {x | ¬BddAbove (Sumsets.RationalOrders x)}
+Sumsets.unbounded_orders : {x | Liouville x} = {x | ¬BddAbove (Sumsets.Orders x)}
+Sumsets.agreement : Sumsets.Agreement
+Sumsets.transfer {y x z t w θ C : ℝ} (hy : Irrational y) (ht : 0 < t) (hm : t < w) (hc : 0 < C)
+  (hx : (1 + t / (w - t) * θ) * t ∈ Sumsets.Orders x) (hs : Sumsets.Scales z w θ C) (he : y + x = z) : LiouvilleWith t y
+Sumsets.matching : Sumsets.Matching
+Sumsets.primitive_count (m n : ℕ) : m * n ≤ (Sumsets.primitive m n).card
+Sumsets.Node.complete (c : Sumsets.Node) {m n : ℕ} (i : Sumsets.Node.Pair m n) :
+  ∃ a, ∃ b ≤ c.denom i, |a * ↑(c.denom i) - c.numerator i * ↑b| = 1
+Sumsets.Node.jump_injective (c : Sumsets.Node) {m n : ℕ} : Function.Injective fun i => (c.jump i).x
+Sumsets.Window.existence {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) : ∃ t, t.w = w ∧ t.θ = θ ∧ t.b = (2 * θ - w) / (θ - 1)
+Sumsets.Window.grow (t : Sumsets.Window) (c : Sumsets.Node) (i : t.Choice c) : 256 * t.A * c.Q ^ t.θ ≤ (c.jump i).Q
+Sumsets.Window.cap (t : Sumsets.Window) (c : Sumsets.Node) (i : t.Choice c) : (c.jump i).Q ≤ t.R c
+Sumsets.Window.nested (t : Sumsets.Window) (c : Sumsets.Node) (i : t.Choice c) : (c.jump i).band t.w ⊆ c.band t.w
+Sumsets.Window.count (t : Sumsets.Window) (c : Sumsets.Node) : 256 * t.A ^ 2 * c.Q ^ (2 * t.θ - t.w) ≤ ↑(t.N c)
+Sumsets.Window.allowance (t : Sumsets.Window) (c : Sumsets.Node) : 256 * t.R c ^ t.b ≤ ↑(t.N c) * c.Q ^ t.b
+Sumsets.Window.separate (t : Sumsets.Window) (c : Sumsets.Node) {i j : Fin (t.N c)} (hne : i ≠ j) {x y : ℝ}
+  (hx : x ∈ (t.child c i).band t.w) (hy : y ∈ (t.child c j).band t.w) : |↑↑j - ↑↑i| ≤ 2 * t.R c ^ 2 * |x - y|
+Sumsets.Window.compact_body (t : Sumsets.Window) (c : Sumsets.Node) : IsCompact (t.body c)
+Sumsets.Window.at_scale (t : Sumsets.Window) {z : ℝ} (hz : z ∈ t.body Sumsets.Node.root) {T : ℝ} (ht : 1 ≤ T) :
+  ∃ d, T < d.Q ∧ d.Q ≤ 4096 * t.A * T ^ t.θ ∧ |z - d.x| ≤ 1 / (64 * d.Q ^ t.w)
+Sumsets.Window.scales (t : Sumsets.Window) {z : ℝ} (hz : z ∈ t.body Sumsets.Node.root) :
+  Sumsets.Scales z t.w t.θ (4096 * t.A)
+Sumsets.Window.persists (t : Sumsets.Window) (c : Sumsets.Node) (u v : Sumsets.Node.Param)
+  (h : t.digit c u = t.digit c v) :
+  |↑u - ↑v| / c.Q ^ t.b ≤ |↑(t.residual c u) - ↑(t.residual c v)| / (t.child c (t.digit c u)).Q ^ t.b
+Sumsets.Window.split (t : Sumsets.Window) (c : Sumsets.Node) (u v : Sumsets.Node.Param)
+  (h : t.digit c u ≠ t.digit c v) : ↑(t.N c) * |↑u - ↑v| ≤ 2 * |↑↑(t.digit c v) - ↑↑(t.digit c u)|
+Sumsets.Window.decode_bound (t : Sumsets.Window) (c : Sumsets.Node) (u v : Sumsets.Node.Param) {x y : ℝ}
+  (hx : t.follows c u x) (hy : t.follows c v y) : (|↑u - ↑v| / c.Q ^ t.b) ^ (t.w / t.b) ≤ 67108864 * |x - y|
+Sumsets.Window.mass_lower (t : Sumsets.Window) (c : Sumsets.Node) :
+  ENNReal.ofReal (1 / 67108864 / c.Q ^ t.b) ≤ (MeasureTheory.Measure.hausdorffMeasure (t.w / t.b)⁻¹) (t.body c)
+Sumsets.Window.weight_growth (t : Sumsets.Window) (c : Sumsets.Node) : 256 ≤ ∑ i, c.Q ^ t.b / (t.child c i).Q ^ t.b
+Sumsets.Window.mass (t : Sumsets.Window) (c : Sumsets.Node) :
+  (MeasureTheory.Measure.hausdorffMeasure (t.w / t.b)⁻¹) (t.body c) = ⊤
+Sumsets.Cover.packing (a : ℝ) {R L : ℝ} (hr : 0 < R) :
+  ∃ S, ↑S = Sumsets.Cover.Centres a R L ∧ ↑S.card ≤ 1 + 4 * L ^ 2 / R
+Sumsets.Cover.cover {w θ C X a B : ℝ} (hw : 0 < w) (hx : 1 ≤ X) (hb : 1 < B) :
+  Sumsets.Cover.Cell w θ C X a ⊆ ⋃ j, Sumsets.Cover.group w θ C X a B (B ^ (j + 1) * X)
+Sumsets.Cover.Budget.bin_bound {w θ C d : ℝ} (p : Sumsets.Cover.Budget w θ C d) {X Y : ℝ} (hx : p.H ≤ X) (hy : X ≤ Y)
+  (hc : Y ≤ C * (p.B * X) ^ θ) : 1 + 4 * (p.B * Y) ^ 2 / X ^ w ≤ 2 * (Y / X) ^ p.h
+Sumsets.Cover.Budget.cost {w θ C d : ℝ} (p : Sumsets.Cover.Budget w θ C d) {X Y : ℝ} {n : ℕ} (hx : p.H ≤ X) (j : ℕ)
+  (he : Y = p.B ^ (j + 1) * X) (hc : Y ≤ C * (p.B * X) ^ θ) (hn : ↑n ≤ 1 + 4 * (p.B * Y) ^ 2 / X ^ w) :
+  ↑n * (2 / Y ^ w) ^ d ≤ (1 / 2) ^ (j + 1) * (2 / X ^ w) ^ d
+Sumsets.Cover.Budget.bounded {w θ C d : ℝ} (p : Sumsets.Cover.Budget w θ C d) (a : ℝ) :
+  (MeasureTheory.Measure.hausdorffMeasure d) (Sumsets.Cover.Cell w θ C p.H a) ≤ ENNReal.ofReal ((2 / p.H ^ w) ^ d)
+Sumsets.Cover.upper {w θ C : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) (hc : 1 ≤ C) :
+  dimH {z | Sumsets.Scales z w θ C} ≤ ENNReal.ofReal ((2 * θ - w) / (θ - 1) / w)
+Sumsets.delay {z w θ C : ℝ} (hw : 2 < w) (hz : Sumsets.Scales z w θ C) {b : ℕ} (hb : 1 ≤ ↑b) {a : ℤ} (he : z ≠ ↑a / ↑b)
+  (ha : |z - ↑a / ↑b| ≤ 1 / ↑b ^ w) : ∃ T, ↑b ≤ T ∧ |z - ↑a / ↑b| = 1 / T ^ w ∧ T ^ (w - θ) ≤ 2 * C * ↑b
+Sumsets.slow {z w θ : ℝ} (hw : 2 < w) (hθ : θ < w - 1) (hz : z ∈ Sumsets.AllScales w θ) : ¬Irrational z
+Sumsets.floor_error {z w C : ℝ} (hw : 2 < w) (hc : 1 ≤ C) (hz : Sumsets.Scales z w (w - 1) C) (hi : Irrational z)
+  (b : ℕ) (hb : 1 ≤ b) (a : ℤ) : 1 / (2 * C * ↑b) ^ w ≤ |z - ↑a / ↑b|
+Sumsets.endpoint_exact {z w : ℝ} (hw : 2 < w) (hz : z ∈ Sumsets.AllScales w (w - 1)) (hi : Irrational z) :
+  z ∈ Sumsets.W w
+Sumsets.Window.irrational (t : Sumsets.Window) {z : ℝ} (hz : z ∈ t.body Sumsets.Node.root) : Irrational z
+Sumsets.Window.dimension (t : Sumsets.Window) : dimH (t.body Sumsets.Node.root) = ENNReal.ofReal (Sumsets.D t.w t.θ)
+Sumsets.Window.witness (t : Sumsets.Window) : Sumsets.Witness t.w t.θ (4096 * t.A) (t.body Sumsets.Node.root)
+Sumsets.family : Sumsets.Family
+Sumsets.scale_upper {w θ : ℝ} (hw : 2 < w) (hθ : w - 1 ≤ θ) :
+  dimH (Sumsets.AllScales w θ) ≤ ENNReal.ofReal (Sumsets.D w θ)
+Sumsets.spectrum : Sumsets.Spectrum
+Sumsets.finite_window {r s w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) (hθ : w - 1 ≤ θ) (h : r * (w - r + θ * r) < (w - r) * s) :
+  ENNReal.ofReal (Sumsets.D w θ) ≤ dimH (Sumsets.Low r + Sumsets.High s)ᶜ
+Sumsets.first_bound {r s : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) :
+  ENNReal.ofReal ((s - r * (r + 1)) / (r * (s - 2 * r))) ≤ dimH (Sumsets.Low r + Sumsets.High s)ᶜ
+Sumsets.limiting_window {r s w θ : ℝ} (hr : 2 ≤ r) (hw : r < w) (hθ : w - 1 < θ)
+  (he : r * (w - r + θ * r) = (w - r) * s) : ENNReal.ofReal (Sumsets.D w θ) ≤ dimH (Sumsets.Low r + Sumsets.High s)ᶜ
+Sumsets.second_bound {r s : ℝ} (hr : 2 ≤ r) (hs : 2 * r ^ 2 < s) :
+  ENNReal.ofReal (Sumsets.Lower r s) ≤ dimH (Sumsets.Low r + Sumsets.High s)ᶜ
+Sumsets.infinite_bound {r : ℝ} (hr : 2 ≤ r) : ENNReal.ofReal (2 / r) ≤ dimH (Sumsets.Low r + {x | Liouville x})ᶜ
+Sumsets.bounds : Sumsets.Bounds
+Sumsets.finite_bound {r s : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) :
+  ENNReal.ofReal (Sumsets.Lower r s) ≤ dimH (Sumsets.Exact r + Sumsets.Exact s)ᶜ
+Sumsets.positive_range {r s : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) : 0 < dimH (Sumsets.Exact r + Sumsets.Exact s)ᶜ
+Sumsets.pair_seven : 1 / 6 ≤ dimH (Sumsets.Exact 2 + Sumsets.Exact 7)ᶜ
+Sumsets.pair_thirty : 169 / 225 ≤ dimH (Sumsets.Exact 2 + Sumsets.Exact 30)ᶜ
+Sumsets.liouville_pair : dimH (Sumsets.Exact 2 + {x | Liouville x})ᶜ = 1
+Sumsets.order_four :
+  ∃ F,
+    IsCompact F ∧
+      F ⊆ Sumsets.Exact 4 ∧
+        (MeasureTheory.Measure.hausdorffMeasure (1 / 4)) F = ⊤ ∧
+          dimH F = 1 / 4 ∧
+            (∀ (s : ℝ), 8 < s → F ⊆ (Sumsets.Low 2 + Sumsets.High s)ᶜ) ∧ F ⊆ (Sumsets.Low 2 + {x | Liouville x})ᶜ
+Sumsets.order_seven :
+  ∃ F,
+    IsCompact F ∧
+      F ⊆ Sumsets.Exact 7 ∧
+        F ⊆ (Sumsets.Exact 2 + Sumsets.Exact 7)ᶜ ∧
+          dimH F = 1 / 7 ∧ (MeasureTheory.Measure.hausdorffMeasure (1 / 7)) F = ⊤
+Sumsets.finite_conjecture_false : ¬Sumsets.FiniteConjecture
+Sumsets.answer :
+  Sumsets.Agreement ∧ Sumsets.Matching ∧ Sumsets.Family ∧ Sumsets.Spectrum ∧ Sumsets.Bounds ∧ ¬Sumsets.FiniteConjecture
+Sumsets.Back.parent {r d X z : ℝ} {q b : ℚ} (hl : Sumsets.Back.Link z r d X b) (hq : X ≤ ↑q.den)
+  (he : |z - ↑q| ≤ 1 / (4 * ↑q.den ^ 2)) : 1 / (2 * ↑q.den * ↑b.den) ≤ |z - ↑b| ∧ |↑q - ↑b| ≤ 2 / (X ^ d * ↑b.den ^ r)
+Sumsets.Back.band_bound {r d M : ℝ} {Z : Set ℝ} {α δ : ℝ} (hr : 2 ≤ r) (hd : 0 < d) (ha : α ≤ 2)
+  (he : 2 - d + δ * (α - r) < α) (hM : 1 ≤ M) (hZ : ∀ z ∈ Z, |z| ≤ M)
+  (hl : ∀ X ≥ M, ∀ z ∈ Z, ∃ b, Sumsets.Back.Link z r d X b ∧ X ^ δ ≤ ↑b.den) :
+  ∃ C, 0 < C ∧ ∀ (j : ℕ), Sumsets.Count (Sumsets.Back.Band Z (2 ^ j)) (C * (2 ^ j) ^ α)
+Sumsets.Back.band_dim {C v α : ℝ} {Z : Set ℝ} (hv : 2 < v) (hc : 0 ≤ C)
+  (hb : ∀ (j : ℕ), Sumsets.Count (Sumsets.Back.Band Z (2 ^ j)) (C * (2 ^ j) ^ α)) :
+  dimH {z | z ∈ Z ∧ v ∈ Sumsets.RationalOrders z} ≤ ENNReal.ofReal (α / v)
+Sumsets.Back.start_le {r z a m : ℝ} (hr : 2 ≤ r) (ha : 1 < a) (hz : Irrational z) (h : Sumsets.Back.Linked z r (1 / a))
+  (hm : IsLUB (Sumsets.RationalOrders z) m) : Sumsets.Back.start r a ≤ m
+Sumsets.Back.maximum {r a s V : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) (he : a = (s - r) / r ^ 2)
+  (hv : Sumsets.Back.start r a ≤ V) : Sumsets.Back.β r a V ≤ Sumsets.Lower r s * V
+Sumsets.Back.linked_dim {r s a : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) (he : a = (s - r) / r ^ 2) :
+  dimH {z | Sumsets.Back.Linked z r (1 / a)} ≤ ENNReal.ofReal (Sumsets.Lower r s)
+Sumsets.block_transfer {t K z x y : ℝ} (hy : Irrational y) (ht : 0 < t) (hx : t * (1 + K) ∈ Sumsets.Orders x)
+  (h : Sumsets.Blocks z t K) (he : y + x = z) : LiouvilleWith t y
+Sumsets.blocks_mixed {r s : ℝ} (hr : 2 ≤ r) : Sumsets.Obstruction r s ⊆ (Sumsets.Low r + Sumsets.High s)ᶜ
+Sumsets.blocks_mixed_inf {r : ℝ} (hr : 2 ≤ r) : Sumsets.ObstructionInf r ⊆ (Sumsets.Low r + {x | Liouville x})ᶜ
+Sumsets.obstruction_link {r s z a : ℝ} (hr : 2 ≤ r) (hs : r < s) (ha : a = (s - r) / r ^ 2)
+  (h : z ∈ Sumsets.Obstruction r s) : Sumsets.Back.Linked z r (1 / a)
+Sumsets.obstruction_equal {r : ℝ} (hr : 2 ≤ r) : Sumsets.Obstruction r r = ∅
+Sumsets.obstruction_low {r s : ℝ} (hr : 2 ≤ r) (hs : r < s) (hu : s ≤ r * (r + 1)) :
+  Sumsets.Obstruction r s = {z | ¬Irrational z}
+Sumsets.obstruction_dim {r s : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) :
+  dimH (Sumsets.Obstruction r s) ≤ ENNReal.ofReal (Sumsets.Lower r s)
+Sumsets.Back.attain {r s a : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) (he : a = (s - r) / r ^ 2) :
+  ∃ V, Sumsets.Back.start r a ≤ V ∧ Sumsets.Back.β r a V = Sumsets.Lower r s * V
+Sumsets.Back.strict {r s u : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) (hu : s < u) : Sumsets.Lower r s < Sumsets.Lower r u
+Sumsets.Back.measure_zero {r s : ℝ} (hr : 2 ≤ r) (hs : r * (r + 1) < s) :
+  (MeasureTheory.Measure.hausdorffMeasure (Sumsets.Lower r s)) (Sumsets.Obstruction r s) = 0
+Sumsets.Back.measure_zero_inf {r : ℝ} (hr : 2 ≤ r) :
+  (MeasureTheory.Measure.hausdorffMeasure (2 / r)) (Sumsets.ObstructionInf r) = 0
+Sumsets.Back.obstruction_dim_inf {r : ℝ} (hr : 2 ≤ r) : dimH (Sumsets.ObstructionInf r) ≤ ENNReal.ofReal (2 / r)
+Sumsets.Sieve.prime_avoid {P M : ℝ} {S : Set ℕ} (hP : 1 ≤ P) (hs : Sumsets.Count S M) :
+  ∃ p, Nat.Prime p ∧ P < ↑p ∧ ↑p ≤ 4 ^ (⌈M⌉₊ + 1) * P ∧ p ∉ S
+Sumsets.Sieve.prime_divisors {P κ : ℝ} {b : ℕ} (hP : 1 < P) (hb : 0 < b) (h : ↑b ≤ P ^ κ) :
+  Sumsets.Count {p | Nat.Prime p ∧ P < ↑p ∧ p ∣ b} κ
+Sumsets.Sieve.fibre_count {c l : ℝ} {p : ℕ} {w : ℝ} (hl : 2 * l < 1) (hp : Nat.Prime p) :
+  Sumsets.Count (Sumsets.Sieve.Fibre p c l w) 1
+Sumsets.Sieve.small_count {p : ℕ} {c l Z L R H : ℝ} (hr : 2 < R) (hl : 0 < l) (hL : 1 ≤ L) (hu : H ^ R ≤ ↑p) :
+  Sumsets.Count (Sumsets.Sieve.Hit p c l Z R L H) (Sumsets.Sieve.fee R l L * ↑p)
+Sumsets.Sieve.reset {R κ ν : ℝ} (hr : 2 < R) (hk : 0 < κ) (hg : ν < κ * R) :
+  ∀ᶠ (P : ℝ) in Filter.atTop, Sumsets.Sieve.fee R (Sumsets.Sieve.half P ν) (P ^ κ) ≤ Sumsets.Sieve.half P ν / 8
+Sumsets.Sieve.hit_large {p : ℕ} {l c Z S T F P κ : ℝ} {N : ℕ} (h : Sumsets.Sieve.Bands S T F P κ N) (hl : 2 * l < 1)
+  (hp : Nat.Prime p) (hc : Sumsets.Sieve.Clean Z P κ S F p) :
+  Sumsets.Count (Sumsets.Sieve.Hit p c l Z F S (P ^ κ)) (↑N * (1 + 4 * ↑p / T ^ 2))
+Sumsets.Sieve.bad_count {Z S T F P κ : ℝ} {N : ℕ} (h : Sumsets.Sieve.Bands S T F P κ N) (hp : 1 < P) (hk : 0 ≤ κ) :
+  Sumsets.Count (Sumsets.Sieve.BadPrimes Z P κ S F) (↑N * (5 * κ))
+Sumsets.Sieve.clean_of_miss {p : ℕ} {Z S F P κ t : ℝ} (hP : 1 < P) (hs : 1 ≤ S) (ht : 0 < t) (hg : t < F)
+  (hu : 2 ≤ P ^ (F - t)) (h : Sumsets.Sieve.Miss Z P κ t) (hp : Nat.Prime p) (h₁ : P < ↑p)
+  (hn : p ∉ Sumsets.Sieve.BadPrimes Z P κ S F) : Sumsets.Sieve.Clean Z P κ S F p
+Sumsets.Sieve.budget {F R ν l L t : ℝ} (h : Sumsets.Sieve.Ready l L R F) (hl : 0 < l) (hl' : 2 * l < 1) (hv : 1 ≤ ν)
+  (ht : 0 < t) (ht' : t < F) (Z c : ℝ) :
+  ∃ M,
+    ∀ᶠ (P : ℝ) in Filter.atTop,
+      ∃ A,
+        Sumsets.Count A M ∧
+          ∀ (p : ℕ),
+            Nat.Prime p →
+              P < ↑p →
+                p ∉ A →
+                  Sumsets.Sieve.Miss Z P (ν / F) t → Sumsets.Count (Sumsets.Sieve.Risk p c l Z R L P ν F) (l * ↑p / 4)
+Sumsets.Sieve.choose_grid {z r ν l A B R F U G : ℝ} (h : z ∉ Sumsets.Obstruction r ν) (hs : Sumsets.Sieve.Ready l A R F)
+  (ho : Sumsets.Sieve.Ready l B U G) (hl : 0 < l) (hl' : 2 * l < 1) (hv : 1 ≤ ν) (hf : ν < F) (hr : 0 < r) (hg : r < G)
+  (c : ℝ) :
+  ∃ C,
+    1 ≤ C ∧
+      ∃ᶠ (P : ℝ) in Filter.atTop,
+        ∃ p m,
+          P < ↑p ∧
+            ↑p ≤ C * P ∧
+              m ∈ Sumsets.Sieve.Grid p c l ∧
+                m ∉ Sumsets.Sieve.Risk p c l 0 R A P ν F ∧ m ∉ Sumsets.Sieve.Risk p c l z U B P ν G
+Sumsets.Sieve.Box.next {z r ν v R F U G R' U' : ℝ} {X : Sumsets.Sieve.Box} (h : z ∉ Sumsets.Obstruction r ν)
+  (hX : X.Good R U) (hr : 0 < r) (hv : 1 ≤ ν) (hg : 0 < v) (hgv : v < ν) (hf : 2 < F) (hν : ν < F) (hf₁ : F < R)
+  (hf₂ : F < R') (hu : 2 < G) (hg' : r < G) (hu₁ : G < U) (hu₂ : G < U') (n : ℕ) :
+  ∃ Y, Y.Good R' U' ∧ X.Move Y z R U v n
+Sumsets.Sieve.paired_step {X : Sumsets.Sieve.Box} {z r : ℝ} {s : ℕ → ℝ} (hr : 2 ≤ r) (hs : ∀ (n : ℕ), r ≤ s n)
+  (hm : Monotone s) (h : ∀ (n : ℕ), z ∉ Sumsets.Obstruction r (s n)) (n : ℕ) (hX : Sumsets.Sieve.Fit r s n X) :
+  ∃ Y, Sumsets.Sieve.Fit r s (n + 1) Y ∧ Sumsets.Sieve.Pair X Y z r s n
+Sumsets.Sieve.tracks {z r : ℝ} {s : ℕ → ℝ} (hr : 2 ≤ r) (hs : ∀ (n : ℕ), r ≤ s n) (hm : Monotone s)
+  (h : ∀ (n : ℕ), z ∉ Sumsets.Obstruction r (s n)) :
+  ∃ x, Sumsets.Sieve.Track x s ∧ Sumsets.Sieve.Track (z - x) fun x => r
+Sumsets.Sieve.Track.finite {x r : ℝ} (hx : Sumsets.Sieve.Track x fun x => r) : x ∈ Sumsets.W r
+Sumsets.Sieve.Track.infinite {s : ℕ → ℝ} {x : ℝ} (hx : Sumsets.Sieve.Track x s)
+  (hs : Filter.Tendsto s Filter.atTop Filter.atTop) : Liouville x
+Sumsets.Sieve.represent {z r : ℝ} (hr : 2 ≤ r) {u : ℝ} (hu : r ≤ u) (h : z ∉ Sumsets.Obstruction r u) :
+  z ∈ Sumsets.W r + Sumsets.W u
+Sumsets.Sieve.represent_inf {z r : ℝ} (hr : 2 ≤ r) (h : z ∉ Sumsets.ObstructionInf r) :
+  z ∈ Sumsets.W r + {x | Liouville x}
+Sumsets.membership : Sumsets.Membership
+Sumsets.classification : Sumsets.Classification
+Sumsets.seven_exact : dimH (Sumsets.Exact 2 + Sumsets.Exact 7)ᶜ = 1 / 6
+Sumsets.thirty_exact : dimH (Sumsets.Exact 2 + Sumsets.Exact 30)ᶜ = 169 / 225
+Sumsets.solution :
+  Sumsets.Agreement ∧
+    Sumsets.Matching ∧
+      Sumsets.Family ∧
+        Sumsets.Spectrum ∧ Sumsets.Bounds ∧ ¬Sumsets.FiniteConjecture ∧ Sumsets.Membership ∧ Sumsets.Classification
+Sumsets.two_infinite : {x | Liouville x} + {x | Liouville x} = Set.univ
+Sumsets.smallest_pair {r : ℝ} {B : Set ℝ} (hr : 2 ≤ r)
+  (hb : (∃ s, r ≤ s ∧ B = Sumsets.Exact s) ∨ B = {x | Liouville x}) :
+  Sumsets.Exact 2 + {x | Liouville x} ⊆ Sumsets.Exact r + B
+Sumsets.universal_eq : Sumsets.UniversalSums = Sumsets.Exact 2 + {x | Liouville x}
+Sumsets.common_sumset : Sumsets.CommonSumset
+Sumsets.least_order {u r : ℝ} (hu : 2 ≤ u) (hr : u ≤ r) : Sumsets.Exact u ⊆ (Sumsets.ObstructionInf r)ᶜ
+Sumsets.ordered_three {u r : ℝ} (hu : 2 ≤ u) (hr : u ≤ r) {Y : Set ℝ}
+  (hs : (∃ s, r ≤ s ∧ Y = Sumsets.Exact s) ∨ Y = {x | Liouville x}) : Sumsets.Exact u + Sumsets.Exact r + Y = Set.univ
+Sumsets.three_summands : Sumsets.ThreeSummands
+Sumsets.complete_result :
+  Sumsets.Agreement ∧
+    Sumsets.Matching ∧
+      Sumsets.Family ∧
+        Sumsets.Spectrum ∧
+          Sumsets.Bounds ∧
+            ¬Sumsets.FiniteConjecture ∧
+              Sumsets.Membership ∧ Sumsets.Classification ∧ Sumsets.CommonSumset ∧ Sumsets.ThreeSummands
+'Sumsets.order_of_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.infinite_of_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.finite_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.infinite_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.unbounded_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.primitive_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Node.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Node.jump_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.existence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.compact_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.persists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.decode_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.mass_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.weight_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Cover.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Cover.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Cover.Budget.bin_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Cover.Budget.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Cover.Budget.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Cover.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.slow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.floor_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.endpoint_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.irrational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Window.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.scale_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.first_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.limiting_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.second_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.infinite_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.finite_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.positive_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.pair_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.pair_thirty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.liouville_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.order_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.order_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.finite_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.band_dim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.start_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.linked_dim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.block_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.blocks_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.blocks_mixed_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.obstruction_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.obstruction_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.obstruction_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.obstruction_dim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.measure_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.measure_zero_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Back.obstruction_dim_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.prime_avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.prime_divisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.fibre_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.small_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.hit_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.bad_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.clean_of_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.choose_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.Box.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.paired_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.tracks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.Track.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.Track.infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Sieve.represent_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.seven_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.thirty_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.two_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.smallest_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.universal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.common_sumset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.least_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.ordered_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.three_summands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.complete_result' depends on axioms: [propext, Classical.choice, Quot.sound]

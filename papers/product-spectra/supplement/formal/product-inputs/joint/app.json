@@ -1,0 +1,9 @@
+{
+  "SpectrumCoefficient.lean": [
+    [54, "  simp only [add_mul,AddMonoidAlgebra.coeff_add,add_apply]\n", "  simp only [add_mul,AddMonoidAlgebra.coeff_add]\n"],
+    [60, "  simp only [sub_mul,AddMonoidAlgebra.coeff_sub,sub_apply,add_mul]\n", "  simp only [sub_mul,AddMonoidAlgebra.coeff_sub,add_mul]\n"]
+  ],
+  "SpectrumTailContinuous.lean": [
+    [34, "  exact continuousOn_iff_continuous_domRestrict.mpr (continuous_subtypeVal.comp hc)\n", "  have hval := continuous_subtypeVal.comp hc\n  exact continuousOn_iff_continuous_domRestrict.mpr hval\n"]
+  ]
+}

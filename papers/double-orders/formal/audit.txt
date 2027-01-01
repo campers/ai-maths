@@ -1,0 +1,105 @@
+def Nicolas.orders : (H : Type) → [Monoid H] → Set ℕ :=
+fun H [Monoid H] => {m | ∃ a, IsOfFinOrder a ∧ orderOf a = m}
+def Nicolas.g : ℕ → ℕ :=
+fun n => sSup (Nicolas.orders (Equiv.Perm (Fin n)))
+def Nicolas.G : ℕ → ℕ :=
+fun n => sSup (Nicolas.orders (GL (Fin n) ℤ))
+def Nicolas.Attained : Prop :=
+∀ (n : ℕ),
+  0 < n →
+    IsGreatest (Nicolas.orders (Equiv.Perm (Fin n))) (Nicolas.g n) ∧
+      IsGreatest (Nicolas.orders (GL (Fin n) ℤ)) (Nicolas.G n)
+def Nicolas.cycle : ℕ → ℕ :=
+fun m => ∑ p ∈ m.primeFactors, p ^ m.factorization p
+def Nicolas.matrix : ℕ → ℕ :=
+fun m => ∑ p ∈ m.primeFactors with 2 < p ^ m.factorization p, (p ^ m.factorization p).totient
+def Nicolas.Largest : (ℕ → ℕ) → ℝ → ℕ → Prop :=
+fun cost ρ m =>
+  0 < m ∧
+    ∀ (k : ℕ),
+      0 < k →
+        ρ * Real.log ↑k - ↑(cost k) ≤ ρ * Real.log ↑m - ↑(cost m) ∧
+          (ρ * Real.log ↑k - ↑(cost k) = ρ * Real.log ↑m - ↑(cost m) → k ≤ m)
+def Nicolas.prices : Set ℝ :=
+{z | ∃ m, Nicolas.Largest Nicolas.cycle (Real.exp z) m ∧ Nicolas.Largest Nicolas.matrix (Real.exp z) (2 * m)}
+def Nicolas.Doubling : Prop :=
+MeasurableSet Nicolas.prices ∧
+  (∀ᶠ (T : ℝ) in Filter.atTop, T / 250 ≤ MeasureTheory.volume.real (Set.Ico 0 T ∩ Nicolas.prices)) ∧
+    ∀ (R : ℝ), ∃ ρ, 0 < ρ ∧ R < ρ ∧ ∃ m, Nicolas.Largest Nicolas.cycle ρ m ∧ Nicolas.Largest Nicolas.matrix ρ (2 * m)
+def Nicolas.Intersection : Prop :=
+(Nicolas.G '' Set.Ici 1 ∩ (fun d => 2 * Nicolas.g d) '' Set.Ici 1).Infinite
+MaxOrder.Packing.permutation_iff {m d : ℕ} (hm : 0 < m) : (∃ σ, orderOf σ = m) ↔ MaxOrder.Packing.expense false m ≤ ↑d
+MaxOrder.Packing.integral_iff {n d : ℕ} (hn : 0 < n) (hd : 0 < d) :
+  (∃ g, orderOf g = n) ↔ MaxOrder.Packing.expense true n ≤ ↑d
+MaxOrder.Packing.g_max (n : ℕ) :
+  IsGreatest (MaxOrder.Packing.finiteOrders (Equiv.Perm (Fin n))) (MaxOrder.Packing.g n) ∧
+    0 < MaxOrder.Packing.g n ∧ Real.log ↑(MaxOrder.Packing.g n) = MaxOrder.Packing.optimum false n
+MaxOrder.Packing.G_max {n : ℕ} (hn : 0 < n) :
+  IsGreatest (MaxOrder.Packing.finiteOrders (GL (Fin n) ℤ)) (MaxOrder.Packing.G n) ∧
+    0 < MaxOrder.Packing.G n ∧ Real.log ↑(MaxOrder.Packing.G n) = MaxOrder.Packing.optimum true n
+MaxOrder.Doubles.total_mass {S : Finset ℕ} (hs : ∀ p ∈ S, Nat.Prime p ∧ 5 ≤ p) :
+  ∑ p ∈ S, MaxOrder.Doubles.mass p ≤ 93 / 100
+MaxOrder.Doubles.tail_mass {j : ℕ} (hj : 7 ≤ j) {S : Finset ℕ} (hs : ∀ p ∈ S, Nat.Prime p ∧ 2 ^ j < p) :
+  ∑ p ∈ S, MaxOrder.Doubles.mass p ≤ MaxOrder.Doubles.bound j
+MaxOrder.Doubles.three_shifts {p : ℕ} (hp : Nat.Prime p) (h5 : 5 ≤ p) :
+  ∃ m,
+    ∀ (z : ℝ),
+      z ∈ MaxOrder.Doubles.periodic 3 ∨
+        z + ↑m * Real.log ↑p ∈ MaxOrder.Doubles.periodic 3 ∨
+          z + (↑m * Real.log ↑p + ↑m * Real.log ↑p) ∈ MaxOrder.Doubles.periodic 3
+MaxOrder.Doubles.overlap {p : ℕ} (hp : Nat.Prime p) (h5 : 5 ≤ p) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ (T : ℝ),
+        0 ≤ T → MeasureTheory.volume.real (MaxOrder.Doubles.reduced p T) ≤ 2 / 3 * T * MaxOrder.Doubles.mass p + C
+MaxOrder.Doubles.cover_length {j : ℕ} (hj : 7 ≤ j) {S : Finset ℕ} {T : ℝ} (ht : 0 ≤ T)
+  (hs : ∀ p ∈ S, Nat.Prime p ∧ 5 ≤ p ∧ Real.log ↑p ≤ 4 * T) :
+  MeasureTheory.volume.real (MaxOrder.Doubles.cover T S) ≤
+    (99 / 100 + 17 * MaxOrder.Doubles.bound j) * T + MaxOrder.Doubles.reserveSum j + 4 * MaxOrder.Doubles.width 3
+MaxOrder.Doubles.outside_double {T z : ℝ} (hz : z ∈ Set.Ico 0 T)
+  (h : z ∉ MaxOrder.Doubles.cover T (MaxOrder.Doubles.pool T)) :
+  MaxOrder.Doubles.champion true (Real.exp z) = 2 * MaxOrder.Doubles.champion false (Real.exp z)
+MaxOrder.Doubles.abundant :
+  ∀ᶠ (T : ℝ) in Filter.atTop,
+    T / 250 ≤
+      MeasureTheory.volume.real
+        {z |
+          z ∈ Set.Ico 0 T ∧
+            MaxOrder.Doubles.champion true (Real.exp z) = 2 * MaxOrder.Doubles.champion false (Real.exp z)}
+MaxOrder.Doubles.unbounded_double (R : ℝ) :
+  ∃ B, R < B ∧ MaxOrder.Doubles.champion true B = 2 * MaxOrder.Doubles.champion false B
+MaxOrder.Doubles.champion_best {B : ℝ} (hb : 0 < B) (i : Bool) {m : ℕ} (hm : 0 < m) :
+  MaxOrder.Packing.expense i (MaxOrder.Doubles.champion i B) - B * Real.log ↑(MaxOrder.Doubles.champion i B) ≤
+    MaxOrder.Packing.expense i m - B * Real.log ↑m
+MaxOrder.Doubles.champion_largest {B : ℝ} (hb : 0 < B) (i : Bool) {m : ℕ} (hm : 0 < m)
+  (he :
+    MaxOrder.Packing.expense i m - B * Real.log ↑m ≤
+      MaxOrder.Packing.expense i (MaxOrder.Doubles.champion i B) - B * Real.log ↑(MaxOrder.Doubles.champion i B)) :
+  m ≤ MaxOrder.Doubles.champion i B
+MaxOrder.Doubles.double_intersection :
+  (MaxOrder.Packing.G '' Set.Ici 1 ∩ (fun d => 2 * MaxOrder.Packing.g d) '' Set.Ici 1).Infinite
+Nicolas.largest_iff {cost : ℕ → ℕ} {i : Bool} (hc : ∀ (k : ℕ), MaxOrder.Packing.expense i k = ↑(cost k)) {ρ : ℝ}
+  (hρ : 0 < ρ) (m : ℕ) : Nicolas.Largest cost ρ m ↔ m = MaxOrder.Doubles.champion i ρ
+Nicolas.price_iff (z : ℝ) :
+  z ∈ Nicolas.prices ↔ MaxOrder.Doubles.champion true (Real.exp z) = 2 * MaxOrder.Doubles.champion false (Real.exp z)
+Nicolas.measurable_prices : MeasurableSet Nicolas.prices
+Nicolas.answer_doubling : Nicolas.Attained ∧ Nicolas.Doubling ∧ Nicolas.Intersection
+'MaxOrder.Packing.permutation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Packing.integral_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Packing.g_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Packing.G_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.total_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.tail_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.three_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.cover_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.outside_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.abundant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.unbounded_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.champion_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.champion_largest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxOrder.Doubles.double_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nicolas.largest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nicolas.price_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nicolas.measurable_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nicolas.answer_doubling' depends on axioms: [propext, Classical.choice, Quot.sound]

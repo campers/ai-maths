@@ -1,0 +1,437 @@
+def Sumsets.Spectra.IntegerFamily.Certificates.radix : ℕ :=
+1 <<< 448
+def Sumsets.Spectra.IntegerFamily.Certificates.packed : ℕ → ℕ → ℕ :=
+fun code x => Nat.brecOn (motive := fun x => ℕ → ℕ) x Sumsets.Spectra.IntegerFamily.Certificates.packed._f code
+def Sumsets.Spectra.IntegerFamily.Certificates.reduced : ℕ →
+  ℕ → Sumsets.Spectra.IntegerFamily.Certificates.Triple → ℕ :=
+fun p t a => ((a.1 + (a.2.1 + a.2.2 * ↑t) * ↑t) % ↑p).toNat
+def Sumsets.Spectra.IntegerFamily.Certificates.atBase : ℕ →
+  ℕ → ℕ → List Sumsets.Spectra.IntegerFamily.Certificates.Triple → ℕ :=
+fun p t x x_1 => List.brecOn x_1 (Sumsets.Spectra.IntegerFamily.Certificates.atBase._f p t x)
+def Sumsets.Spectra.IntegerFamily.Certificates.multiples : ℕ → ℕ → ℕ → Bool :=
+fun p x x_1 =>
+  Nat.brecOn (motive := fun x => ℕ → Bool) x_1 (Sumsets.Spectra.IntegerFamily.Certificates.multiples._f p) x
+def Sumsets.Spectra.IntegerFamily.Certificates.checkOne : List Sumsets.Spectra.IntegerFamily.Certificates.Triple →
+  ℕ → ℕ → ℕ → ℕ → ℕ → Bool :=
+fun coeffs d start p g record =>
+  have t := (start + record % 65536) % p;
+  have code := record / 65536;
+  have y := Sumsets.Spectra.IntegerFamily.Certificates.packed code d;
+  have s :=
+    Sumsets.Spectra.IntegerFamily.Certificates.atBase p t y coeffs %
+      (Sumsets.Spectra.IntegerFamily.Certificates.radix ^ d - g);
+  Sumsets.Spectra.IntegerFamily.Certificates.atBase p t 0 coeffs != 0 && code / 65536 % 65536 % p != 0 &&
+    Sumsets.Spectra.IntegerFamily.Certificates.multiples p s d
+def Sumsets.Spectra.IntegerFamily.Certificates.cycleTest : ℕ → ℕ → ℕ → Bool :=
+fun d p g =>
+  have w := g ^ ((p - 1) / d);
+  decide (0 < d ∧ d * ((p - 1) / d) = p - 1 ∧ 0 < g ∧ g < p ∧ w ^ d % p = 1) &&
+    (List.range d).all fun j => j == 0 || w ^ j % p != 1
+def Sumsets.Spectra.IntegerFamily.Certificates.wrap : ℕ → ℕ → Polynomial ℕ → Polynomial ℕ :=
+fun d g U => ∑ i ∈ U.support, Polynomial.C (U.coeff i * g ^ (i / d)) * Polynomial.X ^ (i % d)
+def Sumsets.Spectra.IntegerFamily.Certificates.unpack : ℕ → ℕ → Polynomial ℕ :=
+fun code x =>
+  Nat.brecOn (motive := fun x => ℕ → Polynomial ℕ) x Sumsets.Spectra.IntegerFamily.Certificates.unpack._f code
+def Sumsets.Spectra.IntegerFamily.Certificates.small : ℕ →
+  ℕ → List Sumsets.Spectra.IntegerFamily.Certificates.Triple → Polynomial ℕ :=
+fun p t x => List.brecOn x (Sumsets.Spectra.IntegerFamily.Certificates.small._f p t)
+def Sumsets.Spectra.IntegerFamily.Certificates.integral : ℕ →
+  List Sumsets.Spectra.IntegerFamily.Certificates.Triple → Polynomial ℤ :=
+fun t x => List.brecOn x (Sumsets.Spectra.IntegerFamily.Certificates.integral._f t)
+def Sumsets.Spectra.IntegerFamily.Certificates.sufficient : List Sumsets.Spectra.IntegerFamily.Certificates.Triple →
+  ℕ → ℕ → ℕ → Prop :=
+fun l d start i =>
+  have P := Sumsets.Spectra.IntegerFamily.Certificates.integral (start + i) l;
+  P.natDegree = d → Irreducible (Polynomial.map (algebraMap ℤ ℚ) P)
+def Sumsets.Spectra.IntegerFamily.Certificates.marked : List ℕ → ℕ :=
+fun x => List.brecOn x Sumsets.Spectra.IntegerFamily.Certificates.marked._f
+def Sumsets.Spectra.IntegerFamily.Certificates.unmarked : ℕ → List ℕ → ℕ :=
+fun p rs => 1 <<< p - 1 ^^^ Sumsets.Spectra.IntegerFamily.Certificates.marked rs
+def Sumsets.Spectra.IntegerFamily.Certificates.leftOver : ℕ →
+  ℕ → List Sumsets.Spectra.IntegerFamily.Certificates.Pattern → ℕ :=
+fun u w x => List.brecOn x (Sumsets.Spectra.IntegerFamily.Certificates.leftOver._f u w)
+def Sumsets.Spectra.IntegerFamily.Certificates.avoids : ℕ → Sumsets.Spectra.IntegerFamily.Certificates.Pattern → Prop :=
+fun i a => a.2.2.testBit (i % a.1) = true
+def Sumsets.Spectra.IntegerFamily.Certificates.Covered : List Sumsets.Spectra.IntegerFamily.Certificates.Pattern →
+  ℕ → ℕ → Prop :=
+fun ms u v => ∀ (i : ℕ), u ≤ i → i < v → (∀ a ∈ ms, Sumsets.Spectra.IntegerFamily.Certificates.avoids i a) → False
+def Sumsets.Spectra.IntegerFamily.Certificates.Safe : List Sumsets.Spectra.IntegerFamily.Certificates.Triple →
+  ℕ → ℕ → Sumsets.Spectra.IntegerFamily.Certificates.Pattern → Prop :=
+fun l d start a =>
+  ∀ (i : ℕ),
+    ¬Sumsets.Spectra.IntegerFamily.Certificates.sufficient l d start i →
+      Sumsets.Spectra.IntegerFamily.Certificates.avoids i a
+def Sumsets.Spectra.IntegerFamily.Certificates.indexed : Bool → ℕ → ℕ → Prop :=
+fun b n N =>
+  if b = true then
+    Sumsets.Spectra.IntegerFamily.Intervals.equationAt N n 1 8 (Sumsets.Spectra.IntegerFamily.shift (36 / (↑N - 6)) n)
+  else Sumsets.Spectra.IntegerFamily.Intervals.equationAt N n 587 1276 0
+def Sumsets.Spectra.IntegerFamily.Certificates.matchesForm : Bool →
+  ℕ → List Sumsets.Spectra.IntegerFamily.Certificates.Triple → Prop :=
+fun b n l =>
+  ∀ (t : ℕ),
+    Polynomial.C 8 * Sumsets.Spectra.IntegerFamily.Certificates.integral t l =
+      Sumsets.Spectra.IntegerFamily.Distribution.pol b n (7 - 8 * Polynomial.X) (Polynomial.C ↑t)
+def Sumsets.Spectra.IntegerFamily.Certificates.IntervalResult : Bool → ℕ → ℕ → ℕ → Prop :=
+fun b n L w =>
+  ∀ (N : ℕ),
+    L ≤ N →
+      N < L + w →
+        Sumsets.Spectra.IntegerFamily.Certificates.indexed b n N → Sumsets.Spectra.IntegerFamily.exponent N = 2 * n
+def Sumsets.Spectra.IntegerFamily.Certificates.FieldDegrees : Prop :=
+∀ (N : ℕ),
+  66822 ≤ N →
+    N ≤ 93879802 →
+      Sumsets.Spectra.IntegerFamily.exponent N =
+        if N = 152772 then 1
+        else
+          if N ≤ 226778 then 2 else if N ≤ 1069105 then 4 else if N ≤ 4837053 then 6 else if N ≤ 21412541 then 8 else 10
+def Sumsets.Spectra.IntegerFamily.Certificates.OnlyRational : Prop :=
+∀ (N : ℕ), 66822 ≤ N → N ≤ 93879802 → ((∃ q, ↑q = Sumsets.Spectra.IntegerFamily.dim ↑N) ↔ N = 152772)
+Sumsets.Spectra.IntegerFamily.Certificates.root_count.{u_1} {d : ℕ} {K : Type u_1} [Field K] {P : Polynomial K}
+  {u : ℕ → K} (hp : P ≠ 0) (h : ∀ (i : ℕ), Polynomial.eval (u i) P = 0)
+  (hi : ∀ (i j : ℕ), i < d → j < d → u i = u j → i = j) : d ≤ P.natDegree
+Sumsets.Spectra.IntegerFamily.Certificates.all_rotations.{u_1} {p : ℕ} [Fact (Nat.Prime p)] {K : Type u_1} [Field K]
+  [CharP K p] {y ζ : K} {P : Polynomial K} (hy : (frobenius K p) y = ζ * y) (hf : (frobenius K p) ζ = ζ)
+  (hp : Polynomial.map (frobenius K p) P = P) (he : Polynomial.eval y P = 0) (i : ℕ) : Polynomial.eval (ζ ^ i * y) P = 0
+Sumsets.Spectra.IntegerFamily.Certificates.large_at_base.{u_1} {d p : ℕ} [Fact (Nat.Prime p)] {K : Type u_1} [Field K]
+  [CharP K p] {y ζ : K} {P : Polynomial K} (hn : y ≠ 0) (hz : IsPrimitiveRoot ζ d) (hy : (frobenius K p) y = ζ * y)
+  (hf : (frobenius K p) ζ = ζ) (hp : Polynomial.map (frobenius K p) P = P) (he : Polynomial.eval y P = 0)
+  (hd : P.natDegree < d) : P = 0
+Sumsets.Spectra.IntegerFamily.Certificates.large_at_image.{u_1} {d p : ℕ} [Fact (Nat.Prime p)] {K : Type u_1} [Field K]
+  [CharP K p] {y ζ : K} {P H : Polynomial K} (hn : y ≠ 0) (hz : IsPrimitiveRoot ζ d) (hy : (frobenius K p) y = ζ * y)
+  (hf : (frobenius K p) ζ = ζ) (hh : Polynomial.map (frobenius K p) H = H) (hl : H.coeff 1 ≠ 0) (hs : H.natDegree < d)
+  (hp : Polynomial.map (frobenius K p) P = P) (he : Polynomial.eval (Polynomial.eval y H) P = 0) (hnz : P ≠ 0) :
+  d ≤ P.natDegree
+Sumsets.Spectra.IntegerFamily.Certificates.rotations.{u_1} {d p g : ℕ} [hP : Fact (Nat.Prime p)] {K : Type u_1}
+  [Field K] [CharP K p] [IsAlgClosed K] (ht : Sumsets.Spectra.IntegerFamily.Certificates.cycleTest d p g = true) :
+  ∃ y ζ, y ^ d = ↑g ∧ y ≠ 0 ∧ IsPrimitiveRoot ζ d ∧ (frobenius K p) y = ζ * y ∧ (frobenius K p) ζ = ζ
+Sumsets.Spectra.IntegerFamily.Certificates.frobenius_fixed.{u_1, u_2} {p : ℕ} [hP : Fact (Nat.Prime p)] {K : Type u_1}
+  [Field K] [CharP K p] {R : Type u_2} [Semiring R] [Subsingleton (R →+* K)] (f : R →+* K) (P : Polynomial R) :
+  Polynomial.map (frobenius K p) (Polynomial.map f P) = Polynomial.map f P
+Sumsets.Spectra.IntegerFamily.Certificates.orbit_criterion.{u_1} {d p : ℕ} [Fact (Nat.Prime p)] {K : Type u_1} [Field K]
+  [CharP K p] {P : Polynomial ℤ} {H : Polynomial K} {y ζ : K} (hp : P.natDegree = d) (hd : 0 < d) (hn : y ≠ 0)
+  (hz : IsPrimitiveRoot ζ d) (hy : (frobenius K p) y = ζ * y) (hf : (frobenius K p) ζ = ζ)
+  (hh : Polynomial.map (frobenius K p) H = H) (hl : H.coeff 1 ≠ 0) (hs : H.natDegree < d)
+  (he : Polynomial.eval (Polynomial.eval y H) (Polynomial.map (Int.castRingHom K) P) = 0)
+  (hnz : Polynomial.map (Int.castRingHom K) P ≠ 0) : Irreducible (Polynomial.map (algebraMap ℤ ℚ) P)
+Sumsets.Spectra.IntegerFamily.Certificates.modular_root {d p g : ℕ} [Fact (Nat.Prime p)] {P : Polynomial ℤ}
+  {h : Polynomial ℕ} (hp : P.natDegree = d) (ht : Sumsets.Spectra.IntegerFamily.Certificates.cycleTest d p g = true)
+  (hl : h.coeff 1 % p ≠ 0) (hs : h.natDegree < d)
+  (he :
+    ∀ (K : Type) [inst : Field K] [CharP K p] (y : K),
+      y ^ d = ↑g →
+        Polynomial.eval (Polynomial.eval y (Polynomial.map (Nat.castRingHom K) h))
+            (Polynomial.map (Int.castRingHom K) P) =
+          0)
+  (hnz : ∀ (K : Type) [inst : Field K] [CharP K p], Polynomial.map (Int.castRingHom K) P ≠ 0) :
+  Irreducible (Polynomial.map (algebraMap ℤ ℚ) P)
+Sumsets.Spectra.IntegerFamily.Certificates.eval_split (P : Polynomial ℕ) (x : ℕ) :
+  Polynomial.eval x P = P.coeff 0 + x * Polynomial.eval x P.divX
+Sumsets.Spectra.IntegerFamily.Certificates.digit_p {d p : ℕ} (P : Polynomial ℕ)
+  (hp : Polynomial.eval 1 P < Sumsets.Spectra.IntegerFamily.Certificates.radix)
+  (h :
+    Sumsets.Spectra.IntegerFamily.Certificates.multiples p
+        (Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix P) d =
+      true)
+  (i : ℕ) : i < d → p ∣ P.coeff i
+Sumsets.Spectra.IntegerFamily.Certificates.zero_of_digits.{u_1} {d p : ℕ} {K : Type u_1} [Field K] [CharP K p]
+  {P : Polynomial ℕ} (hp : Polynomial.eval 1 P < Sumsets.Spectra.IntegerFamily.Certificates.radix)
+  (hd : P.natDegree < d)
+  (h :
+    Sumsets.Spectra.IntegerFamily.Certificates.multiples p
+        (Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix P) d =
+      true) :
+  Polynomial.map (Nat.castRingHom K) P = 0
+Sumsets.Spectra.IntegerFamily.Certificates.eval_bound {d : ℕ} (P : Polynomial ℕ) (hd : P.natDegree ≤ d) (x B : ℕ)
+  (hx : x ≤ B) (hb : 1 ≤ B) : Polynomial.eval x P ≤ Polynomial.eval 1 P * B ^ d
+Sumsets.Spectra.IntegerFamily.Certificates.short {d g : ℕ} {U : Polynomial ℕ} (hd : 0 < d) :
+  (Sumsets.Spectra.IntegerFamily.Certificates.wrap d g U).natDegree < d
+Sumsets.Spectra.IntegerFamily.Certificates.eval_wrap.{u_1} {d g : ℕ} {U : Polynomial ℕ} {R : Type u_1} [CommSemiring R]
+  (f : ℕ →+* R) {y : R} (h : y ^ d = f g) :
+  Polynomial.eval₂ f y (Sumsets.Spectra.IntegerFamily.Certificates.wrap d g U) = Polynomial.eval₂ f y U
+Sumsets.Spectra.IntegerFamily.Certificates.wrap_bound {d g : ℕ} {U : Polynomial ℕ} (hd : 0 < d) (hg : g ≤ 65536)
+  (hu : U.natDegree ≤ d * 10) :
+  Polynomial.eval 1 (Sumsets.Spectra.IntegerFamily.Certificates.wrap d g U) ≤ Polynomial.eval 1 U * 65536 ^ 10
+Sumsets.Spectra.IntegerFamily.Certificates.wrap_mod {d g : ℕ} {U : Polynomial ℕ}
+  (hg : g ≤ Sumsets.Spectra.IntegerFamily.Certificates.radix ^ d) :
+  Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix
+      (Sumsets.Spectra.IntegerFamily.Certificates.wrap d g U) ≡
+    Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix U [MOD
+    Sumsets.Spectra.IntegerFamily.Certificates.radix ^ d - g]
+Sumsets.Spectra.IntegerFamily.Certificates.exact_wrap {d g : ℕ} {U : Polynomial ℕ} (hd : 0 < d) (hg : g ≤ 65536)
+  (hu : U.natDegree ≤ d * 10) (hx : Polynomial.eval 1 U ≤ (2 ^ 20) ^ 11) :
+  Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix
+        (Sumsets.Spectra.IntegerFamily.Certificates.wrap d g U) =
+      Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix U %
+        (Sumsets.Spectra.IntegerFamily.Certificates.radix ^ d - g) ∧
+    Polynomial.eval 1 (Sumsets.Spectra.IntegerFamily.Certificates.wrap d g U) <
+      Sumsets.Spectra.IntegerFamily.Certificates.radix
+Sumsets.Spectra.IntegerFamily.Certificates.unpack_eval (code d : ℕ) :
+  Polynomial.eval Sumsets.Spectra.IntegerFamily.Certificates.radix
+      (Sumsets.Spectra.IntegerFamily.Certificates.unpack code d) =
+    Sumsets.Spectra.IntegerFamily.Certificates.packed code d
+Sumsets.Spectra.IntegerFamily.Certificates.unpack_coeff {d code : ℕ} (hd : 2 ≤ d) :
+  (Sumsets.Spectra.IntegerFamily.Certificates.unpack code d).coeff 1 = code / 65536 % 65536
+Sumsets.Spectra.IntegerFamily.Certificates.unpack_size (code d : ℕ) :
+  Polynomial.eval 1 (Sumsets.Spectra.IntegerFamily.Certificates.unpack code d) ≤ d * 65536
+Sumsets.Spectra.IntegerFamily.Certificates.unpack_degree (code d : ℕ) :
+  (Sumsets.Spectra.IntegerFamily.Certificates.unpack code d).natDegree ≤ d - 1
+Sumsets.Spectra.IntegerFamily.Certificates.small_eval (p t x : ℕ)
+  (l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple) :
+  Polynomial.eval x (Sumsets.Spectra.IntegerFamily.Certificates.small p t l) =
+    Sumsets.Spectra.IntegerFamily.Certificates.atBase p t x l
+Sumsets.Spectra.IntegerFamily.Certificates.reduced_lt {p : ℕ} (hp : 0 < p) (t : ℕ)
+  (a : Sumsets.Spectra.IntegerFamily.Certificates.Triple) : Sumsets.Spectra.IntegerFamily.Certificates.reduced p t a < p
+Sumsets.Spectra.IntegerFamily.Certificates.small_size {p : ℕ} (hp : 0 < p) (t : ℕ)
+  (l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple) :
+  Polynomial.eval 1 (Sumsets.Spectra.IntegerFamily.Certificates.small p t l) ≤ l.length * p
+Sumsets.Spectra.IntegerFamily.Certificates.small_degree (p t : ℕ)
+  (l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple) :
+  (Sumsets.Spectra.IntegerFamily.Certificates.small p t l).natDegree ≤ l.length - 1
+Sumsets.Spectra.IntegerFamily.Certificates.small_zero {p : ℕ} (hp : 0 < p) (t : ℕ)
+  (l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple) :
+  Sumsets.Spectra.IntegerFamily.Certificates.atBase p t 0 l < p
+Sumsets.Spectra.IntegerFamily.Certificates.cast_remainder.{u_1} {p : ℕ} {K : Type u_1} [Field K] [CharP K p]
+  (hp : 0 < p) (z : ℤ) : ↑(z % ↑p).toNat = ↑z
+Sumsets.Spectra.IntegerFamily.Certificates.integral_mod.{u_1} {p t : ℕ} {K : Type u_1} [Field K] [CharP K p]
+  (hp : 0 < p) {x : ℕ} (h : t ≡ x [MOD p]) (l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple) :
+  Polynomial.map (Int.castRingHom K) (Sumsets.Spectra.IntegerFamily.Certificates.integral x l) =
+    Polynomial.map (Nat.castRingHom K) (Sumsets.Spectra.IntegerFamily.Certificates.small p t l)
+Sumsets.Spectra.IntegerFamily.Certificates.nonzero_mod.{u_1} {p t : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} {K : Type u_1} [Field K] [CharP K p] (hp : 0 < p)
+  (h : Sumsets.Spectra.IntegerFamily.Certificates.atBase p t 0 l ≠ 0) :
+  Polynomial.map (Nat.castRingHom K) (Sumsets.Spectra.IntegerFamily.Certificates.small p t l) ≠ 0
+Sumsets.Spectra.IntegerFamily.Certificates.root_mod.{u_1} {d p t g code : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} {K : Type u_1} [Field K] [CharP K p] (hd : 2 ≤ d)
+  (hu : d ≤ 10) (hp : 0 < p) (hu' : p ≤ 65536) (hg : g < p) (hl : l.length ≤ d + 1)
+  (hz :
+    Sumsets.Spectra.IntegerFamily.Certificates.multiples p
+        (Sumsets.Spectra.IntegerFamily.Certificates.atBase p t
+            (Sumsets.Spectra.IntegerFamily.Certificates.packed code d) l %
+          (Sumsets.Spectra.IntegerFamily.Certificates.radix ^ d - g))
+        d =
+      true)
+  (y : K) (hy : y ^ d = ↑g) :
+  Polynomial.eval
+      (Polynomial.eval y
+        (Polynomial.map (Nat.castRingHom K) (Sumsets.Spectra.IntegerFamily.Certificates.unpack code d)))
+      (Polynomial.map (Nat.castRingHom K) (Sumsets.Spectra.IntegerFamily.Certificates.small p t l)) =
+    0
+Sumsets.Spectra.IntegerFamily.Certificates.single {d start p g r i : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} (hp : Nat.Prime p) (hu' : p ≤ 65536) (hd : 2 ≤ d)
+  (hu : d ≤ 10) (hl : l.length ≤ d + 1) (ht : Sumsets.Spectra.IntegerFamily.Certificates.cycleTest d p g = true)
+  (h : Sumsets.Spectra.IntegerFamily.Certificates.checkOne l d start p g r = true) (hi : r % 65536 = i % p) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient l d start i
+Sumsets.Spectra.IntegerFamily.Certificates.marked_entry {i : ℕ} {rs : List ℕ}
+  (h : (Sumsets.Spectra.IntegerFamily.Certificates.marked rs).testBit i = true) : ∃ r ∈ rs, r % 65536 = i
+Sumsets.Spectra.IntegerFamily.Certificates.unmarked_entry {i k p : ℕ} {rs : List ℕ} (hp : 0 < p)
+  (h :
+    ¬Sumsets.Spectra.IntegerFamily.Certificates.avoids i
+        (p, k, Sumsets.Spectra.IntegerFamily.Certificates.unmarked p rs)) :
+  ∃ r ∈ rs, r % 65536 = i % p
+Sumsets.Spectra.IntegerFamily.Certificates.misses {j u w : ℕ}
+  {ms : List Sumsets.Spectra.IntegerFamily.Certificates.Pattern} (hj : j < w)
+  (h : ∀ a ∈ ms, Sumsets.Spectra.IntegerFamily.Certificates.avoids (u + j) a) :
+  (Sumsets.Spectra.IntegerFamily.Certificates.leftOver u w ms).testBit j = true
+Sumsets.Spectra.IntegerFamily.Certificates.segment {u v : ℕ}
+  {ms : List Sumsets.Spectra.IntegerFamily.Certificates.Pattern}
+  (h : Sumsets.Spectra.IntegerFamily.Certificates.leftOver u (v - u) ms = 0) :
+  Sumsets.Spectra.IntegerFamily.Certificates.Covered ms u v
+Sumsets.Spectra.IntegerFamily.Certificates.join {u v w : ℕ}
+  {ms : List Sumsets.Spectra.IntegerFamily.Certificates.Pattern}
+  (h : Sumsets.Spectra.IntegerFamily.Certificates.Covered ms u v)
+  (h' : Sumsets.Spectra.IntegerFamily.Certificates.Covered ms v w) :
+  Sumsets.Spectra.IntegerFamily.Certificates.Covered ms u w
+Sumsets.Spectra.IntegerFamily.Certificates.certify {d start p k g m : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} (rs : List ℕ) (hp : Nat.Prime p) (hu' : p ≤ 65536)
+  (hd : 2 ≤ d) (hu : d ≤ 10) (hl : l.length ≤ d + 1)
+  (ht : Sumsets.Spectra.IntegerFamily.Certificates.cycleTest d p g = true)
+  (hv : rs.all (Sumsets.Spectra.IntegerFamily.Certificates.checkOne l d start p g) = true)
+  (hm : m = Sumsets.Spectra.IntegerFamily.Certificates.unmarked p rs) :
+  Sumsets.Spectra.IntegerFamily.Certificates.Safe l d start (p, k, m)
+Sumsets.Spectra.IntegerFamily.Certificates.cover {d start i w : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple}
+  {ms : List Sumsets.Spectra.IntegerFamily.Certificates.Pattern}
+  (h : Sumsets.Spectra.IntegerFamily.Certificates.Covered ms 0 w)
+  (hs : ∀ a ∈ ms, Sumsets.Spectra.IntegerFamily.Certificates.Safe l d start a) (hi : i < w) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient l d start i
+Sumsets.Spectra.IntegerFamily.Certificates.controls :
+  Sumsets.Spectra.IntegerFamily.Certificates.cycleTest 4 5 2 = true ∧
+    Sumsets.Spectra.IntegerFamily.Certificates.cycleTest 4 5 1 = false ∧
+      Sumsets.Spectra.IntegerFamily.Certificates.checkOne Sumsets.Spectra.IntegerFamily.Certificates.Full2.coeffs 4
+            226773 5 2 562954248585216 =
+          true ∧
+        Sumsets.Spectra.IntegerFamily.Certificates.checkOne Sumsets.Spectra.IntegerFamily.Certificates.Full2.coeffs 4
+              226773 5 2 (562954248585216 + 65536) =
+            false ∧
+          Sumsets.Spectra.IntegerFamily.Certificates.checkOne Sumsets.Spectra.IntegerFamily.Certificates.Full2.coeffs 4
+                226773 5 2 (562954248585216 + 1) =
+              false ∧
+            Sumsets.Spectra.IntegerFamily.Certificates.checkOne Sumsets.Spectra.IntegerFamily.Certificates.Full2.coeffs
+                  4 226773 5 2 (562954248585216 - 65536 ^ 2) =
+                false ∧
+              Sumsets.Spectra.IntegerFamily.Certificates.leftOver 0 1
+                    [Sumsets.Spectra.IntegerFamily.Certificates.Full2.mask5] =
+                  0 ∧
+                Sumsets.Spectra.IntegerFamily.Certificates.leftOver 0 1
+                      [(5, 17, Sumsets.Spectra.IntegerFamily.Certificates.unmarked 5 [])] =
+                    1 ∧
+                  Sumsets.Spectra.IntegerFamily.Certificates.leftOver 6 5
+                      [Sumsets.Spectra.IntegerFamily.Certificates.Full2.mask5] =
+                    15
+Sumsets.Spectra.IntegerFamily.Certificates.map_integral {n : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} {b : Bool}
+  (hm : Sumsets.Spectra.IntegerFamily.Certificates.matchesForm b n l) (t : ℕ) :
+  Polynomial.C 8 * Polynomial.map (algebraMap ℤ ℚ) (Sumsets.Spectra.IntegerFamily.Certificates.integral t l) =
+    (Sumsets.Spectra.IntegerFamily.Distribution.specialize (Sumsets.Spectra.IntegerFamily.Distribution.family b n)
+          ↑t).comp
+      (Polynomial.C 7 - Polynomial.C 8 * Polynomial.X)
+Sumsets.Spectra.IntegerFamily.Certificates.pull_back {n : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} {b : Bool}
+  (hm : Sumsets.Spectra.IntegerFamily.Certificates.matchesForm b n l) (t : ℕ)
+  (hs :
+    (Sumsets.Spectra.IntegerFamily.Certificates.integral t l).natDegree = 2 * n →
+      Irreducible (Polynomial.map (algebraMap ℤ ℚ) (Sumsets.Spectra.IntegerFamily.Certificates.integral t l))) :
+  (Sumsets.Spectra.IntegerFamily.Distribution.specialize (Sumsets.Spectra.IntegerFamily.Distribution.family b n)
+          ↑t).natDegree =
+      2 * n →
+    Irreducible
+      (Sumsets.Spectra.IntegerFamily.Distribution.specialize (Sumsets.Spectra.IntegerFamily.Distribution.family b n) ↑t)
+Sumsets.Spectra.IntegerFamily.Certificates.at_degree {N n : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} {b : Bool}
+  (hm : Sumsets.Spectra.IntegerFamily.Certificates.matchesForm b n l) (hn : 1 ≤ n) (hN : 66822 ≤ N)
+  (hi : Sumsets.Spectra.IntegerFamily.Certificates.indexed b n N)
+  (hs :
+    (Sumsets.Spectra.IntegerFamily.Certificates.integral (N - 6) l).natDegree = 2 * n →
+      Irreducible (Polynomial.map (algebraMap ℤ ℚ) (Sumsets.Spectra.IntegerFamily.Certificates.integral (N - 6) l))) :
+  Sumsets.Spectra.IntegerFamily.exponent N = 2 * n
+Sumsets.Spectra.IntegerFamily.Certificates.interval {n w L : ℕ}
+  {l : List Sumsets.Spectra.IntegerFamily.Certificates.Triple} {b : Bool}
+  (hm : Sumsets.Spectra.IntegerFamily.Certificates.matchesForm b n l) (hn : 1 ≤ n) (hl : 66822 ≤ L)
+  (hs : ∀ {i : ℕ}, i < w → Sumsets.Spectra.IntegerFamily.Certificates.sufficient l (2 * n) (L - 6) i) :
+  Sumsets.Spectra.IntegerFamily.Certificates.IntervalResult b n L w
+Sumsets.Spectra.IntegerFamily.Certificates.pair {N n L M R : ℕ}
+  (h : Sumsets.Spectra.IntegerFamily.Intervals.row n L M R)
+  (hl : Sumsets.Spectra.IntegerFamily.Certificates.IntervalResult false n L (M - L))
+  (hr : Sumsets.Spectra.IntegerFamily.Certificates.IntervalResult true n M (R + 1 - M)) (ha : L ≤ N) (hb : N ≤ R) :
+  Sumsets.Spectra.IntegerFamily.exponent N = 2 * n
+Sumsets.Spectra.IntegerFamily.Certificates.Full2.proved {i : ℕ} (hi : i < 761138) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Full2.coeffs 4 226773
+    i
+Sumsets.Spectra.IntegerFamily.Certificates.Short2.proved {i : ℕ} (hi : i < 81189) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Short2.coeffs 4
+    987911 i
+Sumsets.Spectra.IntegerFamily.Certificates.formulaFull2 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm false 2 Sumsets.Spectra.IntegerFamily.Certificates.Full2.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.formulaShort2 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm true 2 Sumsets.Spectra.IntegerFamily.Certificates.Short2.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.degree2 {N : ℕ} (hl : 226779 ≤ N) (hu : N ≤ 1069105) :
+  Sumsets.Spectra.IntegerFamily.exponent N = 4
+Sumsets.Spectra.IntegerFamily.Certificates.Full3.proved {i : ℕ} (hi : i < 3589473) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Full3.coeffs 6
+    1069100 i
+Sumsets.Spectra.IntegerFamily.Certificates.Short3.proved {i : ℕ} (hi : i < 178475) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Short3.coeffs 6
+    4658573 i
+Sumsets.Spectra.IntegerFamily.Certificates.formulaFull3 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm false 3 Sumsets.Spectra.IntegerFamily.Certificates.Full3.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.formulaShort3 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm true 3 Sumsets.Spectra.IntegerFamily.Certificates.Short3.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.degree3 {N : ℕ} (hl : 1069106 ≤ N) (hu : N ≤ 4837053) :
+  Sumsets.Spectra.IntegerFamily.exponent N = 6
+Sumsets.Spectra.IntegerFamily.Certificates.Full4.proved {i : ℕ} (hi : i < 16241780) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Full4.coeffs 8
+    4837048 i
+Sumsets.Spectra.IntegerFamily.Certificates.Short4.proved {i : ℕ} (hi : i < 333708) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Short4.coeffs 8
+    21078828 i
+Sumsets.Spectra.IntegerFamily.Certificates.formulaFull4 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm false 4 Sumsets.Spectra.IntegerFamily.Certificates.Full4.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.formulaShort4 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm true 4 Sumsets.Spectra.IntegerFamily.Certificates.Short4.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.degree4 {N : ℕ} (hl : 4837054 ≤ N) (hu : N ≤ 21412541) :
+  Sumsets.Spectra.IntegerFamily.exponent N = 8
+Sumsets.Spectra.IntegerFamily.Certificates.Full5.proved {i : ℕ} (hi : i < 71900497) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Full5.coeffs 10
+    21412536 i
+Sumsets.Spectra.IntegerFamily.Certificates.Short5.proved {i : ℕ} (hi : i < 566764) :
+  Sumsets.Spectra.IntegerFamily.Certificates.sufficient Sumsets.Spectra.IntegerFamily.Certificates.Short5.coeffs 10
+    93313033 i
+Sumsets.Spectra.IntegerFamily.Certificates.formulaFull5 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm false 5 Sumsets.Spectra.IntegerFamily.Certificates.Full5.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.formulaShort5 :
+  Sumsets.Spectra.IntegerFamily.Certificates.matchesForm true 5 Sumsets.Spectra.IntegerFamily.Certificates.Short5.coeffs
+Sumsets.Spectra.IntegerFamily.Certificates.degree5 {N : ℕ} (hl : 21412542 ≤ N) (hu : N ≤ 93879802) :
+  Sumsets.Spectra.IntegerFamily.exponent N = 10
+Sumsets.Spectra.IntegerFamily.Certificates.exact_degrees : Sumsets.Spectra.IntegerFamily.Certificates.FieldDegrees
+Sumsets.Spectra.IntegerFamily.Certificates.unique_rational : Sumsets.Spectra.IntegerFamily.Certificates.OnlyRational
+Sumsets.Spectra.IntegerFamily.Certificates.degree_table :
+  Sumsets.Spectra.IntegerFamily.Certificates.FieldDegrees ∧ Sumsets.Spectra.IntegerFamily.Certificates.OnlyRational
+'Sumsets.Spectra.IntegerFamily.Certificates.root_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.all_rotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.large_at_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.large_at_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.rotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.frobenius_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.orbit_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.modular_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.eval_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.digit_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.zero_of_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.eval_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.eval_wrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.wrap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.wrap_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.exact_wrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.unpack_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.unpack_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.unpack_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.unpack_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.small_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.reduced_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.small_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.small_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.small_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.cast_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.integral_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.nonzero_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.root_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.marked_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.unmarked_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.misses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.join' depends on axioms: [propext, Classical.choice]
+'Sumsets.Spectra.IntegerFamily.Certificates.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.controls' depends on axioms: [propext, Classical.choice]
+'Sumsets.Spectra.IntegerFamily.Certificates.map_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.pull_back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.at_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Full2.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Short2.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaFull2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaShort2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.degree2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Full3.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Short3.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaFull3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaShort3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.degree3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Full4.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Short4.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaFull4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaShort4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.degree4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Full5.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.Short5.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaFull5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.formulaShort5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.degree5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.exact_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.unique_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumsets.Spectra.IntegerFamily.Certificates.degree_table' depends on axioms: [propext, Classical.choice, Quot.sound]
